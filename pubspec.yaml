@@ -1,0 +1,67 @@
+name: expense_tracker
+description: "A new Flutter project."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_localizations:
+    sdk: flutter
+
+  # State management
+  provider: ^6.1.5
+
+  # Local storage and database
+  shared_preferences: ^2.5.3
+  sqflite: ^2.4.2
+  path: ^1.9.1
+
+  # Firebase and authentication
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  google_sign_in: ^7.0.0
+
+  # UI and layout
+  flutter_screenutil: ^5.9.3
+  google_fonts: ^9.0.0
+  flutter_boxicons: ^3.0.0
+  font_awesome_flutter: ^11.0.0
+  icofont_flutter: ^1.4.0
+  # Fork lokal (patch IconData final class). Buat dengan: dart tool/vendor_mdi.dart
+  material_design_icons_flutter:
+    path: packages/material_design_icons_flutter
+  fluttertoast: ^10.0.2
+
+  # Interaction and navigation
+  day_night_time_picker: ^1.3.1
+  flutter_app_lock: ^4.0.0
+  flutter_login: ^7.0.0
+  flutter_screen_lock: ^9.2.2
+  flutter_swipe_action_cell: ^3.1.5
+  keyboard_actions: ^5.0.3
+  sliding_up_panel: ^2.0.0+1
+
+  # Charts, calendar, and dates
+  syncfusion_flutter_charts: ^35.1.41
+  table_calendar: ^3.2.0
+  intl: ^0.20.2
+
+  # Sharing and app utilities
+  share_plus: ^13.3.1
+  in_app_review: ^2.0.10
+  rate_my_app: ^2.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - lib/localization/lang/
