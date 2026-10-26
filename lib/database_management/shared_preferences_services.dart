@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../sync/sync_trigger.dart';
+import '../utils/date_time_utils.dart';
 import 'category_repository.dart';
 
 final sharedPrefs = SharedPrefs();
@@ -13,7 +15,10 @@ final categoryRepository = CategoryRepository();
 late String currency;
 
 class SharedPrefs {
+  static const String _lastAuthUidKey = 'auth:lastUid';
+
   static SharedPreferences? _sharedPrefs;
+  static void Function(Locale)? onLocaleChanged;
 
   Future<void> sharePrefsInit() async {
     _sharedPrefs ??= await SharedPreferences.getInstance();
@@ -36,6 +41,12 @@ class SharedPrefs {
     if (!prefs.containsKey('dateFormat')) {
       prefs.setString('dateFormat', 'dd/MM/yyyy');
     }
+    if (!prefs.containsKey('settingsUpdatedAt')) {
+      prefs.setString('settingsUpdatedAt', isoNowUtc());
+    }
+    if (!prefs.containsKey('settingsDirty')) {
+      prefs.setBool('settingsDirty', false);
+    }
   }
 
   String get selectedDate => _sharedPrefs!.getString('selectedDate') ?? 'Today';
@@ -47,14 +58,18 @@ class SharedPrefs {
   String get appCurrency =>
       _sharedPrefs!.getString('appCurrency') ?? Platform.localeName;
 
-  set appCurrency(String appCurrency) =>
-      _sharedPrefs!.setString('appCurrency', appCurrency);
+  set appCurrency(String appCurrency) {
+    _sharedPrefs!.setString('appCurrency', appCurrency);
+    _touchSettings();
+  }
 
   String get dateFormat =>
       _sharedPrefs!.getString('dateFormat') ?? 'dd/MM/yyyy';
 
-  set dateFormat(String dateFormat) =>
-      _sharedPrefs!.setString('dateFormat', dateFormat);
+  set dateFormat(String dateFormat) {
+    _sharedPrefs!.setString('dateFormat', dateFormat);
+    _touchSettings();
+  }
 
   bool get isPasscodeOn => _sharedPrefs!.getBool('isPasscodeOn') ?? false;
 
@@ -75,6 +90,7 @@ class SharedPrefs {
 
   Locale setLocale(String languageCode) {
     _sharedPrefs!.setString('languageCode', languageCode);
+    _touchSettings();
     return locale(languageCode);
   }
 
@@ -84,6 +100,105 @@ class SharedPrefs {
     }
     String languageCode = _sharedPrefs!.getString('languageCode') ?? "en";
     return locale(languageCode);
+  }
+
+  String get settingsUpdatedAt =>
+      _sharedPrefs?.getString('settingsUpdatedAt') ?? isoNowUtc();
+
+  bool get settingsDirty => _sharedPrefs?.getBool('settingsDirty') ?? false;
+
+  Future<void> markSettingsSynced(String updatedAt) async {
+    final prefs = _sharedPrefs;
+    if (prefs == null || prefs.getString('settingsUpdatedAt') != updatedAt) {
+      return;
+    }
+    await prefs.setBool('settingsDirty', false);
+  }
+
+  Future<void> clearSettingsDirty() async {
+    await _sharedPrefs?.setBool('settingsDirty', false);
+  }
+
+  Map<String, String> get syncableSettings => {
+    'currency': appCurrency,
+    'dateFormat': dateFormat,
+    'languageCode': _sharedPrefs?.getString('languageCode') ?? 'en',
+  };
+
+  Future<void> applySyncedSettings(Map<String, dynamic> data) async {
+    final prefs = _sharedPrefs;
+    if (prefs == null) {
+      return;
+    }
+    final currency = data['currency'] as String?;
+    final dateFormatValue = data['dateFormat'] as String?;
+    final languageCode = data['languageCode'] as String?;
+    if (currency != null) {
+      await prefs.setString('appCurrency', currency);
+    }
+    if (dateFormatValue != null) {
+      await prefs.setString('dateFormat', dateFormatValue);
+    }
+    if (languageCode != null) {
+      await prefs.setString('languageCode', languageCode);
+    }
+    final updatedAt = data['updatedAt'] as String?;
+    if (updatedAt != null) {
+      await prefs.setString('settingsUpdatedAt', updatedAt);
+    }
+    await prefs.setBool('settingsDirty', false);
+    getCurrency();
+    onLocaleChanged?.call(getLocale());
+  }
+
+  void _touchSettings() {
+    _sharedPrefs?.setString('settingsUpdatedAt', isoNowUtc());
+    _sharedPrefs?.setBool('settingsDirty', true);
+    SyncTrigger.notifyLocalChange();
+  }
+
+  String? get lastAuthUid => _sharedPrefs?.getString(_lastAuthUidKey);
+
+  Future<void> setLastAuthUid(String uid) async {
+    await _sharedPrefs?.setString(_lastAuthUidKey, uid);
+  }
+
+  Future<void> clearLastAuthUid() async {
+    await _sharedPrefs?.remove(_lastAuthUidKey);
+  }
+
+  bool hasCompletedInitialSync(String uid) {
+    return _sharedPrefs?.getBool('sync:initialDone:$uid') ?? false;
+  }
+
+  Future<void> setInitialSyncCompleted(String uid) async {
+    await _sharedPrefs?.setBool('sync:initialDone:$uid', true);
+  }
+
+  String? getLastPullUpdatedAt(String uid) {
+    return _sharedPrefs?.getString('sync:lastPull:$uid');
+  }
+
+  Future<void> setLastPullUpdatedAt(String uid, String updatedAt) async {
+    await _sharedPrefs?.setString('sync:lastPull:$uid', updatedAt);
+  }
+
+  Future<void> clearLastPullUpdatedAt(String uid) async {
+    await _sharedPrefs?.remove('sync:lastPull:$uid');
+  }
+
+  Future<void> clearSyncMetadata() async {
+    final prefs = _sharedPrefs;
+    if (prefs == null) {
+      return;
+    }
+    final keys = prefs
+        .getKeys()
+        .where((key) => key.startsWith('sync:'))
+        .toList();
+    for (final key in keys) {
+      await prefs.remove(key);
+    }
   }
 
   void getCurrency() {

@@ -1,205 +1,451 @@
-import 'package:expense_tracker/classes/constants.dart';
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
-
-// final AuthService _auth = AuthService();
+import '../auth_services/account_deletion_service.dart';
+import '../auth_services/auth_service.dart';
+import '../database_management/shared_preferences_services.dart';
+import '../sync/sync_service.dart';
 
 class UserAccount extends StatefulWidget {
   const UserAccount({super.key});
 
   @override
-  _UserAccountState createState() => _UserAccountState();
+  State<UserAccount> createState() => _UserAccountState();
 }
 
 class _UserAccountState extends State<UserAccount> {
-  List<String> textList = [
-    "Personal information",
-    "Account link",
-    "Change password",
-    "sign out"
-  ];
-  List<IconData> iconList = [
-    Icons.person,
-    Icons.link_sharp,
-    Icons.admin_panel_settings_sharp,
-    Icons.logout
-  ];
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: PreferredSize(
-          preferredSize: Size.fromHeight(270.h),
-          child: SizedBox(
-            height: 270,
-            child: Padding(
-              padding:  EdgeInsets.only(top: 40.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding:  EdgeInsets.only(left: 20.w),
-                    child: IconButton(
-                        icon: Icon(Icons.arrow_back_ios),
-                        onPressed: () {
-                          Navigator.pop(context);
-                        }),
-                  ),
-                  Center(
-                    child: CircleAvatar(
-                      radius: 35.r,
-                      backgroundColor: Colors.grey,
-                      child: CircleAvatar(
-                          radius: 30.r,
-                          backgroundColor: Color.fromRGBO(210, 234, 251, 1)),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 10.h,
-                  ),
-                  Center(
-                      child: Text(
-                    "User name",
-                    style: TextStyle(fontSize: 25.sp, fontWeight: FontWeight.bold),
-                  )),
-                  SizedBox(
-                    height: 15.h,
-                  ),
-                  Center(
-                    child: Container(
-                      width: 100.w,
-                      height: 30.h,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(40),
-                          border:
-                              Border.all(color: Colors.blueGrey, width: 0.5)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.crop_free),
-                          SizedBox(
-                            width: 3.w,
-                          ),
-                          Text(
-                            "Free",
-                            style: TextStyle(fontSize: 20.sp),
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 20.h,
-                  ),
-                ],
-              ),
-            ),
-          )),
-      body: Column(
-        children: [
-          // Divider(
-          //   height: 0,
-          //   thickness: 0.8,
-          //   color: Colors.grey,
-          // ),
-          // Container(
-          //   height: 13,
-          //   color: Color.fromRGBO(210, 234, 251, 1),
-          // ),
-          Divider(
-            height: 0,
-            thickness: 0.8.w,
-            color: grey,
-          ),
-          Padding(
-            padding:  EdgeInsets.symmetric(horizontal: 10.w),
-            child: SizedBox(
-              height: 60.h,
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: Icon(
-                      Icons.sports_golf,
-                      size: 30.sp,
-                    ),
-                    onPressed: () {},
-                  ),
-                  SizedBox(
-                    width: 10.w,
-                  ),
-                  Text(
-                    'Explore Premium',
-                    style: TextStyle(fontSize: 25.sp),
-                  )
-                ],
-              ),
-            ),
-          ),
+  bool _busy = false;
 
-          Divider(
-            height: 0.h,
-            thickness: 0.8.w,
-            color: grey,
-          ),
+  User? get _user => AuthService.instance.currentUser;
 
-          Container(
-            height: 60.h,
-            color: Color.fromRGBO(237, 240, 243, 1),
-          ),
-          Divider(
-            height: 1.h,
-            thickness: 0.8.w,
-            color: grey,
-          ),
+  Future<void> _syncNow() async {
+    if (_busy) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await SyncService.instance.syncNow();
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
 
-          Expanded(
-            child: ListView.builder(
-                itemCount: iconList.length,
-                itemBuilder: (context, int) {
-                  return SizedBox(
-                    height: 60.h,
-                    child: Column(children: [
-                      Padding(
-                        padding:  EdgeInsets.symmetric(horizontal: 10.w),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            IconButton(
-                              icon: Icon(
-                                iconList[int],
-                                size: 30.sp,
-                              ),
-                              onPressed: () async {
-                                // await _auth.signOut();
-                                // Navigator.pop(context);
-                              },
-                            ),
-                            SizedBox(
-                              width: 10.w,
-                            ),
-                            Text(
-                              textList[int],
-                              style: TextStyle(fontSize: 25.sp),
-                            ),
-                            Spacer(),
-                            Icon(
-                              Icons.arrow_forward_ios,
-                              size: 20.sp,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Divider(
-                        height: 0,
-                        thickness: 0.8.w,
-                        color: grey,
-                      ),
-                    ]),
-                  );
-                }),
-          )
+  Future<void> _resetPassword() async {
+    final email = _user?.email;
+    if (email == null) {
+      _showMessage('This account does not have an email address.');
+      return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      await AuthService.instance.sendPasswordResetEmail(email);
+      _showMessage('Password reset email sent to $email.');
+    } on AuthFailure catch (failure) {
+      _showMessage(failure.message);
+    } catch (error) {
+      debugPrint('Password reset failed: $error');
+      _showMessage('Could not send the password reset email.');
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _signOut() async {
+    if (_busy) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      try {
+        await SyncService.instance.syncNow().timeout(
+          const Duration(seconds: 5),
+        );
+      } catch (error) {
+        debugPrint('Sync before sign-out failed: $error');
+      }
+      await AuthService.instance.signOut();
+    } catch (error) {
+      debugPrint('Sign-out failed: $error');
+      _showMessage('Sign-out failed. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final user = _user;
+    if (user == null || _busy) {
+      return;
+    }
+
+    final confirmed = await _confirm(
+      title: 'Delete account?',
+      message:
+          'This permanently deletes your account and all cloud data. '
+          'This action cannot be undone.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    try {
+      if (AuthService.instance.currentUserUsesPassword) {
+        final password = await _askForPassword();
+        if (password == null || !mounted) {
+          return;
+        }
+        await AuthService.instance.reauthenticateWithPassword(password);
+      } else if (AuthService.instance.currentUserUsesGoogle) {
+        await AuthService.instance.reauthenticateWithGoogle();
+      } else {
+        throw const AuthFailure(
+          'Sign in again with a supported provider before deleting.',
+        );
+      }
+    } on AuthFailure catch (failure) {
+      _showMessage(failure.message);
+      return;
+    } catch (error) {
+      debugPrint('Re-authentication failed: $error');
+      _showMessage('Re-authentication failed. Please try again.');
+      return;
+    }
+
+    if (!mounted) {
+      return;
+    }
+    setState(() => _busy = true);
+    final uid = user.uid;
+    try {
+      await SyncService.instance.stop();
+      await AccountDeletionService.deleteRemoteData(uid);
+      await sharedPrefs.clearSyncMetadata();
+      await AuthService.instance.deleteCurrentUser();
+    } catch (error) {
+      debugPrint('Account deletion failed: $error');
+      _showMessage('Account deletion failed. Please try again.');
+      unawaited(SyncService.instance.start(uid));
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<bool?> _confirm({
+    required String title,
+    required String message,
+    required String confirmLabel,
+    bool destructive = false,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: destructive
+                ? FilledButton.styleFrom(backgroundColor: Colors.red)
+                : null,
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(confirmLabel),
+          ),
         ],
       ),
+    );
+  }
+
+  Future<String?> _askForPassword() async {
+    final controller = TextEditingController();
+    try {
+      return await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Confirm your password'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Password'),
+            onSubmitted: (value) => Navigator.pop(dialogContext, value),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, controller.text),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = _user;
+    final email = user?.email ?? 'No email address';
+    final displayName = user?.displayName?.trim();
+    final photoUrl = user?.photoURL;
+    final providerLabel = AuthService.instance.currentUserUsesPassword
+        ? 'Email and password'
+        : AuthService.instance.currentUserUsesGoogle
+        ? 'Google'
+        : 'Signed in';
+    final initialSource = displayName?.isNotEmpty == true
+        ? displayName!
+        : email;
+    final initial = initialSource.isEmpty
+        ? '?'
+        : initialSource.substring(0, 1).toUpperCase();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('My Account')),
+      body: Stack(
+        children: [
+          ListView(
+            padding: const EdgeInsets.only(bottom: 32),
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer
+                      .withValues(alpha: 0.35),
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(28),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 40.r,
+                      backgroundColor: Colors.indigo.shade100,
+                      backgroundImage: photoUrl == null
+                          ? null
+                          : NetworkImage(photoUrl),
+                      child: photoUrl == null
+                          ? Text(
+                              initial,
+                              style: TextStyle(
+                                fontSize: 30.sp,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.indigo.shade800,
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      displayName?.isNotEmpty == true
+                          ? displayName!
+                          : 'Mizanaa user',
+                      style: TextStyle(
+                        fontSize: 22.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      email,
+                      style: TextStyle(fontSize: 14.sp, color: Colors.black54),
+                    ),
+                    const SizedBox(height: 10),
+                    Chip(
+                      avatar: const Icon(
+                        Icons.verified_user_outlined,
+                        size: 18,
+                      ),
+                      label: Text(providerLabel),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: StreamBuilder<SyncSnapshot>(
+                  stream: SyncService.instance.snapshots,
+                  initialData: SyncService.instance.snapshot,
+                  builder: (context, snapshot) {
+                    final sync = snapshot.data ?? SyncService.instance.snapshot;
+                    return _SyncCard(
+                      snapshot: sync,
+                      onSyncNow: _busy ? null : _syncNow,
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (AuthService.instance.currentUserUsesPassword)
+                _AccountTile(
+                  icon: Icons.lock_reset,
+                  title: 'Change password',
+                  subtitle: 'Send a password reset email',
+                  onTap: _busy ? null : _resetPassword,
+                ),
+              _AccountTile(
+                icon: Icons.logout,
+                title: 'Sign out',
+                onTap: _busy ? null : _signOut,
+              ),
+              _AccountTile(
+                icon: Icons.delete_forever,
+                title: 'Delete account',
+                subtitle: 'Remove your account and cloud data',
+                color: Colors.red,
+                onTap: _busy ? null : _deleteAccount,
+              ),
+            ],
+          ),
+          if (_busy)
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: LinearProgressIndicator(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SyncCard extends StatelessWidget {
+  const _SyncCard({required this.snapshot, required this.onSyncNow});
+
+  final SyncSnapshot snapshot;
+  final VoidCallback? onSyncNow;
+
+  @override
+  Widget build(BuildContext context) {
+    final statusText = snapshot.isSyncing
+        ? 'Syncing...'
+        : snapshot.error != null
+        ? snapshot.error!
+        : snapshot.lastSyncedAt == null
+        ? 'Not synced yet'
+        : 'Last synced ${DateFormat.yMMMd().add_jm().format(snapshot.lastSyncedAt!.toLocal())}';
+    final statusColor = snapshot.error != null
+        ? Colors.red
+        : snapshot.isSyncing
+        ? Colors.orange
+        : Colors.green;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.cloud_sync, color: Colors.indigo.shade400),
+              const SizedBox(width: 8),
+              Text(
+                'Cloud sync',
+                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
+              ),
+              const Spacer(),
+              if (snapshot.isSyncing)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                Icon(Icons.circle, size: 10, color: statusColor),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            statusText,
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: snapshot.error != null ? Colors.red : Colors.black54,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            snapshot.pendingChanges == 0
+                ? 'Everything is up to date.'
+                : '${snapshot.pendingChanges} change(s) waiting to sync.',
+            style: TextStyle(fontSize: 13.sp, color: Colors.black54),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: onSyncNow,
+              icon: const Icon(Icons.sync),
+              label: const Text('Sync now'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountTile extends StatelessWidget {
+  const _AccountTile({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.color,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveColor = color ?? Theme.of(context).colorScheme.primary;
+    return ListTile(
+      leading: Icon(icon, color: effectiveColor),
+      title: Text(title, style: TextStyle(color: color)),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }

@@ -1,0 +1,190 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+import '../firebase_bootstrap.dart';
+import '../database_management/shared_preferences_services.dart';
+import '../home.dart';
+import '../auth_services/auth_service.dart';
+import '../auth_services/local_data_reset.dart';
+import '../sync/sync_service.dart';
+import 'firebase_setup_required.dart';
+import 'sign_in.dart';
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  StreamSubscription<User?>? _authSubscription;
+  User? _user;
+  String? _activeUid;
+  String? _authError;
+  bool _loading = true;
+  int _generation = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!FirebaseBootstrap.isAvailable) {
+      _loading = false;
+      return;
+    }
+
+    _authSubscription = AuthService.instance.authStateChanges.listen(
+      (user) => unawaited(_handleUser(user)),
+      onError: (Object error) {
+        debugPrint('Auth state error: $error');
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _authError = 'Authentication is unavailable. Please try again.';
+          _loading = false;
+        });
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleUser(User? user) async {
+    final generation = ++_generation;
+
+    if (user == null) {
+      final previousUid = _activeUid;
+      _activeUid = null;
+      if (previousUid != null && mounted) {
+        setState(() => _loading = true);
+      }
+      try {
+        await SyncService.instance.stop();
+        if (previousUid != null) {
+          await LocalDataReset.clearForSignOut(previousUid);
+          await sharedPrefs.clearLastAuthUid();
+        }
+      } catch (error) {
+        debugPrint('Sign-out cleanup failed: $error');
+      }
+      if (!mounted || generation != _generation) {
+        return;
+      }
+      setState(() {
+        _user = null;
+        _loading = false;
+      });
+      return;
+    }
+
+    if (_activeUid == user.uid) {
+      if (!mounted || generation != _generation) {
+        return;
+      }
+      setState(() {
+        _user = user;
+        _loading = false;
+      });
+      return;
+    }
+
+    final previousUid = _activeUid ?? sharedPrefs.lastAuthUid;
+    var cleanupFailed = false;
+    if (previousUid != null && previousUid != user.uid) {
+      try {
+        await SyncService.instance.stop();
+        await LocalDataReset.clearForSignOut(previousUid);
+      } catch (error) {
+        cleanupFailed = true;
+        debugPrint('Account switch cleanup failed: $error');
+      }
+    }
+    if (!mounted || generation != _generation) {
+      return;
+    }
+    if (cleanupFailed) {
+      _activeUid = null;
+      try {
+        await AuthService.instance.signOut();
+      } catch (error) {
+        debugPrint('Sign-out after cleanup failure failed: $error');
+      }
+      if (!mounted || generation != _generation) {
+        return;
+      }
+      setState(() {
+        _user = null;
+        _authError =
+            'Could not safely switch accounts. Please restart the app.';
+        _loading = false;
+      });
+      return;
+    }
+
+    await sharedPrefs.setLastAuthUid(user.uid);
+    _activeUid = user.uid;
+    setState(() {
+      _user = user;
+      _authError = null;
+      _loading = true;
+    });
+
+    try {
+      await SyncService.instance
+          .start(user.uid)
+          .timeout(const Duration(seconds: 12));
+    } on TimeoutException {
+      debugPrint('Initial sync timed out; continuing in background.');
+    } catch (error) {
+      debugPrint('Initial sync failed: $error');
+    }
+
+    if (!mounted || generation != _generation) {
+      return;
+    }
+    setState(() {
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!FirebaseBootstrap.isAvailable) {
+      return const FirebaseSetupRequired();
+    }
+    if (_loading) {
+      return const _AuthLoadingScreen();
+    }
+    if (_user == null) {
+      return SignIn(error: _authError);
+    }
+    return Home(key: ValueKey(_user!.uid));
+  }
+}
+
+class _AuthLoadingScreen extends StatelessWidget {
+  const _AuthLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Connecting to Mizanaa...'),
+          ],
+        ),
+      ),
+    );
+  }
+}

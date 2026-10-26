@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../classes/category_item.dart';
 import '../classes/icon_options.dart';
+import '../sync/sync_trigger.dart';
 import '../utils/date_time_utils.dart';
 import '../utils/uuid.dart';
 import 'sqflite_services.dart';
@@ -181,9 +182,15 @@ class CategoryRepository {
     _initialized = true;
   }
 
-  void resetToDefaults() {
+  void resetToDefaults({bool dirty = true}) {
     _loadDefaultsIntoCache();
-    _enqueue(_replaceAllWithCache);
+    _enqueue(() => _replaceAllWithCache(dirty: dirty));
+  }
+
+  Future<void> reloadFromDatabase() async {
+    await flush();
+    await _loadFromCache();
+    _initialized = true;
   }
 
   Future<void> flush() => _writeQueue;
@@ -391,7 +398,11 @@ class CategoryRepository {
     return '$base:$suffix';
   }
 
-  Future<void> _replaceGroup(String groupName, List<CategoryItem> items) async {
+  Future<void> _replaceGroup(
+    String groupName,
+    List<CategoryItem> items, {
+    bool dirty = true,
+  }) async {
     final db = DB.database;
     if (db == null) {
       return;
@@ -437,7 +448,7 @@ class CategoryRepository {
         'created_at': existingById[id]?['created_at'] ?? now,
         'updated_at': now,
         'deleted_at': null,
-        'dirty': 1,
+        'dirty': dirty ? 1 : 0,
       };
       await db.insert(
         'categories',
@@ -450,7 +461,7 @@ class CategoryRepository {
     if (items.isEmpty) {
       await db.update(
         'categories',
-        {'deleted_at': now, 'updated_at': now, 'dirty': 1},
+        {'deleted_at': now, 'updated_at': now, 'dirty': dirty ? 1 : 0},
         where: 'group_name = ? AND deleted_at IS NULL',
         whereArgs: [groupName],
       );
@@ -460,7 +471,7 @@ class CategoryRepository {
     final placeholders = List.filled(ids.length, '?').join(',');
     await db.update(
       'categories',
-      {'deleted_at': now, 'updated_at': now, 'dirty': 1},
+      {'deleted_at': now, 'updated_at': now, 'dirty': dirty ? 1 : 0},
       where:
           'group_name = ? AND deleted_at IS NULL AND id NOT IN ($placeholders)',
       whereArgs: [groupName, ...ids],
@@ -481,28 +492,38 @@ class CategoryRepository {
     );
   }
 
-  Future<void> _replaceAllWithCache() async {
+  Future<void> _replaceAllWithCache({bool dirty = true}) async {
     final db = DB.database;
     if (db == null) {
       return;
     }
-    await db.delete('categories');
+    final now = isoNowUtc();
+    await db.update('categories', {
+      'deleted_at': now,
+      'updated_at': now,
+      'dirty': dirty ? 1 : 0,
+    }, where: 'deleted_at IS NULL');
     final groups = <String>[..._parentNames, incomeGroup];
     for (final group in groups) {
       final items = _groups[group];
       if (items != null && items.isNotEmpty) {
-        await _replaceGroup(group, items);
+        await _replaceGroup(group, items, dirty: dirty);
       }
     }
   }
 
   void _enqueue(Future<void> Function() operation) {
-    _writeQueue = _writeQueue.then((_) => operation()).catchError((
-      Object error,
-      StackTrace stackTrace,
-    ) {
-      debugPrint('CategoryRepository write failed: $error\n$stackTrace');
-    });
+    _writeQueue = _writeQueue
+        .then((_) async {
+          try {
+            await operation();
+          } finally {
+            SyncTrigger.notifyLocalChange();
+          }
+        })
+        .catchError((Object error, StackTrace stackTrace) {
+          debugPrint('CategoryRepository write failed: $error\n$stackTrace');
+        });
   }
 
   Map<String, List<CategoryItem>> _buildDefaultCategories() {

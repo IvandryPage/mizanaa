@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../classes/input_model.dart';
+import '../sync/sync_mappers.dart';
+import '../sync/sync_trigger.dart';
 import '../utils/date_time_utils.dart';
 import '../utils/uuid.dart';
 
@@ -23,13 +25,15 @@ abstract class DB {
     try {
       var databasesPath = await getDatabasesPath();
       String path = p.join(databasesPath, 'money_crud.db');
-      _db = await openDatabase(path,
-          version: _version,
-          onCreate: _onCreate,
-          onUpgrade: _onUpgrade,
-          onConfigure: (db) async {
-        await db.execute('PRAGMA foreign_keys = ON');
-      });
+      _db = await openDatabase(
+        path,
+        version: _version,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+      );
     } catch (ex) {
       debugPrint(ex.toString());
     }
@@ -67,14 +71,19 @@ abstract class DB {
       )
     ''');
     await db.execute(
-        'CREATE UNIQUE INDEX IF NOT EXISTS idx_input_uuid ON input(uuid)');
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_input_uuid ON input(uuid)',
+    );
     await db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_input_occurred_at ON input(occurred_at)');
+      'CREATE INDEX IF NOT EXISTS idx_input_occurred_at ON input(occurred_at)',
+    );
     await _createSecondaryTables(db);
   }
 
   static Future<void> _onUpgrade(
-      Database db, int oldVersion, int newVersion) async {
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
     if (oldVersion < 2) {
       const columns = {
         'uuid': 'TEXT',
@@ -93,14 +102,16 @@ abstract class DB {
         'place_id': 'TEXT',
       };
       for (final entry in columns.entries) {
-        await db.execute('ALTER TABLE input ADD COLUMN ${entry.key} ${entry.value}');
+        await db.execute(
+          'ALTER TABLE input ADD COLUMN ${entry.key} ${entry.value}',
+        );
       }
 
       final rows = await db.query('input');
       for (final row in rows) {
         final now = isoNowUtc();
-        final occurredAt = legacyDateTimeIso(
-                row['date'] as String?, row['time'] as String?) ??
+        final occurredAt =
+            legacyDateTimeIso(row['date'] as String?, row['time'] as String?) ??
             now;
         await db.update(
           'input',
@@ -118,9 +129,11 @@ abstract class DB {
       }
 
       await db.execute(
-          'CREATE UNIQUE INDEX IF NOT EXISTS idx_input_uuid ON input(uuid)');
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_input_uuid ON input(uuid)',
+      );
       await db.execute(
-          'CREATE INDEX IF NOT EXISTS idx_input_occurred_at ON input(occurred_at)');
+        'CREATE INDEX IF NOT EXISTS idx_input_occurred_at ON input(occurred_at)',
+      );
       await _createSecondaryTables(db);
     }
   }
@@ -148,9 +161,11 @@ abstract class DB {
       )
     ''');
     await db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_categories_group ON categories(group_name, sort_order)');
+      'CREATE INDEX IF NOT EXISTS idx_categories_group ON categories(group_name, sort_order)',
+    );
     await db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_categories_dirty ON categories(dirty)');
+      'CREATE INDEX IF NOT EXISTS idx_categories_dirty ON categories(dirty)',
+    );
 
     await db.execute('''
       CREATE TABLE IF NOT EXISTS budgets (
@@ -166,7 +181,8 @@ abstract class DB {
       )
     ''');
     await db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_budgets_category ON budgets(category_id)');
+      'CREATE INDEX IF NOT EXISTS idx_budgets_category ON budgets(category_id)',
+    );
 
     await db.execute('''
       CREATE TABLE IF NOT EXISTS budget_alert_state (
@@ -193,8 +209,11 @@ abstract class DB {
   }
 
   static Future<List<InputModel>> inputModelList() async {
-    List<Map<String, dynamic>> inputList = await _db!
-        .query('input', where: 'deleted_at IS NULL', orderBy: 'id ASC');
+    List<Map<String, dynamic>> inputList = await _db!.query(
+      'input',
+      where: 'deleted_at IS NULL',
+      orderBy: 'id ASC',
+    );
     return inputList.map((item) => InputModel.fromMap(item)).toList();
   }
 
@@ -202,9 +221,8 @@ abstract class DB {
     final now = isoNowUtc();
     final data = model.toMap();
     data['uuid'] = model.uuid ?? newUuid();
-    data['occurred_at'] = model.occurredAt ??
-        legacyDateTimeIso(model.date, model.time) ??
-        now;
+    data['occurred_at'] =
+        model.occurredAt ?? legacyDateTimeIso(model.date, model.time) ?? now;
     data['created_at'] = model.createdAt ?? now;
     data['updated_at'] = now;
     data['dirty'] = 1;
@@ -220,6 +238,7 @@ abstract class DB {
     model.occurredAt = data['occurred_at'] as String?;
     model.createdAt = data['created_at'] as String?;
     model.updatedAt = data['updated_at'] as String?;
+    SyncTrigger.notifyLocalChange();
     return id;
   }
 
@@ -248,31 +267,45 @@ abstract class DB {
     data['updated_at'] = isoNowUtc();
     data['dirty'] = 1;
 
-    return await _db!.update(
+    final rows = await _db!.update(
       'input',
       data,
       where: 'id = ?',
       whereArgs: [model.id],
     );
+    SyncTrigger.notifyLocalChange();
+    return rows;
   }
 
   static Future<int> delete(int id) async {
     final now = isoNowUtc();
-    return await _db!.update(
+    final rows = await _db!.update(
       'input',
       {'deleted_at': now, 'updated_at': now, 'dirty': 1},
       where: 'id = ?',
       whereArgs: [id],
     );
+    SyncTrigger.notifyLocalChange();
+    return rows;
   }
 
-  static Future<int> deleteAll() async => await _db!.delete('input');
+  static Future<int> deleteAll() async {
+    final now = isoNowUtc();
+    final rows = await _db!.update('input', {
+      'deleted_at': now,
+      'updated_at': now,
+      'dirty': 1,
+    }, where: 'deleted_at IS NULL');
+    SyncTrigger.notifyLocalChange();
+    return rows;
+  }
 
   static Future<int> backfillCategoryIds() async {
     if (_db == null) {
       return 0;
     }
-    return _db!.rawUpdate('''
+    return _db!.rawUpdate(
+      '''
       UPDATE input
       SET category_id = (
         SELECT categories.id
@@ -281,10 +314,226 @@ abstract class DB {
           AND categories.type = LOWER(input.type)
           AND categories.deleted_at IS NULL
         LIMIT 1
-      ), dirty = 1
+      ), dirty = 1, updated_at = ?
       WHERE category_id IS NULL
         AND deleted_at IS NULL
         AND category IS NOT NULL
-    ''');
+        AND EXISTS (
+          SELECT 1
+          FROM categories
+          WHERE categories.name = input.category
+            AND categories.type = LOWER(input.type)
+            AND categories.deleted_at IS NULL
+        )
+    ''',
+      [isoNowUtc()],
+    );
+  }
+
+  static Future<List<InputModel>> dirtyTransactions({int limit = 100}) async {
+    if (_db == null) {
+      return const [];
+    }
+    final rows = await _db!.query(
+      'input',
+      where: 'dirty = 1',
+      orderBy: 'updated_at ASC',
+      limit: limit,
+    );
+    return rows.map(InputModel.fromMap).toList();
+  }
+
+  static Future<List<Map<String, Object?>>> dirtyCategories({
+    int limit = 100,
+  }) async {
+    if (_db == null) {
+      return const [];
+    }
+    return _db!.query(
+      'categories',
+      where: 'dirty = 1',
+      orderBy: 'updated_at ASC',
+      limit: limit,
+    );
+  }
+
+  static Future<void> markTransactionsSynced(List<InputModel> models) async {
+    if (_db == null || models.isEmpty) {
+      return;
+    }
+    final batch = _db!.batch();
+    for (final model in models) {
+      if (model.id == null || model.updatedAt == null) {
+        continue;
+      }
+      batch.update(
+        'input',
+        {'dirty': 0},
+        where: 'id = ? AND updated_at = ?',
+        whereArgs: [model.id, model.updatedAt],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> markCategoriesSynced(
+    List<Map<String, Object?>> rows,
+  ) async {
+    if (_db == null || rows.isEmpty) {
+      return;
+    }
+    final batch = _db!.batch();
+    for (final row in rows) {
+      final id = row['id'] as String?;
+      final updatedAt = row['updated_at'] as String?;
+      if (id == null || updatedAt == null) {
+        continue;
+      }
+      batch.update(
+        'categories',
+        {'dirty': 0},
+        where: 'id = ? AND updated_at = ?',
+        whereArgs: [id, updatedAt],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> markAllTransactionsDirty() async {
+    await _db?.update('input', {'dirty': 1});
+  }
+
+  static Future<void> markAllCategoriesDirty() async {
+    await _db?.update('categories', {'dirty': 1});
+  }
+
+  static Future<void> markDefaultCategoriesClean() async {
+    await _db?.update(
+      'categories',
+      {'dirty': 0, 'updated_at': '1970-01-01T00:00:00.000Z'},
+      where:
+          "deleted_at IS NULL AND (id LIKE 'default:%' OR id LIKE 'legacy:%')",
+    );
+  }
+
+  static Future<int> dirtyTransactionCount() async {
+    if (_db == null) {
+      return 0;
+    }
+    final result = await _db!.rawQuery(
+      'SELECT COUNT(*) AS count FROM input WHERE dirty = 1',
+    );
+    return (result.first['count'] as num?)?.toInt() ?? 0;
+  }
+
+  static Future<int> dirtyCategoryCount() async {
+    if (_db == null) {
+      return 0;
+    }
+    final result = await _db!.rawQuery(
+      'SELECT COUNT(*) AS count FROM categories WHERE dirty = 1',
+    );
+    return (result.first['count'] as num?)?.toInt() ?? 0;
+  }
+
+  static Future<void> applyRemoteTransactions(
+    List<Map<String, dynamic>> documents,
+  ) async {
+    if (_db == null || documents.isEmpty) {
+      return;
+    }
+
+    final batch = _db!.batch();
+    for (final document in documents) {
+      final id = document['id'] as String?;
+      final data = document['data'] as Map<String, dynamic>?;
+      if (id == null || data == null) {
+        continue;
+      }
+
+      final remote = transactionFromRemote(id, data);
+      final local = await _db!.query(
+        'input',
+        columns: ['id', 'updated_at'],
+        where: 'uuid = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      final localUpdatedAt = local.isEmpty
+          ? null
+          : local.first['updated_at'] as String?;
+      if (local.isNotEmpty &&
+          !isRemoteNewer(localUpdatedAt, remote.updatedAt)) {
+        continue;
+      }
+
+      final localMap = remote.toMap()
+        ..remove('id')
+        ..['uuid'] = id
+        ..['dirty'] = 0;
+      if (local.isEmpty) {
+        batch.insert('input', localMap);
+      } else {
+        batch.update(
+          'input',
+          localMap,
+          where: 'id = ?',
+          whereArgs: [local.first['id']],
+        );
+      }
+    }
+
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> applyRemoteCategories(
+    List<Map<String, dynamic>> documents,
+  ) async {
+    if (_db == null || documents.isEmpty) {
+      return;
+    }
+
+    final batch = _db!.batch();
+    for (final document in documents) {
+      final id = document['id'] as String?;
+      final data = document['data'] as Map<String, dynamic>?;
+      if (id == null || data == null) {
+        continue;
+      }
+
+      final local = await _db!.query(
+        'categories',
+        columns: ['id', 'updated_at'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      final localUpdatedAt = local.isEmpty
+          ? null
+          : local.first['updated_at'] as String?;
+      if (local.isNotEmpty &&
+          !isRemoteNewer(localUpdatedAt, data['updatedAt'] as String?)) {
+        continue;
+      }
+
+      batch.insert(
+        'categories',
+        categoryRemoteToLocal(id, data),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> clearLocalUserData() async {
+    if (_db == null) {
+      return;
+    }
+    await _db!.delete('input');
+    await _db!.delete('categories');
+    await _db!.delete('budgets');
+    await _db!.delete('budget_alert_state');
+    await _db!.delete('reminder_settings');
   }
 }

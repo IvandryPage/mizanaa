@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:expense_tracker/auth_pages/sign_in.dart';
+import 'package:expense_tracker/auth_pages/auth_gate.dart';
 import 'package:expense_tracker/classes/lockscreen.dart';
+import 'package:expense_tracker/firebase_bootstrap.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -43,6 +44,8 @@ Future<void> main() async {
         debugPrint('[init] Categories...');
         await categoryRepository.init();
         sharedPrefs.getCurrency();
+        debugPrint('[init] Firebase...');
+        await FirebaseBootstrap.initialize();
         debugPrint('[init] done');
       } catch (e, st) {
         // Tampilkan error di layar (bukan white screen) agar mudah di-debug.
@@ -97,6 +100,24 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    SharedPrefs.onLocaleChanged = _applyLocale;
+  }
+
+  @override
+  void dispose() {
+    SharedPrefs.onLocaleChanged = null;
+    super.dispose();
+  }
+
+  void _applyLocale(Locale locale) {
+    if (mounted) {
+      setLocale(locale);
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _locale ??= sharedPrefs.getLocale();
@@ -146,7 +167,7 @@ class _MyAppState extends State<MyApp> {
               cursorColor: Colors.amberAccent,
             ),
           ),
-          home: SignIn(),
+          home: const AuthGate(),
           locale: _locale,
           localizationsDelegates: const [
             AppLocalization.delegate,

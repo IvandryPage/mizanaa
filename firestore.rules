@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /transactions/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /categories/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /budgets/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /budget_alert_state/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /reminder_settings/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /settings/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}
