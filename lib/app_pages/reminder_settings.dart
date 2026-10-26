@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../classes/constants.dart';
+import '../database_management/shared_preferences_services.dart';
+import '../localization/methods.dart';
+import '../notifications/notification_service.dart';
+
+class ReminderSettingsPage extends StatefulWidget {
+  const ReminderSettingsPage({super.key});
+
+  @override
+  State<ReminderSettingsPage> createState() => _ReminderSettingsPageState();
+}
+
+class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
+  bool _dailyEnabled = false;
+  TimeOfDay _dailyTime = const TimeOfDay(hour: 20, minute: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    final enabled = sharedPrefs.getBool('daily_reminder_enabled');
+    final timeStr = sharedPrefs.getString('daily_reminder_time') ?? '20:00';
+    final parts = timeStr.split(':');
+    setState(() {
+      _dailyEnabled = enabled;
+      _dailyTime = TimeOfDay(
+        hour: int.tryParse(parts[0]) ?? 20,
+        minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
+      );
+    });
+  }
+
+  Future<void> _save() async {
+    await sharedPrefs.setBool('daily_reminder_enabled', _dailyEnabled);
+    final timeStr = '${_dailyTime.hour.toString().padLeft(2, '0')}:${_dailyTime.minute.toString().padLeft(2, '0')}';
+    await sharedPrefs.setString('daily_reminder_time', timeStr);
+    await NotificationService.instance.scheduleDailyReminder();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pengaturan pengingat disimpan')),
+      );
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _dailyTime);
+    if (picked != null) {
+      setState(() => _dailyTime = picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: blue3,
+        title: Text(getTranslated(context, 'Reminder') ?? 'Pengingat'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SwitchListTile(
+              title: Text(getTranslated(context, 'Daily reminder') ?? 'Pengingat harian'),
+              subtitle: Text('Catat transaksi setiap hari'),
+              value: _dailyEnabled,
+              onChanged: (v) => setState(() => _dailyEnabled = v),
+            ),
+            ListTile(
+              title: Text(getTranslated(context, 'Time') ?? 'Waktu'),
+              subtitle: Text(_dailyTime.format(context)),
+              trailing: const Icon(Icons.access_time),
+              onTap: _pickTime,
+              enabled: _dailyEnabled,
+            ),
+            SizedBox(height: 24.h),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _save,
+                child: Text(getTranslated(context, 'Save') ?? 'Simpan'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

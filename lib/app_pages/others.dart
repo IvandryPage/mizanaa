@@ -2,6 +2,8 @@ import 'dart:core';
 
 import 'package:expense_tracker/app_pages/select_date_format.dart';
 import 'package:expense_tracker/app_pages/select_language.dart';
+import 'package:expense_tracker/app_pages/reminder_settings.dart';
+import 'package:expense_tracker/app_pages/budget_settings.dart';
 import 'package:expense_tracker/auth_pages/user_account.dart';
 import 'package:expense_tracker/classes/alert_dialog.dart';
 import 'package:expense_tracker/classes/constants.dart';
@@ -86,7 +88,13 @@ class Settings extends StatefulWidget {
 class _SettingsState extends State<Settings> {
   @override
   Widget build(BuildContext context) {
-    List<Widget> pageRoute = [UserAccount(), SelectLanguage(), Currency()];
+    List<Widget> pageRoute = [
+      UserAccount(),
+      SelectLanguage(),
+      Currency(),
+      const BudgetSettingsPage(),
+      const ReminderSettingsPage(),
+    ];
     List<Widget> settingsIcons = [
       Icon(Icons.account_circle, size: 35, color: Colors.lightBlue),
       // Icon(
@@ -101,6 +109,8 @@ class _SettingsState extends State<Settings> {
       // ),
       Icon(Icons.language, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.monetization_on, size: 32.sp, color: Colors.orangeAccent),
+      Icon(Icons.account_balance_wallet, size: 32.sp, color: Colors.green),
+      Icon(Icons.notifications_active, size: 32.sp, color: Colors.deepOrange),
       Icon(Icons.format_align_center, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.refresh, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.delete_forever, size: 32.sp, color: red),
@@ -112,6 +122,8 @@ class _SettingsState extends State<Settings> {
       // getTranslated(context, 'Feedback')!,
       getTranslated(context, 'Language') ?? 'Language',
       getTranslated(context, 'Currency') ?? 'Currency',
+      getTranslated(context, 'Budget') ?? 'Anggaran',
+      getTranslated(context, 'Reminder') ?? 'Pengingat',
       '${getTranslated(context, 'Date format') ?? 'Date format'} (${DateFormat(sharedPrefs.dateFormat).format(now)})',
       getTranslated(context, 'Reset All Categories') ?? 'Reset All Categories',
       getTranslated(context, 'Delete All Data') ?? 'Delete All Data',
@@ -152,17 +164,17 @@ class _SettingsState extends State<Settings> {
 
         return GestureDetector(
           onTap: () async {
-            if ((int == 0) || (int == 1) || (int == 2)) {
+            if ((int == 0) || (int == 1) || (int == 2) || (int == 3) || (int == 4)) {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => pageRoute[int]),
               );
-            } else if (int == 3) {
+            } else if (int == 5) {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => FormatDate()),
               ).then((value) => setState(() {}));
-            } else if (int == 4) {
+            } else if (int == 6) {
               // Navigator.push(
               //     context,
               //     MaterialPageRoute(
@@ -227,7 +239,7 @@ class _SettingsState extends State<Settings> {
                         backgroundColor: Color.fromRGBO(229, 231, 234, 1),
                         child: settingsIcons[int],
                       ),
-                      trailing: int == 6
+                      trailing: int == 8
                           ? Switch(
                               value: context.watch<OnSwitch>().isPasscodeOn,
                               onChanged: (value) {

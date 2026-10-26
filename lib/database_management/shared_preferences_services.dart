@@ -24,6 +24,16 @@ class SharedPrefs {
     _sharedPrefs ??= await SharedPreferences.getInstance();
   }
 
+  bool getBool(String key) => _sharedPrefs?.getBool(key) ?? false;
+  String? getString(String key) => _sharedPrefs?.getString(key);
+  Future<void> setBool(String key, bool value) async {
+    await _sharedPrefs?.setBool(key, value);
+  }
+
+  Future<void> setString(String key, String value) async {
+    await _sharedPrefs?.setString(key, value);
+  }
+
   void initSettings() {
     final prefs = _sharedPrefs;
     if (prefs == null) {

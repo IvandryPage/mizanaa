@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../budgets/budget_service.dart';
 import '../classes/input_model.dart';
 import '../sync/sync_mappers.dart';
 import '../sync/sync_trigger.dart';
@@ -239,6 +240,9 @@ abstract class DB {
     model.createdAt = data['created_at'] as String?;
     model.updatedAt = data['updated_at'] as String?;
     SyncTrigger.notifyLocalChange();
+    try {
+      await BudgetService.instance.evaluateBudgets();
+    } catch (_) {}
     return id;
   }
 
@@ -274,6 +278,9 @@ abstract class DB {
       whereArgs: [model.id],
     );
     SyncTrigger.notifyLocalChange();
+    try {
+      await BudgetService.instance.evaluateBudgets();
+    } catch (_) {}
     return rows;
   }
 
@@ -286,6 +293,9 @@ abstract class DB {
       whereArgs: [id],
     );
     SyncTrigger.notifyLocalChange();
+    try {
+      await BudgetService.instance.evaluateBudgets();
+    } catch (_) {}
     return rows;
   }
 
@@ -295,8 +305,11 @@ abstract class DB {
       'deleted_at': now,
       'updated_at': now,
       'dirty': 1,
-    }, where: 'deleted_at IS NULL');
+    });
     SyncTrigger.notifyLocalChange();
+    try {
+      await BudgetService.instance.evaluateBudgets();
+    } catch (_) {}
     return rows;
   }
 
