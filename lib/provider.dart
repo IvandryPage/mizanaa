@@ -1,7 +1,9 @@
 import 'package:expense_tracker/classes/category_item.dart';
 import 'package:flutter/cupertino.dart';
+
 import 'classes/input_model.dart';
 import 'database_management/sqflite_services.dart';
+
 import 'package:expense_tracker/database_management/shared_preferences_services.dart';
 
 // input
@@ -101,8 +103,12 @@ class OnSwitch with ChangeNotifier {
   bool isPasscodeOn = sharedPrefs.isPasscodeOn;
 
   void onSwitch() {
-    sharedPrefs.isPasscodeOn = !sharedPrefs.isPasscodeOn;
-    isPasscodeOn = sharedPrefs.isPasscodeOn;
+    setPasscodeOn(!sharedPrefs.isPasscodeOn);
+  }
+
+  void setPasscodeOn(bool value) {
+    sharedPrefs.isPasscodeOn = value;
+    isPasscodeOn = value;
     notifyListeners();
   }
 }

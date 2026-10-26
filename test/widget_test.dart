@@ -9,10 +9,13 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     await sharedPrefs.sharePrefsInit();
+    sharedPrefs.initSettings();
     sharedPrefs.setItems(setCategoriesToDefault: false);
     sharedPrefs.getCurrency();
     await tester.pumpWidget(const MyApp());
     await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     expect(find.byType(MaterialApp), findsOneWidget);
   });
 }

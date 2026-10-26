@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+
 import 'package:expense_tracker/app_pages/input.dart';
 import 'package:expense_tracker/classes/alert_dialog.dart';
 import 'package:expense_tracker/database_management/shared_preferences_services.dart';
@@ -16,7 +17,12 @@ class SaveButton extends StatefulWidget {
   final bool saveInput;
   final Function? saveCategoryFunc;
   final bool? saveFunction;
-  const SaveButton(this.saveInput, this.saveCategoryFunc, this.saveFunction, {super.key});
+  const SaveButton(
+    this.saveInput,
+    this.saveCategoryFunc,
+    this.saveFunction, {
+    super.key,
+  });
 
   @override
   _SaveButtonState createState() => _SaveButtonState();
@@ -35,7 +41,11 @@ class _SaveButtonState extends State<SaveButton> {
           }
         },
         style: ElevatedButton.styleFrom(
-          foregroundColor: white, padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 20.w), disabledForegroundColor: grey.withValues(alpha: 0.38), disabledBackgroundColor: grey.withValues(alpha: 0.12), backgroundColor: Color.fromRGBO(236, 158, 66, 1),
+          foregroundColor: white,
+          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 20.w),
+          disabledForegroundColor: grey.withValues(alpha: 0.38),
+          disabledBackgroundColor: grey.withValues(alpha: 0.12),
+          backgroundColor: Color.fromRGBO(236, 158, 66, 1),
           elevation: 10,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18.0.r),
@@ -45,10 +55,7 @@ class _SaveButtonState extends State<SaveButton> {
           getTranslated(context, 'Save')!,
           style: TextStyle(fontSize: 25.sp),
         ),
-        icon: Icon(
-          Icons.save,
-          size: 25.sp,
-        ),
+        icon: Icon(Icons.save, size: 25.sp),
       ),
     );
   }
@@ -57,13 +64,15 @@ class _SaveButtonState extends State<SaveButton> {
 class SaveAndDeleteButton extends StatelessWidget {
   final bool saveAndDeleteInput;
   final Function? saveCategory;
-  final String? parentExpenseItem, categoryName;
+  final String? parentExpenseItem, categoryName, categoryId;
   final BuildContext? contextEx, contextExEdit, contextIn, contextInEdit;
   final GlobalKey<FormState>? formKey;
-  const SaveAndDeleteButton({super.key, 
+  const SaveAndDeleteButton({
+    super.key,
     required this.saveAndDeleteInput,
     this.saveCategory,
     this.categoryName,
+    this.categoryId,
     this.parentExpenseItem,
     this.contextEx,
     this.contextExEdit,
@@ -78,92 +87,113 @@ class SaveAndDeleteButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         ElevatedButton.icon(
-            onPressed: () {
-              if (saveAndDeleteInput) {
-                deleteInputFunction(
-                  context,
-                );
-              } else {
-                deleteCategoryFunction(
-                  context: context,
-                  categoryName: categoryName!,
-                  parentExpenseItem: parentExpenseItem,
-                  contextEx: contextEx,
-                  contextExEdit: contextExEdit,
-                  contextIn: contextIn,
-                  contextInEdit: contextInEdit,
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-                foregroundColor: red, padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 20.w), disabledForegroundColor: grey.withValues(alpha: 0.38), disabledBackgroundColor: grey.withValues(alpha: 0.12), backgroundColor: white,
-                side: BorderSide(
-                  color: red,
-                  width: 2.h,
-                ),
-                elevation: 10,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18.0.r),
-                )),
-            icon: Icon(
-              Icons.delete,
-              size: 25.sp,
+          onPressed: () {
+            if (saveAndDeleteInput) {
+              deleteInputFunction(context);
+            } else {
+              deleteCategoryFunction(
+                context: context,
+                categoryName: categoryName!,
+                categoryId: categoryId,
+                parentExpenseItem: parentExpenseItem,
+                contextEx: contextEx,
+                contextExEdit: contextExEdit,
+                contextIn: contextIn,
+                contextInEdit: contextInEdit,
+              );
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            foregroundColor: red,
+            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 20.w),
+            disabledForegroundColor: grey.withValues(alpha: 0.38),
+            disabledBackgroundColor: grey.withValues(alpha: 0.12),
+            backgroundColor: white,
+            side: BorderSide(color: red, width: 2.h),
+            elevation: 10,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18.0.r),
             ),
-            label: Text(
-              getTranslated(context, 'Delete')!,
-              style: TextStyle(fontSize: 25.sp),
-            )),
+          ),
+          icon: Icon(Icons.delete, size: 25.sp),
+          label: Text(
+            getTranslated(context, 'Delete')!,
+            style: TextStyle(fontSize: 25.sp),
+          ),
+        ),
         SaveButton(saveAndDeleteInput, saveCategory, false),
       ],
     );
   }
 }
 
-Future<void> deleteCategoryFunction(
-    {required BuildContext context,
-    required String categoryName,
-    String? parentExpenseItem,
-    BuildContext? contextEx,
-    contextExEdit,
-    contextIn,
-    contextInEdit}) async {
+Future<void> deleteCategoryFunction({
+  required BuildContext context,
+  required String categoryName,
+  String? categoryId,
+  String? parentExpenseItem,
+  BuildContext? contextEx,
+  contextExEdit,
+  contextIn,
+  contextInEdit,
+}) async {
+  bool matches(CategoryItem item) =>
+      categoryId != null ? item.id == categoryId : item.text == categoryName;
+
   void onDeletion() {
     if (contextInEdit != null) {
       List<CategoryItem> incomeItems = sharedPrefs.getItems('income items');
-      incomeItems.removeWhere((item) => item.text == categoryName);
+      incomeItems.removeWhere(matches);
       sharedPrefs.saveItems('income items', incomeItems);
-      Provider.of<ChangeIncomeItemEdit>(contextInEdit, listen: false)
-          .getIncomeItems();
+      Provider.of<ChangeIncomeItemEdit>(
+        contextInEdit,
+        listen: false,
+      ).getIncomeItems();
       if (contextIn != null) {
-        Provider.of<ChangeIncomeItem>(contextIn, listen: false)
-            .getIncomeItems();
+        Provider.of<ChangeIncomeItem>(
+          contextIn,
+          listen: false,
+        ).getIncomeItems();
       }
     } else {
       if (parentExpenseItem == null) {
         sharedPrefs.removeItem(categoryName);
         var parentExpenseItemNames = sharedPrefs.parentExpenseItemNames;
         parentExpenseItemNames.removeWhere(
-            (parentExpenseItemName) => categoryName == parentExpenseItemName);
+          (parentExpenseItemName) => categoryName == parentExpenseItemName,
+        );
         sharedPrefs.parentExpenseItemNames = parentExpenseItemNames;
       } else {
-        List<CategoryItem> expenseItems =
-            sharedPrefs.getItems(parentExpenseItem);
-        expenseItems.removeWhere((item) => item.text == categoryName);
+        List<CategoryItem> expenseItems = sharedPrefs.getItems(
+          parentExpenseItem,
+        );
+        expenseItems.removeWhere(matches);
         sharedPrefs.saveItems(parentExpenseItem, expenseItems);
       }
-      Provider.of<ChangeExpenseItem>(contextEx!, listen: false)
-          .getAllExpenseItems();
-      Provider.of<ChangeExpenseItemEdit>(contextExEdit!, listen: false)
-          .getAllExpenseItems();
+      Provider.of<ChangeExpenseItem>(
+        contextEx!,
+        listen: false,
+      ).getAllExpenseItems();
+      Provider.of<ChangeExpenseItemEdit>(
+        contextExEdit!,
+        listen: false,
+      ).getAllExpenseItems();
     }
     Navigator.pop(context);
-    customToast(context,'Category has been deleted');
+    customToast(context, 'Category has been deleted');
   }
 
   Platform.isIOS
       ? await iosDialog(
           context,
-              'Are you sure you want to delete this category?', 'Delete',
-          onDeletion)
-      : await androidDialog(context,  'Are you sure you want to delete this category?', 'Delete',onDeletion);
+          'Are you sure you want to delete this category?',
+          'Delete',
+          onDeletion,
+        )
+      : await androidDialog(
+          context,
+          'Are you sure you want to delete this category?',
+          'Delete',
+          onDeletion,
+        );
 }

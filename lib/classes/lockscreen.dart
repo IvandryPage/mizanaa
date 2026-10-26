@@ -4,10 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_screen_lock/flutter_screen_lock.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-
-import '../provider.dart';
-import 'custom_toast.dart';
 
 class MainLockScreen extends StatelessWidget {
   const MainLockScreen({super.key});
@@ -19,19 +15,20 @@ class MainLockScreen extends StatelessWidget {
       onUnlocked: () {
         AppLock.of(context)!.didUnlock();
       },
-      deleteButton: const Icon(Icons.close, color: Color.fromRGBO(89, 129, 163, 1)),
+      deleteButton: const Icon(
+        Icons.close,
+        color: Color.fromRGBO(89, 129, 163, 1),
+      ),
       title: Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(
-          getTranslated(
-                context,
-                'Please Enter Passcode',
-              ) ??
+          getTranslated(context, 'Please Enter Passcode') ??
               'Please Enter Passcode',
           style: const TextStyle(
-              color: Color.fromRGBO(71, 131, 192, 1),
-              fontWeight: FontWeight.w500,
-              fontSize: 20),
+            color: Color.fromRGBO(71, 131, 192, 1),
+            fontWeight: FontWeight.w500,
+            fontSize: 20,
+          ),
         ),
       ),
       config: const ScreenLockConfig(
@@ -53,42 +50,37 @@ class MainLockScreen extends StatelessWidget {
 }
 
 class OtherLockScreen extends StatelessWidget {
-  final BuildContext providerContext;
-  const OtherLockScreen({super.key, required this.providerContext});
+  const OtherLockScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    debugPrint(getTranslated(
-      context,
-      'Please Enter Passcode',
-    ));
+    debugPrint(getTranslated(context, 'Please Enter Passcode'));
     return ScreenLock.create(
       title: Padding(
         padding: EdgeInsets.only(bottom: 10.h),
         child: Text(
-          getTranslated(
-                context,
-                'Please Enter Passcode',
-              ) ??
+          getTranslated(context, 'Please Enter Passcode') ??
               'Please Enter Passcode',
           style: TextStyle(
-              color: const Color.fromRGBO(71, 131, 192, 1),
-              fontWeight: FontWeight.w500,
-              fontSize: 20.sp),
+            color: const Color.fromRGBO(71, 131, 192, 1),
+            fontWeight: FontWeight.w500,
+            fontSize: 20.sp,
+          ),
         ),
       ),
       confirmTitle: Text(
-        getTranslated(
-              context,
-              'Please Re-enter Passcode',
-            ) ??
+        getTranslated(context, 'Please Re-enter Passcode') ??
             'Please Re-enter Passcode',
         style: TextStyle(
-            color: const Color.fromRGBO(71, 131, 192, 1),
-            fontWeight: FontWeight.w500,
-            fontSize: 20.sp),
+          color: const Color.fromRGBO(71, 131, 192, 1),
+          fontWeight: FontWeight.w500,
+          fontSize: 20.sp,
+        ),
       ),
-      deleteButton: const Icon(Icons.close, color: Color.fromRGBO(71, 131, 192, 1)),
+      deleteButton: const Icon(
+        Icons.close,
+        color: Color.fromRGBO(71, 131, 192, 1),
+      ),
       config: const ScreenLockConfig(
         backgroundColor: Color.fromRGBO(210, 234, 251, 1),
       ),
@@ -100,19 +92,21 @@ class OtherLockScreen extends StatelessWidget {
       ),
       onConfirmed: (passCode) {
         sharedPrefs.passcodeScreenLock = passCode;
-        Navigator.pop(context);
-        customToast(context, 'Passcode has been enabled');
+        Navigator.pop(context, true);
       },
       cancelButton: TextButton(
-          onPressed: () {
-            providerContext.read<OnSwitch>().onSwitch();
-            Navigator.pop(context);
-          },
-          child: Text(getTranslated(context, 'Cancel') ?? 'Cancel',
-              style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w500,
-                  color: const Color.fromRGBO(71, 131, 192, 1)))),
+        onPressed: () {
+          Navigator.pop(context, false);
+        },
+        child: Text(
+          getTranslated(context, 'Cancel') ?? 'Cancel',
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w500,
+            color: const Color.fromRGBO(71, 131, 192, 1),
+          ),
+        ),
+      ),
     );
   }
 }

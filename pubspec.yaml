@@ -29,12 +29,7 @@ dependencies:
   # UI and layout
   flutter_screenutil: ^5.9.3
   google_fonts: ^9.0.0
-  flutter_boxicons: ^3.0.0
   font_awesome_flutter: ^11.0.0
-  icofont_flutter: ^1.4.0
-  # Fork lokal (patch IconData final class). Buat dengan: dart tool/vendor_mdi.dart
-  material_design_icons_flutter:
-    path: packages/material_design_icons_flutter
   fluttertoast: ^10.0.2
 
   # Interaction and navigation

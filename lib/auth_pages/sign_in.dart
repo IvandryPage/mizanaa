@@ -30,7 +30,6 @@ class SignIn extends StatelessWidget {
     );
     return FlutterLogin(
       title: 'Mizanaa',
-      logo: 'Hi!',
       onSignup: _signUpUsers,
       onLogin: _authenticateUsers,
       onRecoverPassword: _onRecoverPassword,

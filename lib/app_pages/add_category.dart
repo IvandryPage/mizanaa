@@ -16,22 +16,25 @@ import 'select_icon.dart';
 class AddCategory extends StatelessWidget {
   final BuildContext? contextEx, contextExEdit, contextInEdit, contextIn;
   final String type, appBarTitle;
-  final String? categoryName, description;
+  final String? categoryName, description, categoryId;
   final IconData? categoryIcon;
   final CategoryItem? parentItem;
   static final _formKey4 = GlobalKey<FormState>(debugLabel: '_formKey4'),
       _formKey5 = GlobalKey<FormState>(debugLabel: '_formKey5');
-  const AddCategory(
-      {super.key, this.contextExEdit,
-      this.contextEx,
-      this.contextInEdit,
-      this.contextIn,
-      required this.type,
-      required this.appBarTitle,
-      this.categoryName,
-      this.categoryIcon,
-      this.parentItem,
-      this.description});
+  const AddCategory({
+    super.key,
+    this.contextExEdit,
+    this.contextEx,
+    this.contextInEdit,
+    this.contextIn,
+    required this.type,
+    required this.appBarTitle,
+    this.categoryName,
+    this.categoryIcon,
+    this.categoryId,
+    this.parentItem,
+    this.description,
+  });
 
   void unFocusNode(BuildContext context) {
     FocusScopeNode currentFocus = FocusScope.of(context);
@@ -43,53 +46,53 @@ class AddCategory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-        onTap: () {
-          unFocusNode(context);
-        },
-        child: Scaffold(
-          backgroundColor: blue1,
-          appBar: BasicAppBar(appBarTitle),
-          body: Form(
-            key: type == 'Income' ? _formKey4 : _formKey5,
-            child: ChangeNotifierProvider<ChangeCategory>(
-              create: (context) => ChangeCategory(),
-              child: ListView(
-                children: [
-                  CategoryName(
-                      type,
-                      categoryName == null
-                          ? null
-                          : getTranslated(context, categoryName!) ??
-                              categoryName,
-                      categoryIcon),
-                  // Hide ParentCategoryCard when either type is Income or users press on parent category
-                  // Fix this? why not (this.categoryName == null && this.parentCategory != null)
-                  type == 'Income' ||
-                          (categoryName != null && parentItem == null)
-                      ? SizedBox()
-                      : ParentCategoryCard(parentItem),
-                  SizedBox(
-                    height: 20.h,
+      onTap: () {
+        unFocusNode(context);
+      },
+      child: Scaffold(
+        backgroundColor: blue1,
+        appBar: BasicAppBar(appBarTitle),
+        body: Form(
+          key: type == 'Income' ? _formKey4 : _formKey5,
+          child: ChangeNotifierProvider<ChangeCategory>(
+            create: (context) => ChangeCategory(),
+            child: ListView(
+              children: [
+                CategoryName(
+                  type,
+                  categoryName == null
+                      ? null
+                      : getTranslated(context, categoryName!) ?? categoryName,
+                  categoryIcon,
+                ),
+                // Hide ParentCategoryCard when either type is Income or users press on parent category
+                // Fix this? why not (this.categoryName == null && this.parentCategory != null)
+                type == 'Income' || (categoryName != null && parentItem == null)
+                    ? SizedBox()
+                    : ParentCategoryCard(parentItem),
+                SizedBox(height: 20.h),
+                Description(description),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 90.h),
+                  child: Save(
+                    formKey: type == 'Income' ? _formKey4 : _formKey5,
+                    contextEx: contextEx,
+                    contextExEdit: contextExEdit,
+                    contextIn: contextIn,
+                    contextInEdit: contextInEdit,
+                    categoryName: categoryName,
+                    categoryIcon: categoryIcon,
+                    categoryId: categoryId,
+                    parentItem: parentItem,
+                    description: description,
                   ),
-                  Description(description),
-                  Padding(
-                      padding: EdgeInsets.symmetric(vertical: 90.h),
-                      child: Save(
-                          formKey:
-                              type == 'Income' ? _formKey4 : _formKey5,
-                          contextEx: contextEx,
-                          contextExEdit: contextExEdit,
-                          contextIn: contextIn,
-                          contextInEdit: contextInEdit,
-                          categoryName: categoryName,
-                          categoryIcon: categoryIcon,
-                          parentItem: parentItem,
-                          description: description))
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ));
+        ),
+      ),
+    );
   }
 }
 
@@ -97,7 +100,12 @@ class CategoryName extends StatefulWidget {
   final String type;
   final String? categoryName;
   final IconData? categoryIcon;
-  const CategoryName(this.type, this.categoryName, this.categoryIcon, {super.key});
+  const CategoryName(
+    this.type,
+    this.categoryName,
+    this.categoryIcon, {
+    super.key,
+  });
   @override
   _CategoryNameState createState() => _CategoryNameState();
 }
@@ -111,8 +119,9 @@ class _CategoryNameState extends State<CategoryName> {
   void initState() {
     super.initState();
     // categoryNameFocusNode = FocusNode();
-    categoryNameController =
-        TextEditingController(text: widget.categoryName ?? '');
+    categoryNameController = TextEditingController(
+      text: widget.categoryName ?? '',
+    );
   }
 
   // @override
@@ -142,14 +151,17 @@ class _CategoryNameState extends State<CategoryName> {
             } else {
               bool isIdenticalCategory() {
                 if (widget.type == 'Income') {
-                  for (CategoryItem incomeItem in incomeItems) {
+                  for (CategoryItem incomeItem in sharedPrefs.getItems(
+                    'income items',
+                  )) {
                     if (categoryNameInput == incomeItem.text) {
                       return true;
                     }
                   }
                 } else {
                   List<CategoryItem> expenseItems = [];
-                  for (var parentExpenseItem in sharedPrefs.getAllExpenseItemsLists()) {
+                  for (var parentExpenseItem
+                      in sharedPrefs.getAllExpenseItemsLists()) {
                     for (var expenseItem in parentExpenseItem) {
                       expenseItems.add(expenseItem);
                     }
@@ -172,60 +184,64 @@ class _CategoryNameState extends State<CategoryName> {
             return null;
           },
           decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: getTranslated(context, 'Category name'),
-              hintStyle: TextStyle(
-                  fontSize: 22.sp,
-                  color: grey,
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.normal),
-              suffixIcon: categoryNameController.text.isNotEmpty
-                  ? IconButton(
-                      icon: Icon(Icons.clear),
-                      onPressed: () {
-                        categoryNameController.clear();
-                      })
-                  : SizedBox(),
-              icon: Selector<ChangeCategory, IconData?>(
-                  selector: (_, provider) => provider.selectedCategoryIcon,
-                  builder: (context, selectedCategoryIcon, child) {
-                    return GestureDetector(
-                      onTap: () async {
-                        IconData? selectedIcon = await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        SelectIcon(widget.type))) ??
-                            selectedCategoryIcon;
-
-                        context
-                            .read<ChangeCategory>()
-                            .changeCategoryIcon(selectedIcon);
-                      },
-                      child: Column(
-                        children: [
-                          CircleAvatar(
-                              radius: 20.r,
-                              backgroundColor: Color.fromRGBO(215, 223, 231, 1),
-                              child: Icon(
-                                selectedCategoryIcon ??
-                                    widget.categoryIcon ??
-                                    Icons.category_outlined,
-                                size: 25.sp,
-                                color: widget.type == 'Income' ? green : red,
-                              )),
-                          SizedBox(
-                            height: 2,
+            border: InputBorder.none,
+            hintText: getTranslated(context, 'Category name'),
+            hintStyle: TextStyle(
+              fontSize: 22.sp,
+              color: grey,
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.normal,
+            ),
+            suffixIcon: categoryNameController.text.isNotEmpty
+                ? IconButton(
+                    icon: Icon(Icons.clear),
+                    onPressed: () {
+                      categoryNameController.clear();
+                    },
+                  )
+                : SizedBox(),
+            icon: Selector<ChangeCategory, IconData?>(
+              selector: (_, provider) => provider.selectedCategoryIcon,
+              builder: (context, selectedCategoryIcon, child) {
+                return GestureDetector(
+                  onTap: () async {
+                    IconData? selectedIcon =
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => SelectIcon(widget.type),
                           ),
-                          Text(
-                            'select icon',
-                            style:
-                                TextStyle(fontSize: 11, color: Colors.blueGrey),
-                          )
-                        ],
-                      ),
+                        ) ??
+                        selectedCategoryIcon;
+
+                    context.read<ChangeCategory>().changeCategoryIcon(
+                      selectedIcon,
                     );
-                  })),
+                  },
+                  child: Column(
+                    children: [
+                      CircleAvatar(
+                        radius: 20.r,
+                        backgroundColor: Color.fromRGBO(215, 223, 231, 1),
+                        child: Icon(
+                          selectedCategoryIcon ??
+                              widget.categoryIcon ??
+                              Icons.category_outlined,
+                          size: 25.sp,
+                          color: widget.type == 'Income' ? green : red,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'select icon',
+                        style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -243,65 +259,66 @@ class _ParentCategoryCardState extends State<ParentCategoryCard> {
   @override
   Widget build(BuildContext context) {
     return Selector<ChangeCategory, CategoryItem?>(
-        selector: (_, provider) => provider.parentItem,
-        builder: (context, selectedParentItem, child) {
-          selectedParentItem ??= widget.parentItem ??
-              categoryItem(Icons.category_outlined,
-                  getTranslated(context, 'Parent category')!);
-          context.read<ChangeCategory>().parentItem = selectedParentItem;
-          return GestureDetector(
-              onTap: () async {
-                CategoryItem newParentItem = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => ParentCategoryList()));
-                context.read<ChangeCategory>().changeParentItem(newParentItem);
-              },
-              child: Card(
-                elevation: 7,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 18.w, top: 6.h, bottom: 6.h),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                          radius: 20.r,
-                          backgroundColor: Color.fromRGBO(215, 223, 231, 1),
-                          child: Icon(
-                            iconData(selectedParentItem),
-                            size: 25.sp,
-                            color: red,
-                          )),
-                      SizedBox(
-                        width: 28.w,
-                      ),
-                      Text(
-                        getTranslated(context, selectedParentItem.text) ??
-                            selectedParentItem.text,
-                        style: selectedParentItem.text ==
-                                getTranslated(context, 'Parent category')!
-                            ? TextStyle(
-                                fontSize: 22.sp,
-                                color: grey,
-                                fontStyle: FontStyle.italic,
-                              )
-                            : TextStyle(
-                                fontSize: 22.sp,
-                                color: red,
-                                fontWeight: FontWeight.bold),
-                      ),
-                      Spacer(),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        size: 22.sp,
-                      ),
-                      SizedBox(
-                        width: 10.h,
-                      )
-                    ],
+      selector: (_, provider) => provider.parentItem,
+      builder: (context, selectedParentItem, child) {
+        selectedParentItem ??=
+            widget.parentItem ??
+            categoryItem(
+              Icons.category_outlined,
+              getTranslated(context, 'Parent category')!,
+            );
+        context.read<ChangeCategory>().parentItem = selectedParentItem;
+        return GestureDetector(
+          onTap: () async {
+            CategoryItem newParentItem = await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => ParentCategoryList()),
+            );
+            context.read<ChangeCategory>().changeParentItem(newParentItem);
+          },
+          child: Card(
+            elevation: 7,
+            child: Padding(
+              padding: EdgeInsets.only(left: 18.w, top: 6.h, bottom: 6.h),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20.r,
+                    backgroundColor: Color.fromRGBO(215, 223, 231, 1),
+                    child: Icon(
+                      iconData(selectedParentItem),
+                      size: 25.sp,
+                      color: red,
+                    ),
                   ),
-                ),
-              ));
-        });
+                  SizedBox(width: 28.w),
+                  Text(
+                    getTranslated(context, selectedParentItem.text) ??
+                        selectedParentItem.text,
+                    style:
+                        selectedParentItem.text ==
+                            getTranslated(context, 'Parent category')!
+                        ? TextStyle(
+                            fontSize: 22.sp,
+                            color: grey,
+                            fontStyle: FontStyle.italic,
+                          )
+                        : TextStyle(
+                            fontSize: 22.sp,
+                            color: red,
+                            fontWeight: FontWeight.bold,
+                          ),
+                  ),
+                  Spacer(),
+                  Icon(Icons.arrow_forward_ios, size: 22.sp),
+                  SizedBox(width: 10.h),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -319,8 +336,9 @@ class _DescriptionState extends State<Description> {
   @override
   void initState() {
     super.initState();
-    descriptionController =
-        TextEditingController(text: widget.description ?? '');
+    descriptionController = TextEditingController(
+      text: widget.description ?? '',
+    );
   }
 
   @override
@@ -331,36 +349,38 @@ class _DescriptionState extends State<Description> {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 6.h),
           child: TextFormField(
-              controller: descriptionController,
-              focusNode: descriptionFocusNode,
-              maxLines: null,
-              minLines: 1,
-              cursorColor: blue1,
-              textCapitalization: TextCapitalization.sentences,
-              style: TextStyle(fontSize: 22.sp),
-              decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText:
-                      getTranslated(context, 'Description') ?? 'Description',
-                  hintStyle: GoogleFonts.cousine(
-                    fontSize: 21.5.sp,
-                    fontStyle: FontStyle.italic,
-                  ),
-                  suffixIcon: descriptionController.text.isNotEmpty
-                      ? IconButton(
-                          icon: Icon(Icons.clear),
-                          onPressed: () {
-                            descriptionController.clear();
-                          })
-                      : SizedBox(),
-                  icon: Padding(
-                    padding: EdgeInsets.only(right: 10.w),
-                    child: Icon(
-                      Icons.description_outlined,
-                      size: 35.sp,
-                      color: Colors.blueGrey,
-                    ),
-                  ))),
+            controller: descriptionController,
+            focusNode: descriptionFocusNode,
+            maxLines: null,
+            minLines: 1,
+            cursorColor: blue1,
+            textCapitalization: TextCapitalization.sentences,
+            style: TextStyle(fontSize: 22.sp),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              hintText: getTranslated(context, 'Description') ?? 'Description',
+              hintStyle: GoogleFonts.cousine(
+                fontSize: 21.5.sp,
+                fontStyle: FontStyle.italic,
+              ),
+              suffixIcon: descriptionController.text.isNotEmpty
+                  ? IconButton(
+                      icon: Icon(Icons.clear),
+                      onPressed: () {
+                        descriptionController.clear();
+                      },
+                    )
+                  : SizedBox(),
+              icon: Padding(
+                padding: EdgeInsets.only(right: 10.w),
+                child: Icon(
+                  Icons.description_outlined,
+                  size: 35.sp,
+                  color: Colors.blueGrey,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -370,19 +390,22 @@ class _DescriptionState extends State<Description> {
 class Save extends StatefulWidget {
   final GlobalKey<FormState> formKey;
   final BuildContext? contextEx, contextExEdit, contextIn, contextInEdit;
-  final String? categoryName, description;
+  final String? categoryName, description, categoryId;
   final IconData? categoryIcon;
   final CategoryItem? parentItem;
-  const Save(
-      {super.key, required this.formKey,
-      this.contextEx,
-      this.contextExEdit,
-      this.contextIn,
-      this.contextInEdit,
-      this.categoryName,
-      this.categoryIcon,
-      this.parentItem,
-      this.description});
+  const Save({
+    super.key,
+    required this.formKey,
+    this.contextEx,
+    this.contextExEdit,
+    this.contextIn,
+    this.contextInEdit,
+    this.categoryName,
+    this.categoryIcon,
+    this.categoryId,
+    this.parentItem,
+    this.description,
+  });
 
   @override
   _SaveState createState() => _SaveState();
@@ -392,154 +415,179 @@ class _SaveState extends State<Save> {
   @override
   Widget build(BuildContext context) {
     void saveCategoryFunction() {
-      if (widget.formKey.currentState!.validate()) {
-        String? finalDescription = _DescriptionState.descriptionController.text;
-        String finalCategoryName =
-            _CategoryNameState.categoryNameController.text;
-        IconData? finalCategoryIcon =
-            Provider.of<ChangeCategory>(context, listen: false)
-                .selectedCategoryIcon;
-        // trim to get a real input
-        finalCategoryName = finalCategoryName.trim();
-        finalDescription = finalDescription.trim();
+      if (!widget.formKey.currentState!.validate()) {
+        return;
+      }
 
-        CategoryItem categoryItem(IconData iconData) => CategoryItem(
-            iconData.codePoint,
-            iconData.fontPackage,
-            iconData.fontFamily,
-            finalCategoryName,
-            finalDescription);
+      final finalDescription = _DescriptionState.descriptionController.text
+          .trim();
+      final finalCategoryName = _CategoryNameState.categoryNameController.text
+          .trim();
+      final finalCategoryIcon = Provider.of<ChangeCategory>(
+        context,
+        listen: false,
+      ).selectedCategoryIcon;
+      final translatedOriginalName = widget.categoryName == null
+          ? null
+          : getTranslated(context, widget.categoryName!);
+      final categoryNameChanged =
+          widget.categoryName != null &&
+          finalCategoryName != widget.categoryName &&
+          finalCategoryName != translatedOriginalName;
+      final effectiveCategoryName = categoryNameChanged
+          ? finalCategoryName
+          : widget.categoryName ?? finalCategoryName;
 
-        void updateCategory() {
-          Provider.of<ChangeExpenseItemEdit>(widget.contextExEdit!,
-                  listen: false)
-              .getAllExpenseItems();
-          Provider.of<ChangeExpenseItem>(widget.contextEx!, listen: false)
-              .getAllExpenseItems();
+      CategoryItem buildCategory(IconData icon, {bool isParent = false}) =>
+          categoryItem(
+            icon,
+            effectiveCategoryName,
+            id: widget.categoryId,
+            isParent: isParent,
+            description: finalDescription,
+          );
+
+      void refreshExpenseCategories() {
+        Provider.of<ChangeExpenseItemEdit>(
+          widget.contextExEdit!,
+          listen: false,
+        ).getAllExpenseItems();
+        Provider.of<ChangeExpenseItem>(
+          widget.contextEx!,
+          listen: false,
+        ).getAllExpenseItems();
+      }
+
+      void refreshIncomeCategories() {
+        Provider.of<ChangeIncomeItemEdit>(
+          widget.contextInEdit!,
+          listen: false,
+        ).getIncomeItems();
+        if (widget.contextIn != null) {
+          Provider.of<ChangeIncomeItem>(
+            widget.contextIn!,
+            listen: false,
+          ).getIncomeItems();
         }
+      }
 
-        if (widget.contextInEdit != null) {
-          debugPrint('income');
-          if (widget.categoryName != null) {
-            debugPrint('edit');
-            if (finalCategoryName != widget.categoryName ||
-                widget.categoryIcon != finalCategoryIcon ||
-                widget.description != finalDescription) {
-              debugPrint('something changed');
-              incomeItems
-                  .removeWhere((item) => item.text == widget.categoryName);
+      if (widget.contextInEdit != null) {
+        final incomeItems = sharedPrefs.getItems('income items');
+        if (widget.categoryName != null) {
+          incomeItems.removeWhere(
+            (item) =>
+                (widget.categoryId != null && item.id == widget.categoryId) ||
+                item.text == widget.categoryName,
+          );
+        }
+        incomeItems.removeWhere(
+          (item) =>
+              item.text == effectiveCategoryName &&
+              item.id != widget.categoryId,
+        );
+        incomeItems.add(
+          buildCategory(
+            finalCategoryIcon ?? widget.categoryIcon ?? Icons.category_outlined,
+          ),
+        );
+        sharedPrefs.saveItems('income items', incomeItems);
+        refreshIncomeCategories();
+      } else {
+        final finalParent = context.read<ChangeCategory>().parentItem;
+        final selectedIcon =
+            finalCategoryIcon ?? widget.categoryIcon ?? Icons.category_outlined;
+
+        if (widget.categoryName == null && widget.parentItem == null) {
+          if (finalParent!.text == getTranslated(context, 'Parent category')!) {
+            sharedPrefs.saveItems(finalCategoryName, [
+              buildCategory(selectedIcon, isParent: true),
+            ]);
+
+            final names = sharedPrefs.parentExpenseItemNames;
+            if (!names.contains(finalCategoryName)) {
+              names.add(finalCategoryName);
             }
+            sharedPrefs.parentExpenseItemNames = names;
+          } else {
+            final items = sharedPrefs.getItems(finalParent.text)
+              ..add(buildCategory(selectedIcon));
+            sharedPrefs.saveItems(finalParent.text, items);
           }
-          incomeItems.add(categoryItem(finalCategoryIcon ??
-              widget.categoryIcon ??
-              Icons.category_outlined));
-          sharedPrefs.saveItems('income items', incomeItems);
-          Provider.of<ChangeIncomeItemEdit>(widget.contextInEdit!,
-                  listen: false)
-              .getIncomeItems();
-          if (widget.contextIn != null) {
-            Provider.of<ChangeIncomeItem>(widget.contextIn!, listen: false)
-                .getIncomeItems();
+          refreshExpenseCategories();
+        } else if (widget.parentItem == null) {
+          final hasChanged =
+              categoryNameChanged ||
+              widget.categoryIcon != finalCategoryIcon ||
+              widget.description != finalDescription;
+          if (hasChanged) {
+            final oldName = widget.categoryName!;
+            final items = sharedPrefs.getItems(oldName);
+            if (items.isNotEmpty) {
+              items.removeAt(0);
+            }
+            items.insert(0, buildCategory(selectedIcon, isParent: true));
+
+            if (effectiveCategoryName != oldName) {
+              sharedPrefs.removeItem(oldName);
+              sharedPrefs.saveItems(effectiveCategoryName, items);
+              final names = sharedPrefs.parentExpenseItemNames;
+              names.remove(oldName);
+              if (!names.contains(effectiveCategoryName)) {
+                names.insert(0, effectiveCategoryName);
+              }
+              sharedPrefs.parentExpenseItemNames = names;
+            } else {
+              sharedPrefs.saveItems(effectiveCategoryName, items);
+            }
+            refreshExpenseCategories();
           }
         } else {
-          debugPrint('expense');
-          CategoryItem? finalParent = context.read<ChangeCategory>().parentItem;
+          final hasChanged =
+              finalParent!.text != widget.parentItem!.text ||
+              widget.categoryIcon != finalCategoryIcon ||
+              categoryNameChanged ||
+              widget.description != finalDescription;
+          if (hasChanged) {
+            final oldParentName = widget.parentItem!.text;
+            final oldItems = sharedPrefs.getItems(oldParentName)
+              ..removeWhere(
+                (item) =>
+                    (widget.categoryId != null &&
+                        item.id == widget.categoryId) ||
+                    item.text == widget.categoryName,
+              );
+            final newItem = buildCategory(selectedIcon);
 
-          if ((widget.categoryName == null) && (widget.parentItem == null)) {
-            CategoryItem item =
-                categoryItem(finalCategoryIcon ?? Icons.category_outlined);
-            debugPrint('add expense');
-            if (finalParent!.text ==
-                getTranslated(context, 'Parent category')!) {
-              debugPrint('add parent');
-              sharedPrefs.saveItems(finalCategoryName, [item]);
-
-              var parentExpenseItemNames = sharedPrefs.parentExpenseItemNames;
-              parentExpenseItemNames.add(finalCategoryName);
-              sharedPrefs.parentExpenseItemNames = parentExpenseItemNames;
+            if (finalParent.text != oldParentName) {
+              final destination = sharedPrefs.getItems(finalParent.text)
+                ..add(newItem);
+              sharedPrefs.saveItems(finalParent.text, destination);
+              sharedPrefs.saveItems(oldParentName, oldItems);
             } else {
-              debugPrint('add new expense category to an existing parent');
-              List<CategoryItem> items = sharedPrefs.getItems(finalParent.text);
-              items.add(item);
-              sharedPrefs.saveItems(finalParent.text, items);
+              oldItems.add(newItem);
+              sharedPrefs.saveItems(oldParentName, oldItems);
             }
-            updateCategory();
-          } else {
-            debugPrint('edit');
-            if (widget.parentItem == null) {
-              debugPrint('edit parent only');
-              if (finalCategoryName != widget.categoryName ||
-                  widget.categoryIcon != finalCategoryIcon ||
-                  widget.description != finalDescription) {
-                debugPrint('something changed');
-                List<CategoryItem> items =
-                    sharedPrefs.getItems(widget.categoryName!);
-                items.removeAt(0);
-                items.insert(
-                    0, categoryItem(finalCategoryIcon ?? widget.categoryIcon!));
-
-                sharedPrefs.saveItems(finalCategoryName, items);
-                if (finalCategoryName != widget.categoryName) {
-                  debugPrint('parent name changed');
-                  var parentExpenseItemNames =
-                      sharedPrefs.parentExpenseItemNames;
-
-                  parentExpenseItemNames.removeWhere((parentExpenseItemName) =>
-                      widget.categoryName == parentExpenseItemName);
-                  parentExpenseItemNames.insert(0, finalCategoryName);
-                  sharedPrefs.parentExpenseItemNames = parentExpenseItemNames;
-                }
-                updateCategory();
-              }
-            } else {
-              debugPrint('edit category');
-              if (finalParent!.text != widget.parentItem!.text ||
-                  widget.categoryIcon != finalCategoryIcon ||
-                  finalCategoryName != widget.categoryName ||
-                  widget.description != finalDescription) {
-                debugPrint('something changed');
-                void itemsAdd(List<CategoryItem> items) {
-                  items.add(
-                      categoryItem(finalCategoryIcon ?? widget.categoryIcon!));
-                }
-
-                List<CategoryItem> items =
-                    sharedPrefs.getItems(widget.parentItem!.text);
-                items.removeWhere((item) => item.text == widget.categoryName);
-
-                if (finalParent.text != widget.parentItem!.text) {
-                  debugPrint('edit parent of expense category');
-                  List<CategoryItem> itemsMovedTo =
-                      sharedPrefs.getItems(finalParent.text);
-                  itemsAdd(itemsMovedTo);
-                  sharedPrefs.saveItems(finalParent.text, itemsMovedTo);
-                } else {
-                  debugPrint('edit other things');
-                  itemsAdd(items);
-                }
-                sharedPrefs.saveItems(widget.parentItem!.text, items);
-                updateCategory();
-              }
-            }
+            refreshExpenseCategories();
           }
         }
-        Navigator.pop(context);
       }
+      Navigator.pop(context);
     }
 
     if (widget.categoryName == null && widget.parentItem == null) {
       return SaveButton(false, saveCategoryFunction, null);
     } else {
       return SaveAndDeleteButton(
-          saveAndDeleteInput: false,
-          saveCategory: saveCategoryFunction,
-          categoryName: widget.categoryName,
-          parentExpenseItem:
-              widget.parentItem?.text,
-          contextEx: widget.contextEx,
-          contextExEdit: widget.contextExEdit,
-          contextIn: widget.contextIn,
-          contextInEdit: widget.contextInEdit);
+        saveAndDeleteInput: false,
+        saveCategory: saveCategoryFunction,
+        categoryName: widget.categoryName,
+        categoryId: widget.categoryId,
+        parentExpenseItem: widget.parentItem?.text,
+        contextEx: widget.contextEx,
+        contextExEdit: widget.contextExEdit,
+        contextIn: widget.contextIn,
+        contextInEdit: widget.contextInEdit,
+      );
     }
   }
 }

@@ -66,6 +66,7 @@ class _IncomeCategoryBodyState extends State<IncomeCategoryBody> {
                               appBarTitle: 'Add Income Category',
                               categoryName: incomeList[int].text,
                               categoryIcon: iconData(incomeList[int]),
+                              categoryId: incomeList[int].id,
                               description: incomeList[int].description!)));
                 }
               },
@@ -81,6 +82,7 @@ class _IncomeCategoryBodyState extends State<IncomeCategoryBody> {
                               appBarTitle: 'Add Income Category',
                               categoryName: incomeList[int].text,
                               categoryIcon: iconData(incomeList[int]),
+                              categoryId: incomeList[int].id,
                               description: incomeList[int].description!)));
                 } else {
                   Navigator.pop(context, incomeList[int]);

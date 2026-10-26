@@ -198,14 +198,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.3.0"
-  flutter_boxicons:
-    dependency: "direct main"
-    description:
-      name: flutter_boxicons
-      sha256: fed008a37361d0064b427b95c4adf8c765edbbaa0e0f4d4abcfe609b7318e580
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.2.0"
   flutter_form_builder:
     dependency: transitive
     description:
@@ -373,14 +365,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.2"
-  icofont_flutter:
-    dependency: "direct main"
-    description:
-      name: icofont_flutter
-      sha256: bc3116443a8084a1ab84672b55532eaddb68f6bf89d901107a822a56f6a17a6f
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.5.0"
   intl:
     dependency: "direct main"
     description:
@@ -477,13 +461,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
-  material_design_icons_flutter:
-    dependency: "direct main"
-    description:
-      path: "packages/material_design_icons_flutter"
-      relative: true
-    source: path
-    version: "7.0.7296"
   material_ui:
     dependency: transitive
     description:

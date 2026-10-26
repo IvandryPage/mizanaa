@@ -158,6 +158,8 @@ class _CategoryItemsState extends State<CategoryItems> {
                                   widget.categoryItemChildren[index].text,
                                   categoryIcon: iconData(
                                       widget.categoryItemChildren[index]),
+                                  categoryId:
+                                      widget.categoryItemChildren[index].id,
                                   parentItem: widget.parentItem,
                                   description: widget
                                       .categoryItemChildren[index]
@@ -178,6 +180,8 @@ class _CategoryItemsState extends State<CategoryItems> {
                                   widget.categoryItemChildren[index].text,
                                   categoryIcon: iconData(
                                       widget.categoryItemChildren[index]),
+                                  categoryId:
+                                      widget.categoryItemChildren[index].id,
                                   parentItem: widget.parentItem,
                                   description: widget
                                       .categoryItemChildren[index]
@@ -248,6 +252,7 @@ class _ParentCategoryState extends State<ParentCategory> {
                       appBarTitle: 'Add Expense Category',
                       categoryName: widget.parentCategory.text,
                       categoryIcon: iconData(widget.parentCategory),
+                      categoryId: widget.parentCategory.id,
                       description: widget.parentCategory.description)));
         }
       },
@@ -263,6 +268,7 @@ class _ParentCategoryState extends State<ParentCategory> {
                       appBarTitle: 'Add Expense Category',
                       categoryName: widget.parentCategory.text,
                       categoryIcon: iconData(widget.parentCategory),
+                      categoryId: widget.parentCategory.id,
                       description: widget.parentCategory.description)));
         }
         // consider category as parent category for simplicity, need to change later

@@ -227,15 +227,7 @@ class _CalendarBodyState extends State<CalendarBody> {
           Map<String, List<InputModel>> map = {};
           if (snapshot.data != null) {
             for (int i = 0; i < snapshot.data!.length; i++) {
-              String description = snapshot.data![i].description!;
-              InputModel map1 = InputModel(
-                  id: snapshot.data![i].id,
-                  type: snapshot.data![i].type,
-                  amount: snapshot.data![i].amount,
-                  category: snapshot.data![i].category,
-                  description: description,
-                  date: snapshot.data![i].date,
-                  time: snapshot.data![i].time);
+              InputModel map1 = inputModel(snapshot.data![i]);
 
               void updateMapValue<K, V>(Map<K, List<V>> map, K key, V value) =>
                   map.update(key, (list) => list..add(value),

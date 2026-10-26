@@ -11,14 +11,7 @@ class ParentCategoryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<CategoryItem> parentCategories = sharedPrefs.getAllExpenseItemsLists()
-        .map((item) => CategoryItem(
-            item[0].iconCodePoint,
-            item[0].iconFontPackage,
-            item[0].iconFontFamily,
-            item[0].text,
-            item[0].description))
-        .toList();
+    List<CategoryItem> parentCategories = sharedPrefs.getParentCategories();
     return Scaffold(
       appBar: BasicAppBar(getTranslated(context, 'Parent category')!),
       body: ListView.builder(

@@ -1,61 +1,76 @@
 import 'dart:async';
 
 import 'package:expense_tracker/auth_pages/sign_in.dart';
+import 'package:expense_tracker/classes/lockscreen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:expense_tracker/database_management/shared_preferences_services.dart';
+import 'package:expense_tracker/database_management/sqflite_services.dart';
 
 import 'localization/app_localization.dart';
 
 Future<void> main() async {
-  await runZonedGuarded<Future<void>>(() async {
-    WidgetsFlutterBinding.ensureInitialized();
+  await runZonedGuarded<Future<void>>(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-    FlutterError.onError = (details) {
-      FlutterError.presentError(details);
-      debugPrint('FlutterError: ${details.exceptionAsString()}\n${details.stack}');
-    };
-    ErrorWidget.builder = (details) => Material(
-          color: Colors.white,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              'Widget error:\n${details.exceptionAsString()}\n\n${details.stack}',
-              style: const TextStyle(color: Colors.red, fontSize: 12),
+      FlutterError.onError = (details) {
+        FlutterError.presentError(details);
+        debugPrint(
+          'FlutterError: ${details.exceptionAsString()}\n${details.stack}',
+        );
+      };
+      ErrorWidget.builder = (details) => Material(
+        color: Colors.white,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'Widget error:\n${details.exceptionAsString()}\n\n${details.stack}',
+            style: const TextStyle(color: Colors.red, fontSize: 12),
+          ),
+        ),
+      );
+
+      try {
+        debugPrint('[init] SharedPreferences...');
+        await sharedPrefs.sharePrefsInit();
+        sharedPrefs.initSettings();
+        debugPrint('[init] Database...');
+        await DB.init();
+        debugPrint('[init] Categories...');
+        await categoryRepository.init();
+        sharedPrefs.getCurrency();
+        debugPrint('[init] done');
+      } catch (e, st) {
+        // Tampilkan error di layar (bukan white screen) agar mudah di-debug.
+        debugPrint('[init] FAILED: $e\n$st');
+        runApp(
+          MaterialApp(
+            home: Scaffold(
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'Init error:\n$e\n\n$st',
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                  ),
+                ),
+              ),
             ),
           ),
         );
+        return;
+      }
 
-    try {
-      debugPrint('[init] SharedPreferences...');
-      await sharedPrefs.sharePrefsInit();
-      sharedPrefs.setItems(setCategoriesToDefault: false);
-      sharedPrefs.getCurrency();
-      sharedPrefs.getAllExpenseItemsLists();
-      debugPrint('[init] done');
-    } catch (e, st) {
-      // Tampilkan error di layar (bukan white screen) agar mudah di-debug.
-      debugPrint('[init] FAILED: $e\n$st');
-      runApp(MaterialApp(
-        home: Scaffold(
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Text('Init error:\n$e\n\n$st',
-                  style: const TextStyle(color: Colors.red, fontSize: 12)),
-            ),
-          ),
-        ),
-      ));
-      return;
-    }
-
-    runApp(const MyApp());
-  }, (error, stack) {
-    debugPrint('[zone] Uncaught: $error\n$stack');
-  });
+      runApp(const MyApp());
+    },
+    (error, stack) {
+      debugPrint('[zone] Uncaught: $error\n$stack');
+    },
+  );
 }
 
 class MyApp extends StatefulWidget {
@@ -106,6 +121,14 @@ class _MyAppState extends State<MyApp> {
         return MaterialApp(
           title: 'Mizanaa',
           debugShowCheckedModeBanner: false,
+          builder: (context, child) => AppLock(
+            initiallyEnabled:
+                sharedPrefs.isPasscodeOn &&
+                sharedPrefs.passcodeScreenLock.isNotEmpty,
+            initialBackgroundLockLatency: Duration.zero,
+            lockScreenBuilder: (_) => const MainLockScreen(),
+            builder: (context, launchArg) => child ?? const SizedBox.shrink(),
+          ),
           theme: ThemeData(
             textTheme: const TextTheme(
               headlineSmall: TextStyle(

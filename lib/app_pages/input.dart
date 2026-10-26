@@ -230,7 +230,8 @@ class AddEditInput extends StatelessWidget {
   Widget build(BuildContext context) {
     if (inputModel != null) {
       model = inputModel!;
-      defaultCategory = categoryItem(categoryIcon!, model.category!);
+      defaultCategory =
+          categoryItem(categoryIcon!, model.category!, id: model.categoryId);
       // Provider.of<ChangeModelType>(context, listen: false)
       //     .changeModelType(this.inputModel!.type!);
     } else {
@@ -386,6 +387,7 @@ class _CategoryCardState extends State<CategoryCard> {
       changeCategoryA.categoryItemA ??= defaultCategory;
       var categoryItem = changeCategoryA.categoryItemA;
       model.category = categoryItem!.text;
+      model.categoryId = categoryItem.id;
       return GestureDetector(
           onTap: () async {
             if (_pc.isPanelOpen) {

@@ -2,6 +2,7 @@ import 'package:expense_tracker/database_management/shared_preferences_services.
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'category_item.dart';
+import 'icon_options.dart';
 import 'input_model.dart';
 
 Color green = Color.fromRGBO(57, 157, 3, 1),
@@ -81,15 +82,15 @@ List<Color> chartPieColors = [
 String format(double number) =>
     NumberFormat("#,###,###,###,###,###.##", "en_US").format(number);
 
-IconData iconData(CategoryItem item) => IconData(
-      item.iconCodePoint,
-      fontPackage: item.iconFontPackage ?? '',
-      fontFamily: item.iconFontFamily ?? '',
-    );
+IconData iconData(CategoryItem item) =>
+    iconForKey(item.iconKey) ?? Icons.category_outlined;
 
 //should description be '' or null?
-CategoryItem categoryItem(IconData icon, String name) =>
-    CategoryItem(icon.codePoint, icon.fontPackage, icon.fontFamily, name, '');
+CategoryItem categoryItem(IconData icon, String name,
+        {String? id, bool isParent = false, String? description}) =>
+    CategoryItem(icon.codePoint, icon.fontPackage, icon.fontFamily, name,
+        description ?? '',
+        id: id, iconKey: iconKeyFor(icon), isParent: isParent);
 
 Widget? connectionUI(AsyncSnapshot<List<InputModel>> snapshot) {
   if (snapshot.connectionState == ConnectionState.none) {
@@ -119,6 +120,7 @@ List<CategoryItem> createItemList({
     }
   }
 
+  final incomeItems = sharedPrefs.getItems('income items');
   if (forAnalysisPage) {
     items = isIncomeType ? incomeItems : expenseItems;
   } else {
@@ -139,7 +141,8 @@ List<CategoryItem> createItemList({
               Icons.category_outlined.fontPackage,
               Icons.category_outlined.fontFamily,
               transaction.category!,
-              transaction.description);
+              transaction.description,
+              iconKey: iconKeyFor(Icons.category_outlined));
           itemList.add(itemElse);
         }
       }
@@ -170,12 +173,27 @@ final List<String> timeline = [
 
 InputModel inputModel(dynamic data) => InputModel(
     id: data.id,
+    uuid: data.uuid,
     type: data.type,
     amount: data.amount!,
     category: data.category!,
+    categoryId: data.categoryId,
     description: data.description!,
     date: data.date,
-    time: data.time);
+    time: data.time,
+    occurredAt: data.occurredAt,
+    createdAt: data.createdAt,
+    updatedAt: data.updatedAt,
+    deletedAt: data.deletedAt,
+    dirty: data.dirty,
+    currencyCode: data.currencyCode,
+    exchangeRate: data.exchangeRate,
+    baseAmount: data.baseAmount,
+    latitude: data.latitude,
+    longitude: data.longitude,
+    placeName: data.placeName,
+    placeId: data.placeId,
+    color: data.color);
 
 List<InputModel> filterData(
     BuildContext context, List<InputModel> data, String selectedDate) {
