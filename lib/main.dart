@@ -104,7 +104,7 @@ class _MyAppState extends State<MyApp> {
       designSize: const Size(428, 926),
       builder: (context, child) {
         return MaterialApp(
-          title: 'MMAS',
+          title: 'Mizanaa',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             textTheme: const TextTheme(

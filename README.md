@@ -1,3 +1,3 @@
-# expense_tracker
+# Mizanaa
 
-A new Flutter project.
+Mizanaa is a personal expense tracker built with Flutter.

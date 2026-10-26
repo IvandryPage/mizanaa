@@ -29,7 +29,7 @@ class SignIn extends StatelessWidget {
       top: Radius.circular(20.0),
     );
     return FlutterLogin(
-      title: 'MMAS',
+      title: 'Mizanaa',
       logo: 'Hi!',
       onSignup: _signUpUsers,
       onLogin: _authenticateUsers,

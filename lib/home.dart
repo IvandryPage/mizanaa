@@ -47,11 +47,16 @@ class _HomeState extends State<Home> {
       minLaunches: 1,
       remindDays: 4,
       remindLaunches: 15,
-      googlePlayIdentifier: 'com.mmas.money_assistant_2608',
-      appStoreIdentifier: '1582638369',
+      googlePlayIdentifier: kPlayStoreId.isEmpty ? null : kPlayStoreId,
+      appStoreIdentifier: kAppStoreUrl.isEmpty
+          ? null
+          : Uri.parse(kAppStoreUrl).pathSegments.last,
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (Platform.isIOS ? kAppStoreUrl.isEmpty : kPlayStoreId.isEmpty) {
+        return;
+      }
 
       await rateMyApp.init();
       for (var condition in rateMyApp.conditions) {

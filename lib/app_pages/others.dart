@@ -213,19 +213,25 @@ class _SettingsState extends State<Settings> {
               //   onPasscodeSwitched();
               // }
               else if (int == 6) {
-                await SharePlus.instance.share(
-                  ShareParams(
-                    text:
-                        'https://apps.apple.com/us/app/mmas-money-tracker-bookkeeper/id1582638369',
-                  ),
-                );
+                if (kAppStoreUrl.isEmpty) {
+                  customToast(context, 'Coming soon');
+                } else {
+                  await SharePlus.instance.share(
+                    ShareParams(text: kAppStoreUrl),
+                  );
+                }
               } else {
-                final InAppReview inAppReview = InAppReview.instance;
-                await inAppReview.openStoreListing(
-                  appStoreId: Platform.isIOS
-                      ? '1582638369'
-                      : 'com.mmas.money_assistant_2608',
-                );
+                final String? appStoreId = Platform.isIOS
+                    ? (kAppStoreUrl.isEmpty
+                        ? null
+                        : Uri.parse(kAppStoreUrl).pathSegments.last)
+                    : (kPlayStoreId.isEmpty ? null : kPlayStoreId);
+                if (appStoreId == null) {
+                  customToast(context, 'Coming soon');
+                } else {
+                  final InAppReview inAppReview = InAppReview.instance;
+                  await inAppReview.openStoreListing(appStoreId: appStoreId);
+                }
               }
             },
             child: Column(
