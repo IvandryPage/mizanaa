@@ -4,9 +4,6 @@ import 'package:intl/intl.dart';
 import 'category_item.dart';
 import 'input_model.dart';
 
-const String kPlayStoreId = '';
-const String kAppStoreUrl = '';
-
 Color green = Color.fromRGBO(57, 157, 3, 1),
     red = Color.fromRGBO(217, 89, 89, 1),
     white = Color.fromRGBO(255, 255, 255, 1),

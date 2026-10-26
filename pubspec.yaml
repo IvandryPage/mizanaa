@@ -51,11 +51,6 @@ dependencies:
   table_calendar: ^3.2.0
   intl: ^0.20.2
 
-  # Sharing and app utilities
-  share_plus: ^13.3.1
-  in_app_review: ^2.0.10
-  rate_my_app: ^2.3.1
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

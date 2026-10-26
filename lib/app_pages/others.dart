@@ -12,10 +12,8 @@ import 'package:expense_tracker/localization/methods.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'dart:io' show Platform;
 import '../provider.dart';
 import 'currency.dart';
@@ -120,16 +118,6 @@ class _SettingsState extends State<Settings> {
       Icon(Icons.refresh, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.delete_forever, size: 32.sp, color: red),
       // Icon(Icons.lock, size: 32.sp, color: Colors.blueGrey),
-      Icon(
-        Icons.share,
-        size: 28.sp,
-        color: Colors.lightBlue,
-      ),
-      Icon(
-        Icons.star,
-        size: 32.sp,
-        color: Colors.amber,
-      ),
     ];
     List<String> settingsList = [
       getTranslated(context, 'My Account')!,
@@ -142,8 +130,6 @@ class _SettingsState extends State<Settings> {
       getTranslated(context, 'Reset All Categories') ?? 'Reset All Categories',
       getTranslated(context, 'Delete All Data') ?? 'Delete All Data',
       // getTranslated(context, 'Enable Passcode') ?? 'Enable Passcode',
-      getTranslated(context, 'Share Friends') ?? 'Share Friends',
-      getTranslated(context, 'Rate App') ?? 'Rate App',
     ];
 
     return ListView.builder(
@@ -212,27 +198,6 @@ class _SettingsState extends State<Settings> {
               // else if (int == 4) {
               //   onPasscodeSwitched();
               // }
-              else if (int == 6) {
-                if (kAppStoreUrl.isEmpty) {
-                  customToast(context, 'Coming soon');
-                } else {
-                  await SharePlus.instance.share(
-                    ShareParams(text: kAppStoreUrl),
-                  );
-                }
-              } else {
-                final String? appStoreId = Platform.isIOS
-                    ? (kAppStoreUrl.isEmpty
-                        ? null
-                        : Uri.parse(kAppStoreUrl).pathSegments.last)
-                    : (kPlayStoreId.isEmpty ? null : kPlayStoreId);
-                if (appStoreId == null) {
-                  customToast(context, 'Coming soon');
-                } else {
-                  final InAppReview inAppReview = InAppReview.instance;
-                  await inAppReview.openStoreListing(appStoreId: appStoreId);
-                }
-              }
             },
             child: Column(
               children: [
