@@ -22,7 +22,7 @@ class Currency extends StatelessWidget {
               style: TextStyle(fontSize: 21.sp)),
           actions: [
             Padding(
-              padding: EdgeInsets.only(right: 5.w),
+              padding: EdgeInsetsDirectional.only(end: 5.w),
               child: TextButton(
                   child: Text(
                     getTranslated(context, 'Save') ?? 'Save',

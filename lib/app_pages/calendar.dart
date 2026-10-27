@@ -159,7 +159,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                               width: 150.w,
                               child: Padding(
                                 padding:
-                                    EdgeInsets.only(left: 15.w, right: 10.w),
+                                    EdgeInsetsDirectional.only(start: 15.w, end: 10.w),
                                 child: Text(
                                     getTranslated(
                                             context, itemList[int].text) ??
@@ -182,7 +182,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                               flex: 0,
                               child: Padding(
                                 padding:
-                                    EdgeInsets.only(right: 10.w, left: 7.w),
+                                    EdgeInsetsDirectional.only(end: 10.w, start: 7.w),
                                 child: Text(
                                     '${format(transactions[int].amount!)} $currency',
                                     style: GoogleFonts.aBeeZee(

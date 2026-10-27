@@ -488,9 +488,9 @@ class CategoryDetails extends StatelessWidget {
                 size: 23.sp,
               ),
               Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(left: 15.w, right: 10.w),
-                  child: Text(
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(start: 15.w, end: 10.w),
+                child: Text(
                     category,
                     style: TextStyle(fontSize: 20.sp),
                     overflow: TextOverflow.ellipsis,

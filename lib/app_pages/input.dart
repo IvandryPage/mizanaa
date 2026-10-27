@@ -316,7 +316,7 @@ class _AmountCardState extends State<AmountCard> {
           ))),
       child: Padding(
         padding:
-            EdgeInsets.only(top: 15.h, bottom: 30.h, right: 20.w, left: 20.w),
+            EdgeInsetsDirectional.only(top: 15.h, bottom: 30.h, end: 20.w, start: 20.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -351,7 +351,7 @@ class _AmountCardState extends State<AmountCard> {
                     fontSize: 35.sp,
                     fontWeight: FontWeight.bold),
                 icon: Padding(
-                  padding: EdgeInsets.only(right: 5.w),
+                  padding: EdgeInsetsDirectional.only(end: 5.w),
                   child: Icon(
                     Icons.monetization_on,
                     size: 45.sp,
@@ -408,8 +408,8 @@ class _CategoryCardState extends State<CategoryCard> {
           },
           child: Column(children: [
             Padding(
-              padding: EdgeInsets.only(
-                  left: 20.w, right: 20.w, top: 20.h, bottom: 21.h),
+              padding: EdgeInsetsDirectional.only(
+                  start: 20.w, end: 20.w, top: 20.h, bottom: 21.h),
               child: Row(
                 children: [
                   Icon(
@@ -419,7 +419,7 @@ class _CategoryCardState extends State<CategoryCard> {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(left: 31.w),
+                      padding: EdgeInsetsDirectional.only(start: 31.w),
                       child: Text(
                         getTranslated(context, categoryItem.text) ??
                             categoryItem.text,
