@@ -86,6 +86,17 @@ class Settings extends StatefulWidget {
 }
 
 class _SettingsState extends State<Settings> {
+  static const int kIdxAccount = 0;
+  static const int kIdxLanguage = 1;
+  static const int kIdxCurrency = 2;
+  static const int kIdxBudget = 3;
+  static const int kIdxReminder = 4;
+  static const int kIdxDateFormat = 5;
+  static const int kIdxLocationSuggestions = 6;
+  static const int kIdxResetAllCategories = 7;
+  static const int kIdxDeleteAllData = 8;
+  static const int kIdxEnablePasscode = 9;
+
   @override
   Widget build(BuildContext context) {
     List<Widget> pageRoute = [
@@ -122,13 +133,14 @@ class _SettingsState extends State<Settings> {
 
     return ListView.builder(
       itemCount: settingsList.length,
-      itemBuilder: (context, int) {
+      itemBuilder: (context, int idx) {
         Future<void> onPasscodeSwitched() async {
           final switchState = context.read<OnSwitch>();
           if (switchState.isPasscodeOn) {
             switchState.setPasscodeOn(false);
             sharedPrefs.passcodeScreenLock = '';
             AppLock.of(context)?.disable();
+            if (!context.mounted) return;
             customToast(
               context,
               getTranslated(context, 'Passcode has been disabled') ??
@@ -144,6 +156,7 @@ class _SettingsState extends State<Settings> {
           if (enabled == true && context.mounted) {
             switchState.setPasscodeOn(true);
             AppLock.of(context)?.enable();
+            if (!context.mounted) return;
             customToast(
               context,
               getTranslated(context, 'Passcode has been enabled') ??
@@ -154,105 +167,73 @@ class _SettingsState extends State<Settings> {
 
         return GestureDetector(
           onTap: () async {
-            if ((int == 0) || (int == 1) || (int == 2) || (int == 3) || (int == 4)) {
+            if ((idx == kIdxAccount) ||
+                (idx == kIdxLanguage) ||
+                (idx == kIdxCurrency) ||
+                (idx == kIdxBudget) ||
+                (idx == kIdxReminder)) {
+              if (!context.mounted) return;
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => pageRoute[int]),
+                MaterialPageRoute(builder: (context) => pageRoute[idx]),
               );
-            } else if (int == 5) {
+            } else if (idx == kIdxDateFormat) {
+              if (!context.mounted) return;
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => FormatDate()),
               ).then((value) => setState(() {}));
-            } else if (int == 6) {
-              // Navigator.push(
-              //     context,
-              //     MaterialPageRoute(
-              //         builder: (context) => EditIncomeCategory(null)));
+            } else if (idx == kIdxLocationSuggestions) {
+              // Location suggestions uses Switch only - do nothing on tap
+              return;
+            } else if (idx == kIdxResetAllCategories) {
               void onReset() {
                 sharedPrefs.setItems(setCategoriesToDefault: true);
+                if (!context.mounted) return;
                 customToast(context, 'Categories have been reset');
               }
 
-              Platform.isIOS
-                  ? await iosDialog(
-                      context,
-                      'This action cannot be undone. Are you sure you want to reset all categories?',
-                      'Reset',
-                      onReset,
-                    )
-                  : await androidDialog(
-                      context,
-                      'This action cannot be undone. Are you sure you want to reset all categories?',
-                      'reset',
-                      onReset,
-                    );
-            } else if (int == 5) {
-              // Location suggestions toggle - no navigation
-            } else if (int == 6) {
-              Future onReset() {
-                sharedPrefs.setItems(setCategoriesToDefault: true);
-                customToast(context, 'Categories have been reset');
-                return Future.value();
+              if (Platform.isIOS) {
+                await iosDialog(
+                  context,
+                  'This action cannot be undone. Are you sure you want to reset all categories?',
+                  'Reset',
+                  onReset,
+                );
+              } else {
+                await androidDialog(
+                  context,
+                  'This action cannot be undone. Are you sure you want to reset all categories?',
+                  'reset',
+                  onReset,
+                );
               }
-
-              Platform.isIOS
-                  ? await iosDialog(
-                      context,
-                      'This action cannot be undone. Are you sure you want to reset all categories?',
-                      'Reset',
-                      onReset,
-                    )
-                  : await androidDialog(
-                      context,
-                      'This action cannot be undone. Are you sure you want to reset all categories?',
-                      'reset',
-                      onReset,
-                    );
-            } else if (int == 7) {
+            } else if (idx == kIdxDeleteAllData) {
               Future<void> onDeletion() async {
                 await DB.deleteAll();
+                if (!context.mounted) return;
                 customToast(context, 'All data has been deleted');
               }
 
-              Platform.isIOS
-                  ? await iosDialog(
-                      context,
-                      'Deleted data can not be recovered. Are you sure you want to delete all data?',
-                      'Delete',
-                      onDeletion,
-                    )
-                  : await androidDialog(
-                      context,
-                      'Deleted data can not be recovered. Are you sure you want to delete all data?',
-                      'Delete',
-                      onDeletion,
-                    );
-            } else if (int == 8) {
-              Future<void> onClear() async {
-                await DB.clearAllLocations();
-                Navigator.pop(context);
-                customToast(context, getTranslated(context, 'Saved locations cleared') ?? 'Saved locations cleared');
+              if (Platform.isIOS) {
+                await iosDialog(
+                  context,
+                  'Deleted data can not be recovered. Are you sure you want to delete all data?',
+                  'Delete',
+                  onDeletion,
+                );
+              } else {
+                await androidDialog(
+                  context,
+                  'Deleted data can not be recovered. Are you sure you want to delete all data?',
+                  'Delete',
+                  onDeletion,
+                );
               }
-
-              Platform.isIOS
-                  ? await iosDialog(
-                      context,
-                      getTranslated(context, 'Are you sure you want to clear saved locations for all transactions?') ??
-                          'Are you sure you want to clear saved locations for all transactions?',
-                      'Clear',
-                      onClear,
-                    )
-                  : await androidDialog(
-                      context,
-                      getTranslated(context, 'Are you sure you want to clear saved locations for all transactions?') ??
-                          'Are you sure you want to clear saved locations for all transactions?',
-                      'Clear',
-                      onClear,
-                    );
-            } else if (int == 9) {
+            } else if (idx == kIdxEnablePasscode) {
               await onPasscodeSwitched();
             }
+            // TODO: DB.clearAllLocations() is available in DB but not exposed in settings UI; call if needed elsewhere.
           },
           child: Column(
             children: [
@@ -264,23 +245,23 @@ class _SettingsState extends State<Settings> {
                       title: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 8.w),
                         child: Text(
-                          settingsList[int],
+                          settingsList[idx],
                           style: TextStyle(fontSize: 18.5.sp),
                         ),
                       ),
                       leading: CircleAvatar(
                         radius: 24.r,
                         backgroundColor: Color.fromRGBO(229, 231, 234, 1),
-                        child: settingsIcons[int],
+                        child: settingsIcons[idx],
                       ),
-                      trailing: int == 9
+                      trailing: idx == kIdxEnablePasscode
                           ? Switch(
                               value: context.watch<OnSwitch>().isPasscodeOn,
                               onChanged: (value) {
                                 onPasscodeSwitched();
                               },
                             )
-                          : int == 6
+                          : idx == kIdxLocationSuggestions
                               ? Switch(
                                   value: sharedPrefs.isLocationSuggestionsEnabled,
                                   onChanged: (value) {
