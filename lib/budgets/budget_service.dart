@@ -24,6 +24,26 @@ class BudgetService {
     return '${first.year}-${first.month.toString().padLeft(2, '0')}-${first.day.toString().padLeft(2, '0')}';
   }
 
+  Map<String, String> _periodBounds(DateTime date, String period) {
+    // occurred_at is stored as ISO string (UTC) in DB; use same format for comparison
+    if (period == 'monthly') {
+      final start = DateTime(date.year, date.month, 1).toUtc();
+      final end = DateTime(date.year, date.month + 1, 1).toUtc();
+      return {
+        'start': start.toIso8601String(),
+        'end': end.toIso8601String(),
+      };
+    }
+    // default to weekly (current week starting Monday) if not monthly
+    final first = date.subtract(Duration(days: date.weekday - 1));
+    final start = DateTime(first.year, first.month, first.day).toUtc();
+    final end = start.add(const Duration(days: 7));
+    return {
+      'start': start.toIso8601String(),
+      'end': end.toIso8601String(),
+    };
+  }
+
   Future<void> evaluateBudgets({DateTime? onDate}) async {
     final db = await _db;
     final budgets = await BudgetRepository.instance.getBudgets();
@@ -34,6 +54,7 @@ class BudgetService {
       final period = budget['period'] as String? ?? 'monthly';
       final limit = (budget['limit_amount'] as num).toDouble();
       final periodKey = _periodKey(now, period);
+      final bounds = _periodBounds(now, period);
 
       // compute total spent in period for category
       final rows = await db.rawQuery('''
@@ -43,7 +64,9 @@ class BudgetService {
         AND type = 'expense'
         AND category_id = ?
         AND occurred_at IS NOT NULL
-      ''', [categoryId]);
+        AND occurred_at >= ?
+        AND occurred_at < ?
+      ''', [categoryId, bounds['start'], bounds['end']]);
 
       final total = (rows.first['total'] as num?)?.toDouble() ?? 0.0;
       if (limit <= 0) continue;
@@ -72,13 +95,16 @@ class BudgetService {
     final db = await _db;
     final now = DateTime.now();
     final from = now.subtract(const Duration(days: 7));
+    final to = now;
     final rows = await db.rawQuery('''
       SELECT COALESCE(SUM(COALESCE(base_amount, amount)), 0) as total
       FROM input
       WHERE deleted_at IS NULL
       AND type = 'expense'
+      AND occurred_at IS NOT NULL
       AND occurred_at >= ?
-    ''', [from.toUtc().toIso8601String()]);
+      AND occurred_at < ?
+    ''', [from.toUtc().toIso8601String(), to.toUtc().toIso8601String()]);
     return (rows.first['total'] as num?)?.toDouble() ?? 0.0;
   }
 }
