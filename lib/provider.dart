@@ -1,5 +1,6 @@
 import 'package:expense_tracker/classes/category_item.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:expense_tracker/classes/constants.dart';
+import 'package:flutter/material.dart';
 
 import 'classes/input_model.dart';
 import 'database_management/sqflite_services.dart';
@@ -12,6 +13,11 @@ class ChangeCategoryA with ChangeNotifier {
 
   void changeCategory(CategoryItem? newItem) {
     categoryItemA = newItem ?? categoryItemA;
+    notifyListeners();
+  }
+
+  void changeCategoryByName(String categoryName) {
+    categoryItemA = categoryItem(Icons.category_outlined, categoryName);
     notifyListeners();
   }
 }

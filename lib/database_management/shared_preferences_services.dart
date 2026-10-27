@@ -85,6 +85,10 @@ class SharedPrefs {
 
   set isPasscodeOn(bool value) => _sharedPrefs!.setBool('isPasscodeOn', value);
 
+  bool get isLocationSuggestionsEnabled => _sharedPrefs!.getBool('isLocationSuggestionsEnabled') ?? true;
+
+  set isLocationSuggestionsEnabled(bool value) => _sharedPrefs!.setBool('isLocationSuggestionsEnabled', value);
+
   String get passcodeScreenLock =>
       _sharedPrefs!.getString('passcodeScreenLock') ?? '';
 

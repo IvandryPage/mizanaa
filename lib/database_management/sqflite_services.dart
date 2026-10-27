@@ -14,7 +14,7 @@ import '../utils/uuid.dart';
 
 abstract class DB {
   static Database? _db;
-  static int get _version => 2;
+  static int get _version => 3;
 
   static Database? get database => _db;
   static bool get isOpen => _db != null;
@@ -103,9 +103,11 @@ abstract class DB {
         'place_id': 'TEXT',
       };
       for (final entry in columns.entries) {
-        await db.execute(
-          'ALTER TABLE input ADD COLUMN ${entry.key} ${entry.value}',
-        );
+        try {
+          await db.execute(
+            'ALTER TABLE input ADD COLUMN ${entry.key} ${entry.value}',
+          );
+        } catch (_) {}
       }
 
       final rows = await db.query('input');
@@ -137,6 +139,28 @@ abstract class DB {
       );
       await _createSecondaryTables(db);
     }
+    if (oldVersion < 3) {
+      const columns = {
+        'place_name': 'TEXT',
+        'lat': 'REAL',
+        'lng': 'REAL',
+      };
+      for (final entry in columns.entries) {
+        try {
+          await db.execute(
+            'ALTER TABLE input ADD COLUMN ${entry.key} ${entry.value}',
+          );
+        } catch (_) {}
+      }
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS place_cache (
+          key TEXT PRIMARY KEY,
+          label TEXT,
+          created_at INTEGER NOT NULL
+        )
+      ''');
+    }
+    await _createSecondaryTables(db);
   }
 
   static Future<void> _createSecondaryTables(Database db) async {
@@ -205,6 +229,13 @@ abstract class DB {
         weekly_time TEXT,
         updated_at TEXT NOT NULL,
         dirty INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS place_cache (
+        key TEXT PRIMARY KEY,
+        label TEXT,
+        created_at INTEGER NOT NULL
       )
     ''');
   }
@@ -281,6 +312,16 @@ abstract class DB {
     try {
       await BudgetService.instance.evaluateBudgets();
     } catch (_) {}
+    return rows;
+  }
+
+  static Future<int> clearAllLocations() async {
+    if (_db == null) return 0;
+    final rows = await _db!.update(
+      'input',
+      {'place_name': null, 'lat': null, 'lng': null, 'updated_at': isoNowUtc(), 'dirty': 1},
+    );
+    SyncTrigger.notifyLocalChange();
     return rows;
   }
 

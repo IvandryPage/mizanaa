@@ -97,34 +97,24 @@ class _SettingsState extends State<Settings> {
     ];
     List<Widget> settingsIcons = [
       Icon(Icons.account_circle, size: 35, color: Colors.lightBlue),
-      // Icon(
-      //   Icons.settings,
-      //   size: 32,
-      //   color: Colors.blueGrey[800],
-      // ),
-      // Icon(
-      //   Icons.feedback,
-      //   size: 35.sp,
-      //   color: Colors.black54,
-      // ),
       Icon(Icons.language, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.monetization_on, size: 32.sp, color: Colors.orangeAccent),
       Icon(Icons.account_balance_wallet, size: 32.sp, color: Colors.green),
       Icon(Icons.notifications_active, size: 32.sp, color: Colors.deepOrange),
       Icon(Icons.format_align_center, size: 32.sp, color: Colors.lightBlue),
+      Icon(Icons.location_on, size: 32.sp, color: Colors.blue),
       Icon(Icons.refresh, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.delete_forever, size: 32.sp, color: red),
       Icon(Icons.lock, size: 32.sp, color: Colors.blueGrey),
     ];
     List<String> settingsList = [
       getTranslated(context, 'My Account')!,
-      // getTranslated(context, 'General Settings')!,
-      // getTranslated(context, 'Feedback')!,
       getTranslated(context, 'Language') ?? 'Language',
       getTranslated(context, 'Currency') ?? 'Currency',
       getTranslated(context, 'Budget') ?? 'Anggaran',
       getTranslated(context, 'Reminder') ?? 'Pengingat',
       '${getTranslated(context, 'Date format') ?? 'Date format'} (${DateFormat(sharedPrefs.dateFormat).format(now)})',
+      getTranslated(context, 'Location suggestions') ?? 'Location suggestions',
       getTranslated(context, 'Reset All Categories') ?? 'Reset All Categories',
       getTranslated(context, 'Delete All Data') ?? 'Delete All Data',
       getTranslated(context, 'Enable Passcode') ?? 'Enable Passcode',
@@ -198,7 +188,29 @@ class _SettingsState extends State<Settings> {
                       onReset,
                     );
             } else if (int == 5) {
-              Future onDeletion() async {
+              // Location suggestions toggle - no navigation
+            } else if (int == 6) {
+              Future onReset() {
+                sharedPrefs.setItems(setCategoriesToDefault: true);
+                customToast(context, 'Categories have been reset');
+                return Future.value();
+              }
+
+              Platform.isIOS
+                  ? await iosDialog(
+                      context,
+                      'This action cannot be undone. Are you sure you want to reset all categories?',
+                      'Reset',
+                      onReset,
+                    )
+                  : await androidDialog(
+                      context,
+                      'This action cannot be undone. Are you sure you want to reset all categories?',
+                      'reset',
+                      onReset,
+                    );
+            } else if (int == 7) {
+              Future<void> onDeletion() async {
                 await DB.deleteAll();
                 customToast(context, 'All data has been deleted');
               }
@@ -216,7 +228,29 @@ class _SettingsState extends State<Settings> {
                       'Delete',
                       onDeletion,
                     );
-            } else if (int == 6) {
+            } else if (int == 8) {
+              Future<void> onClear() async {
+                await DB.clearAllLocations();
+                Navigator.pop(context);
+                customToast(context, getTranslated(context, 'Saved locations cleared') ?? 'Saved locations cleared');
+              }
+
+              Platform.isIOS
+                  ? await iosDialog(
+                      context,
+                      getTranslated(context, 'Are you sure you want to clear saved locations for all transactions?') ??
+                          'Are you sure you want to clear saved locations for all transactions?',
+                      'Clear',
+                      onClear,
+                    )
+                  : await androidDialog(
+                      context,
+                      getTranslated(context, 'Are you sure you want to clear saved locations for all transactions?') ??
+                          'Are you sure you want to clear saved locations for all transactions?',
+                      'Clear',
+                      onClear,
+                    );
+            } else if (int == 9) {
               await onPasscodeSwitched();
             }
           },
@@ -239,18 +273,27 @@ class _SettingsState extends State<Settings> {
                         backgroundColor: Color.fromRGBO(229, 231, 234, 1),
                         child: settingsIcons[int],
                       ),
-                      trailing: int == 8
+                      trailing: int == 9
                           ? Switch(
                               value: context.watch<OnSwitch>().isPasscodeOn,
                               onChanged: (value) {
                                 onPasscodeSwitched();
                               },
                             )
-                          : Icon(
-                              Icons.arrow_forward_ios,
-                              size: 20.sp,
-                              color: Colors.blueGrey,
-                            ),
+                          : int == 6
+                              ? Switch(
+                                  value: sharedPrefs.isLocationSuggestionsEnabled,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      sharedPrefs.isLocationSuggestionsEnabled = value;
+                                    });
+                                  },
+                                )
+                              : Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 20.sp,
+                                  color: Colors.blueGrey,
+                                ),
                     ),
                   ),
                 ),

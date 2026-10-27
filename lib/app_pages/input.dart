@@ -12,6 +12,9 @@ import 'package:expense_tracker/classes/saveOrSaveAndDeleteButtons.dart';
 import 'package:expense_tracker/database_management/shared_preferences_services.dart';
 import 'package:expense_tracker/database_management/sqflite_services.dart';
 import 'package:expense_tracker/localization/methods.dart';
+import 'package:expense_tracker/services/location_service.dart';
+import 'package:expense_tracker/services/place_service.dart';
+import 'package:expense_tracker/services/nearby_service.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -261,6 +264,7 @@ class AddEditInput extends StatelessWidget {
                 CategoryCard(),
                 DescriptionCard(),
                 DateCard(),
+                if (sharedPrefs.isLocationSuggestionsEnabled) const LocationCard(),
               ],
             ),
           ),
@@ -667,4 +671,286 @@ Future<void> deleteInputFunction(
           'Are you sure you want to delete this transaction?',
           'Delete',
           onDeletion);
+}
+
+
+class LocationCard extends StatefulWidget {
+  const LocationCard({super.key});
+
+  @override
+  State<LocationCard> createState() => _LocationCardState();
+}
+
+class _LocationCardState extends State<LocationCard> {
+  bool _loading = false;
+  final TextEditingController _placeController = TextEditingController();
+  List<PlaceSuggestion> _suggestions = [];
+  String? _suggestedCategory;
+
+  @override
+  void initState() {
+    super.initState();
+    _placeController.text = model.placeName ?? '';
+  }
+
+  @override
+  void dispose() {
+    _placeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _showRationale() async {
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(getTranslated(ctx, 'Rationale') ?? 'Rationale'),
+        content: Text(getTranslated(ctx, 'Use my location to find nearby places') ??
+            'Use my location to find nearby places\n\nCoordinates are sent to OpenStreetMap services (Nominatim and Overpass) to find the place name'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(getTranslated(ctx, 'Continue') ?? 'Continue'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _useLocation() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+    });
+    await _showRationale();
+    final res = await LocationService.instance.getCurrentLocation(timeout: const Duration(seconds: 8));
+    if (!mounted) return;
+    if (res.state != LocationServiceState.success || res.latitude == null || res.longitude == null) {
+      String msg = getTranslated(context, 'Location request timed out') ?? 'Location request timed out';
+      if (res.state == LocationServiceState.servicesDisabled) {
+        msg = getTranslated(context, 'Location services are disabled') ?? 'Location services are disabled';
+        final go = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(getTranslated(ctx, 'Location services are disabled') ?? 'Location services are disabled'),
+            content: Text(''),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel')),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(getTranslated(ctx, 'Open location settings') ?? 'Open location settings')),
+            ],
+          ),
+        );
+        if (go == true) {
+          await LocationService.instance.openLocationSettings();
+        }
+      } else if (res.state == LocationServiceState.permissionDenied) {
+        msg = getTranslated(context, 'Location permission denied') ?? 'Location permission denied';
+        final retry = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(getTranslated(ctx, 'Location permission denied') ?? 'Location permission denied'),
+            content: Text(''),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel')),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(getTranslated(ctx, 'Retry') ?? 'Retry')),
+            ],
+          ),
+        );
+        if (retry == true) {
+        setState(() {
+          _loading = false;
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        }
+        return;
+      }
+    } else if (res.state == LocationServiceState.permissionDeniedForever) {
+        msg = getTranslated(context, 'Location permission permanently denied') ?? 'Location permission permanently denied';
+        final go = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(getTranslated(ctx, 'Location permission permanently denied') ?? 'Location permission permanently denied'),
+            content: Text(''),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel')),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(getTranslated(ctx, 'Open app settings') ?? 'Open app settings')),
+            ],
+          ),
+        );
+        if (go == true) {
+          await LocationService.instance.openAppSettings();
+        }
+      }
+      setState(() {
+        _loading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return;
+    }
+
+    model.latitude = res.latitude;
+    model.longitude = res.longitude;
+    final locale = Localizations.localeOf(context).languageCode;
+    final label = await PlaceService.instance.reverseGeocode(lat: res.latitude!, lng: res.longitude!, acceptLanguage: locale);
+    if (label != null && label.isNotEmpty) {
+      model.placeName = label;
+      _placeController.text = label;
+    }
+
+    try {
+      final provider = OverpassPlaceSuggestionProvider();
+      final nearby = await provider.nearby(res.latitude!, res.longitude!);
+      if (!mounted) return;
+      setState(() {
+        _suggestions = nearby;
+      });
+      if (_suggestions.isNotEmpty) {
+        final cat = suggestCategory(_suggestions.first.tags);
+        if (cat != null) {
+          setState(() {
+            _suggestedCategory = cat;
+          });
+        }
+      }
+    } catch (_) {}
+
+    setState(() {
+      _loading = false;
+    });
+  }
+
+  void _applySuggestion(PlaceSuggestion s) {
+    model.placeName = s.name;
+    _placeController.text = s.name;
+    final cat = suggestCategory(s.tags);
+    if (cat != null) {
+      setState(() {
+        _suggestedCategory = cat;
+      });
+    }
+    setState(() {});
+  }
+
+  void _applySuggestedCategory() {
+    if (_suggestedCategory != null && _suggestedCategory!.isNotEmpty) {
+      Provider.of<ChangeCategoryA>(context, listen: false).changeCategoryByName(_suggestedCategory!);
+      model.category = _suggestedCategory;
+      defaultCategory = categoryItem(Icons.category_outlined, _suggestedCategory!);
+    }
+  }
+
+  void _removeLocation() {
+    model.placeName = null;
+    model.latitude = null;
+    model.longitude = null;
+    _placeController.clear();
+    setState(() {
+      _suggestions = [];
+      _suggestedCategory = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(height: 0, thickness: 0.25.w, color: grey, indent: 85.w),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+          child: Row(
+            children: [
+              Icon(Icons.location_on, size: 40.sp, color: Colors.blueGrey),
+              SizedBox(width: 31.w),
+              Expanded(
+                child: Text(
+                  getTranslated(context, 'Location') ?? 'Location',
+                  style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
+                ),
+              ),
+              TextButton(
+                onPressed: _loading ? null : _useLocation,
+                child: Row(
+                  children: [
+                    if (_loading) ...[
+                      SizedBox(width: 16.w, height: 16.h, child: CircularProgressIndicator(strokeWidth: 2)),
+                      SizedBox(width: 6.w),
+                    ],
+                    Text(getTranslated(context, 'Use my location') ?? 'Use my location'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: TextField(
+            controller: _placeController,
+            decoration: InputDecoration(
+              hintText: getTranslated(context, 'Place name') ?? 'Place name',
+              isDense: true,
+            ),
+            onChanged: (v) {
+              model.placeName = v.isEmpty ? null : v;
+            },
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 6.h),
+          child: Wrap(
+            spacing: 6.w,
+            runSpacing: 4.h,
+            children: [
+              if (model.placeName != null && model.placeName!.isNotEmpty)
+                ActionChip(
+                  label: Text(model.placeName ?? ''),
+                  onPressed: () => _applySuggestion(PlaceSuggestion(
+                    name: model.placeName ?? '',
+                    distanceMeters: 0,
+                    tags: {},
+                  )),
+                ),
+              ..._suggestions.map((s) => ActionChip(
+                    label: Text(s.name),
+                    onPressed: () => _applySuggestion(s),
+                  )),
+            ],
+          ),
+        ),
+        if (_suggestedCategory != null && _suggestedCategory!.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 2.h),
+            child: ActionChip(
+              label: Text('${getTranslated(context, 'Suggested:') ?? 'Suggested:'} $_suggestedCategory'),
+              onPressed: _applySuggestedCategory,
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+          child: Row(
+            children: [
+              TextButton(
+                onPressed: _removeLocation,
+                child: Text(getTranslated(context, 'Remove location') ?? 'Remove location'),
+              ),
+            ],
+          ),
+        ),
+        if (_suggestions.isNotEmpty || model.latitude != null)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+            child: Text(
+              getTranslated(context, '© OpenStreetMap contributors') ?? '© OpenStreetMap contributors',
+              style: TextStyle(fontSize: 10.sp, color: Colors.grey),
+            ),
+          ),
+        SizedBox(height: 10.h),
+      ],
+    );
+  }
 }
