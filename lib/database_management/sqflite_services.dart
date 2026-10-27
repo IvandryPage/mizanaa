@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../budgets/budget_service.dart';
@@ -14,7 +16,7 @@ import '../utils/uuid.dart';
 
 abstract class DB {
   static Database? _db;
-  static int get _version => 3;
+  static int get _version => 4;
 
   static Database? get database => _db;
   static bool get isOpen => _db != null;
@@ -64,7 +66,9 @@ abstract class DB {
         dirty INTEGER NOT NULL DEFAULT 0,
         currency_code TEXT,
         exchange_rate REAL,
+        rate_date TEXT,
         base_amount REAL,
+        rate_source TEXT,
         lat REAL,
         lng REAL,
         place_name TEXT,
@@ -159,6 +163,56 @@ abstract class DB {
           created_at INTEGER NOT NULL
         )
       ''');
+    }
+    if (oldVersion < 4) {
+      const columns = {
+        'currency_code': 'TEXT',
+        'exchange_rate': 'REAL',
+        'rate_date': 'TEXT',
+        'base_amount': 'REAL',
+        'rate_source': 'TEXT',
+      };
+      for (final entry in columns.entries) {
+        try {
+          await db.execute(
+            'ALTER TABLE input ADD COLUMN ${entry.key} ${entry.value}',
+          );
+        } catch (_) {}
+      }
+      final rows = await db.query('input');
+      String baseCurrency = 'USD';
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final appCur = prefs.getString('appCurrency');
+        if (appCur != null && appCur.isNotEmpty) {
+          // try to derive code
+          try {
+            final format = NumberFormat.simpleCurrency(locale: appCur);
+            baseCurrency = format.currencyName ?? appCur;
+          } catch (_) {
+            baseCurrency = appCur.split('_').last;
+            if (baseCurrency.length != 3) {
+              // fallback
+            }
+          }
+        }
+      } catch (_) {}
+      for (final row in rows) {
+        final amt = row['amount'] as num?;
+        final date = row['date'] as String?;
+        await db.update(
+          'input',
+          {
+            'currency_code': baseCurrency,
+            'exchange_rate': 1.0,
+            'rate_date': date,
+            'base_amount': amt,
+            'rate_source': 'identity',
+          },
+          where: 'id = ?',
+          whereArgs: [row['id']],
+        );
+      }
     }
     await _createSecondaryTables(db);
   }

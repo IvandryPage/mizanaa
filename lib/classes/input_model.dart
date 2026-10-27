@@ -17,7 +17,9 @@ class InputModel {
   int dirty;
   String? currencyCode;
   double? exchangeRate;
+  String? rateDate;
   double? baseAmount;
+  String? rateSource;
   double? latitude;
   double? longitude;
   String? placeName;
@@ -41,7 +43,9 @@ class InputModel {
     this.dirty = 0,
     this.currencyCode,
     this.exchangeRate,
+    this.rateDate,
     this.baseAmount,
+    this.rateSource,
     this.latitude,
     this.longitude,
     this.placeName,
@@ -67,7 +71,9 @@ class InputModel {
       'dirty': dirty,
       'currency_code': currencyCode,
       'exchange_rate': exchangeRate,
+      'rate_date': rateDate,
       'base_amount': baseAmount,
+      'rate_source': rateSource,
       'lat': latitude,
       'lng': longitude,
       'place_name': placeName,
@@ -98,7 +104,9 @@ class InputModel {
       dirty: (map['dirty'] as num?)?.toInt() ?? 0,
       currencyCode: map['currency_code'],
       exchangeRate: (map['exchange_rate'] as num?)?.toDouble(),
+      rateDate: map['rate_date'],
       baseAmount: (map['base_amount'] as num?)?.toDouble(),
+      rateSource: map['rate_source'],
       latitude: (map['lat'] as num?)?.toDouble(),
       longitude: (map['lng'] as num?)?.toDouble(),
       placeName: map['place_name'],
