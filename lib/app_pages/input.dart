@@ -639,6 +639,8 @@ void saveInputFunc(BuildContext context, bool saveFunction) {
   model.description = _DescriptionCardState.descriptionController.text;
   if (saveFunction) {
     DB.insert(model);
+    final savedType = model.type;
+    model = InputModel(type: savedType);
     _amountController.clear();
     if (_DescriptionCardState.descriptionController.text.isNotEmpty) {
       _DescriptionCardState.descriptionController.clear();
