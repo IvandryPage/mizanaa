@@ -6,8 +6,10 @@ Locale locale(String languageCode) {
   switch (languageCode) {
     case 'en':
       return Locale('en', 'US');
-    // case 'ar':
-    //   return Locale('ar', "SA");
+    case 'id':
+      return Locale('id', 'ID');
+    case 'ar':
+      return Locale('ar', "SA");
     case 'de':
       return Locale('de', "DE");
     case 'es':

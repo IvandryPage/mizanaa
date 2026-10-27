@@ -181,6 +181,8 @@ class _MyAppState extends State<MyApp> {
           ],
           supportedLocales: const [
             Locale('en', 'US'),
+            Locale('id', 'ID'),
+            Locale('ar', 'SA'),
             Locale('de', 'DE'),
             Locale('es', 'ES'),
             Locale('fr', 'FR'),

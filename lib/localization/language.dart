@@ -19,20 +19,21 @@ class Language {
   static List<Language> languageList = [
     Language(
         1, "🇺🇸", "English", "en", 'US', '\$', 'USD', 'United States Dollar'),
-    // Language(2, "🇸🇦", "العربية", "ar", 'SA', 'R'),
-    Language(3, "🇩🇪", "Deutsch", "de", 'DE', '€', 'EUR', 'Euro'),
-    Language(4, "🇪🇸", "Español", "es", 'ES', '€', 'EUR', 'Euro'),
-    Language(5, "🇫🇷", "Français", "fr", 'FR', '€', 'EUR', 'Euro'),
-    Language(6, "🇮🇳", "हिन्दी", "hi", 'IN', '₹', 'INR', 'Indian Rupee'),
-    Language(7, "🇯🇵", "日本語", "ja", 'JP', '¥', 'JPY', 'Japanese Yen'),
-    Language(8, "🇰🇷", "한국어", "ko", 'KR', '₩', 'KRW', 'South Korean Won'),
-    Language(9, "🇵🇹", "Português", "pt", 'PT', '€', 'EUR', 'Euro'),
+    Language(2, "🇮🇩", "Bahasa Indonesia", "id", 'ID', 'Rp', 'IDR', 'Indonesian Rupiah'),
+    Language(3, "🇸🇦", "العربية", "ar", 'SA', 'ر.س', 'SAR', 'Saudi Riyal'),
+    Language(4, "🇩🇪", "Deutsch", "de", 'DE', '€', 'EUR', 'Euro'),
+    Language(5, "🇪🇸", "Español", "es", 'ES', '€', 'EUR', 'Euro'),
+    Language(6, "🇫🇷", "Français", "fr", 'FR', '€', 'EUR', 'Euro'),
+    Language(7, "🇮🇳", "हिन्दी", "hi", 'IN', '₹', 'INR', 'Indian Rupee'),
+    Language(8, "🇯🇵", "日本語", "ja", 'JP', '¥', 'JPY', 'Japanese Yen'),
+    Language(9, "🇰🇷", "한국어", "ko", 'KR', '₩', 'KRW', 'South Korean Won'),
+    Language(10, "🇵🇹", "Português", "pt", 'PT', '€', 'EUR', 'Euro'),
     Language(
-        10, "🇷🇺", "Русский язык", "ru", 'RU', 'руб', 'RUB', 'Russian Ruble'),
-    Language(11, "🇹🇷", "Türkçe", "tr", 'TR', 'TL', 'TRY', 'Turkish Lira'),
+        11, "🇷🇺", "Русский язык", "ru", 'RU', 'руб', 'RUB', 'Russian Ruble'),
+    Language(12, "🇹🇷", "Türkçe", "tr", 'TR', '₺', 'TRY', 'Turkish Lira'),
     Language(
-        12, "🇻🇳", "Tiếng Việt", "vi", 'VN', '₫', 'VND', 'Vietnamese Dong'),
-    Language(13, "🇨🇳", "中文", "zh", 'CN', '¥', 'CNY', 'Chinese Yuan'),
-        Language(14, "🇳🇵", "नेपाली", "ne", 'NP', 'रु', 'NPR', 'Nepali Rupee'),
+        13, "🇻🇳", "Tiếng Việt", "vi", 'VN', '₫', 'VND', 'Vietnamese Dong'),
+    Language(14, "🇨🇳", "中文", "zh", 'CN', '¥', 'CNY', 'Chinese Yuan'),
+    Language(15, "🇳🇵", "नेपाली", "ne", 'NP', 'रु', 'NPR', 'Nepali Rupee'),
   ];
 }

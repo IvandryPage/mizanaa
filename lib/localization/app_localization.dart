@@ -46,7 +46,8 @@ class _DemoLocalizationsDelegate
   bool isSupported(Locale locale) {
     return [
       'en',
-      // 'ar',
+      'id',
+      'ar',
       'de',
       'es',
       'fr',
