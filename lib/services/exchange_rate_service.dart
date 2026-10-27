@@ -86,7 +86,6 @@ class ExchangeRateService {
 
   final OpenErApiProvider _provider = OpenErApiProvider();
   static const _cacheKey = 'exchange_rates_cache_v1';
-  static const _lastRefreshKey = 'exchange_rates_last_refresh_v1';
 
   RateTable? _cached;
   DateTime? _lastRefreshAttempt;
