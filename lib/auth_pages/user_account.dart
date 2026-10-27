@@ -72,10 +72,32 @@ class _UserAccountState extends State<UserAccount> {
       } catch (error) {
         debugPrint('Sync before sign-out failed: $error');
       }
+      if (!mounted) {
+        return;
+      }
+      final pending = SyncService.instance.snapshot.pendingChanges;
+      if (pending > 0) {
+        final shouldSignOut = await _confirm(
+          title: 'Ada data belum tersinkron',
+          message: pending > 0
+              ? '$pending perubahan belum terkirim ke cloud dan bisa hilang jika kamu keluar sekarang. Tetap keluar?'
+              : 'Beberapa perubahan belum terkirim ke cloud dan bisa hilang jika kamu keluar sekarang. Tetap keluar?',
+          confirmLabel: 'Tetap keluar',
+          destructive: true,
+        );
+        if (shouldSignOut != true) {
+          return;
+        }
+        if (!mounted) {
+          return;
+        }
+      }
       await AuthService.instance.signOut();
     } catch (error) {
       debugPrint('Sign-out failed: $error');
-      _showMessage('Sign-out failed. Please try again.');
+      if (mounted) {
+        _showMessage('Sign-out failed. Please try again.');
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
