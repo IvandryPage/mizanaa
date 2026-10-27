@@ -38,7 +38,6 @@ class FirebaseSetupRequired extends StatelessWidget {
                   '--dart-define=FIREBASE_APP_ID=...\n'
                   '--dart-define=FIREBASE_MESSAGING_SENDER_ID=...\n'
                   '--dart-define=FIREBASE_PROJECT_ID=...\n'
-                  '--dart-define=FIREBASE_STORAGE_BUCKET=...\n'
                   '--dart-define=GOOGLE_SERVER_CLIENT_ID=...',
                   style: TextStyle(fontFamily: 'monospace', fontSize: 12),
                 ),

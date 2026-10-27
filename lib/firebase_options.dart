@@ -7,9 +7,6 @@ class DefaultFirebaseOptions {
     'FIREBASE_MESSAGING_SENDER_ID',
   );
   static const String projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const String storageBucket = String.fromEnvironment(
-    'FIREBASE_STORAGE_BUCKET',
-  );
   static const String authDomain = String.fromEnvironment(
     'FIREBASE_AUTH_DOMAIN',
   );
@@ -28,7 +25,6 @@ class DefaultFirebaseOptions {
     appId: appId,
     messagingSenderId: messagingSenderId,
     projectId: projectId,
-    storageBucket: storageBucket,
     authDomain: authDomain,
   );
 
