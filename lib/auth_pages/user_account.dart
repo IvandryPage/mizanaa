@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../auth_services/account_deletion_service.dart';
 import '../auth_services/auth_service.dart';
+import '../auth_services/local_data_reset.dart';
 import '../database_management/shared_preferences_services.dart';
 import '../sync/sync_service.dart';
 
@@ -151,15 +152,57 @@ class _UserAccountState extends State<UserAccount> {
     }
     setState(() => _busy = true);
     final uid = user.uid;
+    bool remoteDeleted = false;
     try {
       await SyncService.instance.stop();
-      await AccountDeletionService.deleteRemoteData(uid);
-      await sharedPrefs.clearSyncMetadata();
-      await AuthService.instance.deleteCurrentUser();
+      try {
+        await AccountDeletionService.deleteRemoteData(uid);
+        remoteDeleted = true;
+      } catch (error) {
+        debugPrint('Remote data deletion failed: $error');
+        // If remote deletion fails before/at start, legacy behavior
+        remoteDeleted = false;
+        rethrow;
+      }
+      try {
+        await sharedPrefs.clearSyncMetadata();
+      } catch (error) {
+        debugPrint('clearSyncMetadata failed: $error');
+      }
+      try {
+        await AuthService.instance.deleteCurrentUser();
+      } catch (error) {
+        if (remoteDeleted) {
+          debugPrint('Account deletion failed after cloud data removed: $error');
+          if (mounted) {
+            _showMessage(
+              'Data cloud sudah dihapus, tetapi akun belum terhapus. Coba lagi untuk menyelesaikan.',
+            );
+          }
+          return;
+        }
+        rethrow;
+      }
+      // Local data reset: AuthGate will also handle on sign-out; ensure single path where possible.
+      try {
+        await LocalDataReset.clearForSignOut(uid);
+      } catch (error) {
+        debugPrint('Local data reset after account deletion failed: $error');
+      }
+      try {
+        await sharedPrefs.clearLastAuthUid();
+      } catch (error) {
+        debugPrint('clearLastAuthUid failed: $error');
+      }
     } catch (error) {
       debugPrint('Account deletion failed: $error');
-      _showMessage('Account deletion failed. Please try again.');
-      unawaited(SyncService.instance.start(uid));
+      if (mounted) {
+        _showMessage('Account deletion failed. Please try again.');
+      }
+      if (!remoteDeleted) {
+        unawaited(SyncService.instance.start(uid));
+      }
+      // If remoteDeleted is true, do NOT restart sync
     } finally {
       if (mounted) {
         setState(() => _busy = false);
