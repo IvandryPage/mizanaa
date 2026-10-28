@@ -5,11 +5,21 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../auth_services/auth_service.dart';
 
 class SignIn extends StatelessWidget {
-  const SignIn({super.key, this.error});
+  const SignIn({
+    super.key,
+    this.error,
+    this.onAttempt,
+    this.onAttemptFinished,
+    this.onAnimationCompleted,
+  });
 
   final String? error;
+  final VoidCallback? onAttempt;
+  final VoidCallback? onAttemptFinished;
+  final VoidCallback? onAnimationCompleted;
 
   Future<String?> _authenticateUser(LoginData data) async {
+    onAttempt?.call();
     try {
       await AuthService.instance.signInWithEmail(
         email: data.name,
@@ -17,14 +27,17 @@ class SignIn extends StatelessWidget {
       );
       return null;
     } on AuthFailure catch (failure) {
+      onAttemptFinished?.call();
       return failure.message;
     } catch (error) {
       debugPrint('Email sign-in failed: $error');
+      onAttemptFinished?.call();
       return 'Sign-in failed. Please try again.';
     }
   }
 
   Future<String?> _signUpUser(SignupData data) async {
+    onAttempt?.call();
     try {
       await AuthService.instance.signUpWithEmail(
         email: data.name ?? '',
@@ -32,9 +45,11 @@ class SignIn extends StatelessWidget {
       );
       return null;
     } on AuthFailure catch (failure) {
+      onAttemptFinished?.call();
       return failure.message;
     } catch (error) {
       debugPrint('Email sign-up failed: $error');
+      onAttemptFinished?.call();
       return 'Registration failed. Please try again.';
     }
   }
@@ -52,13 +67,16 @@ class SignIn extends StatelessWidget {
   }
 
   Future<String?> _signInWithGoogle() async {
+    onAttempt?.call();
     try {
       await AuthService.instance.signInWithGoogle();
       return null;
     } on AuthFailure catch (failure) {
+      onAttemptFinished?.call();
       return failure.message;
     } catch (error) {
       debugPrint('Google sign-in failed: $error');
+      onAttemptFinished?.call();
       return 'Google sign-in gagal: ${error.runtimeType}';
     }
   }
@@ -77,6 +95,7 @@ class SignIn extends StatelessWidget {
           onSignup: _signUpUser,
           onLogin: _authenticateUser,
           onRecoverPassword: _recoverPassword,
+          onSubmitAnimationCompleted: () => onAnimationCompleted?.call(),
           userType: LoginUserType.email,
           messages: LoginMessages(
             userHint: 'Email',

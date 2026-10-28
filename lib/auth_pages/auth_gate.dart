@@ -26,6 +26,8 @@ class _AuthGateState extends State<AuthGate> {
   String? _authError;
   bool _loading = true;
   int _generation = 0;
+  bool _holdSignIn = false;
+  Timer? _holdTimer;
 
   @override
   void initState() {
@@ -50,8 +52,33 @@ class _AuthGateState extends State<AuthGate> {
     );
   }
 
+  void _beginHold() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _holdSignIn = true;
+    });
+    _holdTimer?.cancel();
+    _holdTimer = Timer(const Duration(seconds: 4), _endHold);
+  }
+
+  void _endHold() {
+    _holdTimer?.cancel();
+    _holdTimer = null;
+    if (!mounted) {
+      return;
+    }
+    if (_holdSignIn) {
+      setState(() {
+        _holdSignIn = false;
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _holdTimer?.cancel();
     _authSubscription?.cancel();
     super.dispose();
   }
@@ -159,11 +186,26 @@ class _AuthGateState extends State<AuthGate> {
     if (!FirebaseBootstrap.isAvailable) {
       return const FirebaseSetupRequired();
     }
+    if (_holdSignIn) {
+      return SignIn(
+        key: const ValueKey('signin'),
+        error: _authError,
+        onAttempt: _beginHold,
+        onAttemptFinished: _endHold,
+        onAnimationCompleted: _endHold,
+      );
+    }
     if (_loading) {
       return const _AuthLoadingScreen();
     }
     if (_user == null) {
-      return SignIn(error: _authError);
+      return SignIn(
+        key: const ValueKey('signin'),
+        error: _authError,
+        onAttempt: _beginHold,
+        onAttemptFinished: _endHold,
+        onAnimationCompleted: _endHold,
+      );
     }
     return Home(key: ValueKey(_user!.uid));
   }
