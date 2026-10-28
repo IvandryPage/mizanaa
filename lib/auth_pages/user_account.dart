@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,7 +8,6 @@ import 'package:intl/intl.dart';
 
 import '../auth_services/account_deletion_service.dart';
 import '../auth_services/auth_service.dart';
-import '../auth_services/local_data_reset.dart';
 import '../database_management/shared_preferences_services.dart';
 import '../sync/sync_service.dart';
 
@@ -183,21 +183,34 @@ class _UserAccountState extends State<UserAccount> {
         }
         rethrow;
       }
-      // Local data reset: AuthGate will also handle on sign-out; ensure single path where possible.
-      try {
-        await LocalDataReset.clearForSignOut(uid);
-      } catch (error) {
-        debugPrint('Local data reset after account deletion failed: $error');
-      }
-      try {
-        await sharedPrefs.clearLastAuthUid();
-      } catch (error) {
-        debugPrint('clearLastAuthUid failed: $error');
-      }
     } catch (error) {
       debugPrint('Account deletion failed: $error');
+      if (error is FirebaseException) {
+        debugPrint('FirebaseException code: ${error.code}, message: ${error.message}');
+      }
       if (mounted) {
-        _showMessage('Account deletion failed. Please try again.');
+        if (error is FirebaseException) {
+          final message = error.message?.isNotEmpty == true
+              ? error.message!
+              : 'Unknown error';
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text('Penghapusan akun gagal (${error.code}): $message'),
+              ),
+            );
+        } else {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Penghapusan akun gagal (${error.runtimeType}): $error',
+                ),
+              ),
+            );
+        }
       }
       if (!remoteDeleted) {
         unawaited(SyncService.instance.start(uid));

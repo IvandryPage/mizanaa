@@ -59,7 +59,7 @@ class SignIn extends StatelessWidget {
       return failure.message;
     } catch (error) {
       debugPrint('Google sign-in failed: $error');
-      return 'Google sign-in failed. Please try again.';
+      return 'Google sign-in gagal: ${error.runtimeType}';
     }
   }
 

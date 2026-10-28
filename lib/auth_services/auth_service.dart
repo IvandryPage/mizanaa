@@ -26,6 +26,26 @@ class AuthService {
 
   User? get currentUser => _auth.currentUser;
 
+  String _describeGoogleError(GoogleSignInException e) {
+    final codeName = e.code.name;
+    final description = e.description ?? '';
+    String base = 'Google sign-in gagal [$codeName]: $description';
+    switch (e.code) {
+      case GoogleSignInExceptionCode.clientConfigurationError:
+      case GoogleSignInExceptionCode.providerConfigurationError:
+        base +=
+            ' Periksa SHA-1/SHA-256 di Firebase, GOOGLE_SERVER_CLIENT_ID (harus Web client ID), dan provider Google di Authentication.';
+        break;
+      case GoogleSignInExceptionCode.unknownError:
+      case GoogleSignInExceptionCode.uiUnavailable:
+      case GoogleSignInExceptionCode.userMismatch:
+      case GoogleSignInExceptionCode.interrupted:
+      case GoogleSignInExceptionCode.canceled:
+        break;
+    }
+    return base;
+  }
+
   Future<void> signInWithEmail({
     required String email,
     required String password,
@@ -79,11 +99,9 @@ class AuthService {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthFailure('Google sign-in was canceled.');
       }
-      throw AuthFailure(
-        error.description ?? 'Google sign-in failed. Please try again.',
-      );
+      throw AuthFailure(_describeGoogleError(error));
     } on FirebaseAuthException catch (error) {
-      throw AuthFailure(_messageForCode(error.code));
+      throw AuthFailure('${_messageForCode(error.code)} (${error.code})');
     }
   }
 
@@ -92,6 +110,10 @@ class AuthService {
       return;
     }
     final serverClientId = DefaultFirebaseOptions.googleServerClientId;
+    if (serverClientId.isEmpty) {
+      debugPrint(
+          "[google] GOOGLE_SERVER_CLIENT_ID kosong; ID token mungkin tidak tersedia");
+    }
     await GoogleSignIn.instance.initialize(
       serverClientId: serverClientId.isEmpty ? null : serverClientId,
     );
@@ -145,11 +167,9 @@ class AuthService {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthFailure('Google sign-in was canceled.');
       }
-      throw AuthFailure(
-        error.description ?? 'Google re-authentication failed.',
-      );
+      throw AuthFailure(_describeGoogleError(error));
     } on FirebaseAuthException catch (error) {
-      throw AuthFailure(_messageForCode(error.code));
+      throw AuthFailure('${_messageForCode(error.code)} (${error.code})');
     }
   }
 

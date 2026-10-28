@@ -16,11 +16,13 @@ class ReminderSettingsPage extends StatefulWidget {
 class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
   bool _dailyEnabled = false;
   TimeOfDay _dailyTime = const TimeOfDay(hour: 20, minute: 0);
+  Map<String, String> _diag = {};
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadDiag();
   }
 
   void _load() {
@@ -36,15 +38,51 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
     });
   }
 
+  Future<void> _loadDiag() async {
+    try {
+      final diag = await NotificationService.instance.diagnostics();
+      if (mounted) {
+        setState(() => _diag = diag);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _diag = {});
+      }
+    }
+  }
+
   Future<void> _save() async {
-    await sharedPrefs.setBool('daily_reminder_enabled', _dailyEnabled);
-    final timeStr = '${_dailyTime.hour.toString().padLeft(2, '0')}:${_dailyTime.minute.toString().padLeft(2, '0')}';
-    await sharedPrefs.setString('daily_reminder_time', timeStr);
-    await NotificationService.instance.scheduleDailyReminder();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pengaturan pengingat disimpan')),
-      );
+    try {
+      await sharedPrefs.setBool('daily_reminder_enabled', _dailyEnabled);
+      final timeStr =
+          '${_dailyTime.hour.toString().padLeft(2, '0')}:${_dailyTime.minute.toString().padLeft(2, '0')}';
+      await sharedPrefs.setString('daily_reminder_time', timeStr);
+      final scheduled =
+          await NotificationService.instance.scheduleDailyReminder();
+      await _loadDiag();
+      if (mounted) {
+        if (scheduled) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Pengingat dijadwalkan')),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                  'Gagal menjadwalkan pengingat. Periksa izin notifikasi dan alarm.'),
+            ),
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Gagal menjadwalkan pengingat. Periksa izin notifikasi dan alarm.'),
+          ),
+        );
+      }
     }
   }
 
@@ -88,6 +126,26 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
                 child: Text(getTranslated(context, 'Save') ?? 'Simpan'),
               ),
             ),
+            SizedBox(height: 12.h),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () async {
+                  await NotificationService.instance.showTestNotification();
+                  await _loadDiag();
+                },
+                child: const Text('Kirim notifikasi uji'),
+              ),
+            ),
+            SizedBox(height: 8.h),
+            if (_diag.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: _diag.entries
+                    .map((e) => Text('${e.key}: ${e.value}',
+                        style: TextStyle(fontSize: 12.sp)))
+                    .toList(),
+              ),
           ],
         ),
       ),
