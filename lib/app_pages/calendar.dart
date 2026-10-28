@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_swipe_action_cell/core/cell.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:table_calendar/table_calendar.dart';
 import 'dart:io' show Platform;
 
@@ -458,54 +458,47 @@ class _BalanceState extends State<Balance> {
     }
     Widget summaryFrame(String type, double amount, color) => Expanded(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                getTranslated(context, type)!,
-                style: TextStyle(
-                    color: color,
-                    fontSize: 15.sp,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.bold),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  getTranslated(context, type) ?? type,
+                  style: TextStyle(
+                      color: color,
+                      fontSize: 15.sp,
+                      fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text('${format(amount.toDouble())} $currency',
                     style: GoogleFonts.aBeeZee(
                         color: color,
-                        fontSize: (format(amount.toDouble()).length > 19)
-                            ? 11.5.sp
-                            : format(amount.toDouble()).length > 14
-                                ? 14.sp
-                                : 18.sp,
+                        fontSize: 16.sp,
                         fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.bold),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                    maxLines: 1),
               )
             ],
           ),
         );
     return Container(
       color: Colors.white54,
-      height: 69.h,
+      constraints: BoxConstraints(minHeight: 69.h),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            summaryFrame(
-              'INCOME',
-              income,
-              Colors.lightGreen,
-            ),
-            Padding(
-                padding: EdgeInsets.symmetric(horizontal: 5.w),
-                child: summaryFrame('EXPENSE', expense, red)),
-            summaryFrame('TOTAL BALANCE', balance, Colors.black),
+            Expanded(child: summaryFrame('INCOME', income, Colors.lightGreen)),
+            SizedBox(width: 6.w),
+            Expanded(child: summaryFrame('EXPENSE', expense, red)),
+            SizedBox(width: 6.w),
+            Expanded(child: summaryFrame('TOTAL BALANCE', balance, Colors.black)),
           ],
         ),
       ),
