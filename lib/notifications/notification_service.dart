@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../database_management/shared_preferences_services.dart';
+import '../localization/app_localization.dart';
 
 class NotificationService {
   static final NotificationService instance = NotificationService._();
@@ -81,7 +82,9 @@ class NotificationService {
       await _plugin.zonedSchedule(
         1001,
         'Mizanaa',
-        'Catat pengeluaran hari ini ya!',
+        (await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!')) == 'Record your expenses today!' && (sharedPrefs.getString('languageCode') ?? 'en') != 'en'
+            ? (await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!'))
+            : await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!'),
         scheduled,
         const NotificationDetails(
           android: AndroidNotificationDetails(
@@ -104,7 +107,7 @@ class NotificationService {
         await _plugin.zonedSchedule(
           1001,
           'Mizanaa',
-          'Catat pengeluaran hari ini ya!',
+          await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!'),
           scheduled,
           const NotificationDetails(
             android: AndroidNotificationDetails(
@@ -153,7 +156,7 @@ class NotificationService {
   Future<void> showWeeklySummary(String body) async {
     await _plugin.show(
       2002,
-      'Ringkasan mingguan',
+      await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Weekly summary'),
       body,
       const NotificationDetails(
         android: AndroidNotificationDetails(

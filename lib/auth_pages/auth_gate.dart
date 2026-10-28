@@ -251,7 +251,7 @@ class _AuthLoadingScreen extends StatelessWidget {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text('Connecting to Mizanaa...'),
+            Text(getTranslated(context, 'Connecting to Mizanaa...') ?? 'Connecting to Mizanaa...'),
           ],
         ),
       ),

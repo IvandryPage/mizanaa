@@ -28,7 +28,7 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      return failure.message;
+      return getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Email sign-in failed: $error');
       onAttemptFinished?.call();
@@ -46,7 +46,7 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      return failure.message;
+      return getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Email sign-up failed: $error');
       onAttemptFinished?.call();
@@ -59,7 +59,7 @@ class SignIn extends StatelessWidget {
       await AuthService.instance.sendPasswordResetEmail(email);
       return null;
     } on AuthFailure catch (failure) {
-      return failure.message;
+      return getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Password reset failed: $error');
       return 'Could not send the reset email. Please try again.';
@@ -73,7 +73,7 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      return failure.message;
+      return getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Google sign-in failed: $error');
       onAttemptFinished?.call();

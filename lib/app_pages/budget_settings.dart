@@ -43,7 +43,7 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(getTranslated(context, 'Budget') ?? 'Anggaran'),
+        title: Text(getTranslated(context, 'Budget') ?? 'Budget'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -56,26 +56,35 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
                   )
               ],
               onChanged: (v) => selected = v,
-              decoration: const InputDecoration(labelText: 'Kategori'),
+              decoration:
+                  InputDecoration(labelText: getTranslated(context, 'Category') ?? 'Category'),
             ),
             DropdownButtonFormField<String>(
               initialValue: period,
-              items: const [
-                DropdownMenuItem(value: 'monthly', child: Text('Bulanan')),
-                DropdownMenuItem(value: 'weekly', child: Text('Mingguan')),
+              items: [
+                DropdownMenuItem(
+                    value: 'monthly',
+                    child: Text(getTranslated(context, 'Monthly') ?? 'Monthly')),
+                DropdownMenuItem(
+                    value: 'weekly',
+                    child: Text(getTranslated(context, 'Weekly') ?? 'Weekly')),
               ],
               onChanged: (v) => period = v ?? 'monthly',
-              decoration: const InputDecoration(labelText: 'Periode'),
+              decoration:
+                  InputDecoration(labelText: getTranslated(context, 'Period') ?? 'Period'),
             ),
             TextField(
               controller: controller,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Batas anggaran'),
+              decoration: InputDecoration(
+                  labelText: getTranslated(context, 'Budget limit') ?? 'Budget limit'),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(getTranslated(context, 'Cancel') ?? 'Cancel')),
           TextButton(
             onPressed: () async {
               if (selected != null && controller.text.isNotEmpty) {
@@ -88,7 +97,7 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
                 _load();
               }
             },
-            child: const Text('Simpan'),
+            child: Text(getTranslated(context, 'Save') ?? 'Save'),
           ),
         ],
       ),
@@ -100,7 +109,7 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: blue3,
-        title: Text(getTranslated(context, 'Budget') ?? 'Anggaran'),
+        title: Text(getTranslated(context, 'Budget') ?? 'Budget'),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _addBudget,
@@ -109,7 +118,8 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _budgets.isEmpty
-              ? const Center(child: Text('Belum ada anggaran'))
+              ? Center(
+                  child: Text(getTranslated(context, 'No budget yet') ?? 'No budget yet'))
               : ListView.builder(
                   itemCount: _budgets.length,
                   itemBuilder: (ctx, i) {

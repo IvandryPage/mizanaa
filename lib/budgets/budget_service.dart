@@ -1,6 +1,8 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../database_management/shared_preferences_services.dart';
 import '../database_management/sqflite_services.dart';
+import '../localization/app_localization.dart';
 import '../notifications/notification_service.dart';
 import 'budget_repository.dart';
 
@@ -71,19 +73,24 @@ class BudgetService {
       final total = (rows.first['total'] as num?)?.toDouble() ?? 0.0;
       if (limit <= 0) continue;
       final pct = (total / limit) * 100.0;
+      final lang = sharedPrefs.getString('languageCode') ?? 'en';
       if (pct >= 100.0) {
         if (!await BudgetRepository.instance.hasAlert(budgetId, periodKey, 100)) {
           await NotificationService.instance.showBudgetAlert(
-            'Anggaran tercapai',
-            'Pengeluaran kategori mencapai 100% dari anggaran',
+            await AppLocalization.trFor(lang, 'Budget reached'),
+            (await AppLocalization.trFor(lang,
+                    'Spending in this category reached {percent}% of the budget'))
+                .replaceAll('{percent}', pct.toStringAsFixed(0)),
           );
           await BudgetRepository.instance.markAlert(budgetId, periodKey, 100);
         }
       } else if (pct >= 80.0) {
         if (!await BudgetRepository.instance.hasAlert(budgetId, periodKey, 80)) {
           await NotificationService.instance.showBudgetAlert(
-            'Hampir mencapai anggaran',
-            'Pengeluaran kategori sudah mencapai ${pct.toStringAsFixed(0)}% dari anggaran',
+            await AppLocalization.trFor(lang, 'Almost reached budget'),
+            (await AppLocalization.trFor(lang,
+                    'Spending in this category already reached {percent}% of the budget'))
+                .replaceAll('{percent}', pct.toStringAsFixed(0)),
           );
           await BudgetRepository.instance.markAlert(budgetId, periodKey, 80);
         }

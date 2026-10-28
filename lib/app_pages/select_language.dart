@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
+import '../notifications/notification_service.dart';
 import '../provider.dart';
 
 class SelectLanguage extends StatefulWidget {
@@ -52,6 +53,7 @@ class _SelectLanguageState extends State<SelectLanguage> {
                     context
                         .read<OnLanguageSelected>()
                         .onSelect(languageList[int].languageCode);
+                    NotificationService.instance.scheduleDailyReminder();
                   },
                   child: Column(
                     children: [

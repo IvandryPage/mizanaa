@@ -63,13 +63,16 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
       if (mounted) {
         if (scheduled) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Pengingat dijadwalkan')),
+            SnackBar(
+                content: Text(getTranslated(context, 'Reminder set') ??
+                    'Reminder set')),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                  'Gagal menjadwalkan pengingat. Periksa izin notifikasi dan alarm.'),
+            SnackBar(
+              content: Text(getTranslated(context,
+                      'Failed to schedule reminder. Check notification and alarm permissions.') ??
+                  'Failed to schedule reminder. Check notification and alarm permissions.'),
             ),
           );
         }
@@ -77,9 +80,10 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Gagal menjadwalkan pengingat. Periksa izin notifikasi dan alarm.'),
+          SnackBar(
+            content: Text(getTranslated(context,
+                    'Failed to schedule reminder. Check notification and alarm permissions.') ??
+                'Failed to schedule reminder. Check notification and alarm permissions.'),
           ),
         );
       }
@@ -98,7 +102,7 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: blue3,
-        title: Text(getTranslated(context, 'Reminder') ?? 'Pengingat'),
+        title: Text(getTranslated(context, 'Reminder') ?? 'Reminder'),
       ),
       body: Padding(
         padding: EdgeInsets.all(16.w),
@@ -106,13 +110,15 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SwitchListTile(
-              title: Text(getTranslated(context, 'Daily reminder') ?? 'Pengingat harian'),
-              subtitle: Text('Catat transaksi setiap hari'),
+              title:
+                  Text(getTranslated(context, 'Daily reminder') ?? 'Daily reminder'),
+              subtitle: Text(getTranslated(context, 'Record transactions every day') ??
+                  'Record transactions every day'),
               value: _dailyEnabled,
               onChanged: (v) => setState(() => _dailyEnabled = v),
             ),
             ListTile(
-              title: Text(getTranslated(context, 'Time') ?? 'Waktu'),
+              title: Text(getTranslated(context, 'Time') ?? 'Time'),
               subtitle: Text(_dailyTime.format(context)),
               trailing: const Icon(Icons.access_time),
               onTap: _pickTime,
@@ -123,7 +129,7 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _save,
-                child: Text(getTranslated(context, 'Save') ?? 'Simpan'),
+                child: Text(getTranslated(context, 'Save') ?? 'Save'),
               ),
             ),
             SizedBox(height: 12.h),
@@ -134,7 +140,8 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
                   await NotificationService.instance.showTestNotification();
                   await _loadDiag();
                 },
-                child: const Text('Kirim notifikasi uji'),
+                child: Text(getTranslated(context, 'Send test notification') ??
+                    'Send test notification'),
               ),
             ),
             SizedBox(height: 8.h),

@@ -40,19 +40,18 @@ class _UserAccountState extends State<UserAccount> {
   Future<void> _resetPassword() async {
     final email = _user?.email;
     if (email == null) {
-      _showMessage('This account does not have an email address.');
+      _showMessage(getTranslated(context, 'This account does not have an email address.') ?? 'This account does not have an email address.');
       return;
     }
 
     setState(() => _busy = true);
     try {
       await AuthService.instance.sendPasswordResetEmail(email);
-      _showMessage('Password reset email sent to $email.');
+      _showMessage((getTranslated(context, 'Password reset email sent to {email}.') ?? 'Password reset email sent to {email}.').replaceAll('{email}', email));
     } on AuthFailure catch (failure) {
-      _showMessage(failure.message);
-    } catch (error) {
-      debugPrint('Password reset failed: $error');
-      _showMessage('Could not send the password reset email.');
+      _showMessage(getTranslated(context, failure.message) ?? failure.message);
+    } catch (e) {
+      _showMessage(getTranslated(context, 'Could not send the password reset email.') ?? 'Could not send the password reset email.');
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -108,7 +107,7 @@ class _UserAccountState extends State<UserAccount> {
     } catch (error) {
       debugPrint('Sign-out failed: $error');
       if (mounted) {
-        _showMessage('Sign-out failed. Please try again.');
+        _showMessage(getTranslated(context, 'Sign-out failed. Please try again.') ?? 'Sign-out failed. Please try again.');
       }
       if (mounted) {
         setState(() => _busy = false);
@@ -149,11 +148,11 @@ class _UserAccountState extends State<UserAccount> {
         );
       }
     } on AuthFailure catch (failure) {
-      _showMessage(failure.message);
+      _showMessage(getTranslated(context, failure.message) ?? failure.message);
       return;
     } catch (error) {
       debugPrint('Re-authentication failed: $error');
-      _showMessage('Re-authentication failed. Please try again.');
+      _showMessage(getTranslated(context, 'Re-authentication failed. Please try again.') ?? 'Re-authentication failed. Please try again.');
       return;
     }
 

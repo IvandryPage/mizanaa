@@ -101,7 +101,7 @@ class AuthService {
       }
       throw AuthFailure(_describeGoogleError(error));
     } on FirebaseAuthException catch (error) {
-      throw AuthFailure('${_messageForCode(error.code)} (${error.code})');
+      throw AuthFailure(_messageForCode(error.code));
     }
   }
 
@@ -169,7 +169,7 @@ class AuthService {
       }
       throw AuthFailure(_describeGoogleError(error));
     } on FirebaseAuthException catch (error) {
-      throw AuthFailure('${_messageForCode(error.code)} (${error.code})');
+      throw AuthFailure(_messageForCode(error.code));
     }
   }
 
