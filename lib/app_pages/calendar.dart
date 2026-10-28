@@ -1,7 +1,6 @@
 import 'dart:collection';
 
 import 'package:expense_tracker/classes/alert_dialog.dart';
-import 'package:expense_tracker/classes/app_bar.dart';
 import 'package:expense_tracker/classes/category_item.dart';
 import 'package:expense_tracker/classes/constants.dart';
 import 'package:expense_tracker/classes/custom_toast.dart';
@@ -19,6 +18,7 @@ import 'dart:io' show Platform;
 
 import '../classes/input_model.dart';
 import 'edit.dart';
+import 'recurring_transactions.dart';
 
 class Calendar extends StatelessWidget {
   const Calendar({super.key});
@@ -27,7 +27,24 @@ class Calendar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: blue1,
-      appBar: BasicAppBar(getTranslated(context, 'Calendar')!),
+      appBar: AppBar(
+        backgroundColor: blue3,
+        title: Text(getTranslated(context, 'Calendar')!),
+        actions: [
+          IconButton(
+            tooltip:
+                getTranslated(context, 'Recurring transactions') ??
+                'Recurring transactions',
+            icon: const Icon(Icons.repeat),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const RecurringTransactionsPage(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: CalendarBody(),
     );
   }

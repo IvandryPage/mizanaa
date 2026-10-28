@@ -13,6 +13,7 @@ import '../localization/app_localization.dart';
 
 class NotificationService {
   static final NotificationService instance = NotificationService._();
+  static VoidCallback? onRecurringNotificationTap;
   NotificationService._();
 
   final FlutterLocalNotificationsPlugin _plugin =
@@ -31,7 +32,14 @@ class NotificationService {
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(initSettings);
+    await _plugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (response) {
+        if (response.payload == 'recurring') {
+          onRecurringNotificationTap?.call();
+        }
+      },
+    );
 
     if (Platform.isAndroid) {
       await Permission.notification.request();
@@ -150,6 +158,54 @@ class NotificationService {
   Future<void> cancelDailyReminder() async {
     await _plugin.cancel(1001);
   }
+
+  Future<void> scheduleRecurringReminder({
+    required int id,
+    required DateTime scheduledAt,
+  }) async {
+    final scheduled = tz.TZDateTime.from(scheduledAt, tz.local);
+    final body = await AppLocalization.trFor(
+      sharedPrefs.getString('languageCode') ?? 'en',
+      'A recurring transaction is due. Open Mizanaa to review.',
+    );
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'recurring_transaction',
+        'Recurring transactions',
+        channelDescription: 'Pengingat transaksi terjadwal',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+    );
+    try {
+      await _plugin.zonedSchedule(
+        id,
+        'Mizanaa',
+        body,
+        scheduled,
+        details,
+        payload: 'recurring',
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } on Exception catch (error) {
+      debugPrint('scheduleRecurringReminder exact failed: $error');
+      await _plugin.zonedSchedule(
+        id,
+        'Mizanaa',
+        body,
+        scheduled,
+        details,
+        payload: 'recurring',
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    }
+  }
+
+  Future<void> cancelRecurringReminder(int id) => _plugin.cancel(id);
 
   Future<void> showWeeklySummary(String body) async {
     await _plugin.show(

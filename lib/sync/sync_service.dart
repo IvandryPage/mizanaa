@@ -6,8 +6,10 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 
 import '../classes/input_model.dart';
+import '../classes/recurring_transaction.dart';
 import '../database_management/shared_preferences_services.dart';
 import '../database_management/sqflite_services.dart';
+import '../services/recurring_transaction_service.dart';
 import 'sync_mappers.dart';
 import 'sync_trigger.dart';
 
@@ -75,7 +77,10 @@ class SyncService {
       _onConnectivityChanged,
     );
     _lifecycleListener = AppLifecycleListener(
-      onResume: () => _scheduleSync(Duration.zero),
+      onResume: () {
+        _scheduleSync(Duration.zero);
+        unawaited(_refreshRecurringSchedules());
+      },
     );
     _periodicTimer = Timer.periodic(
       const Duration(minutes: 5),
@@ -268,6 +273,21 @@ class SyncService {
       if (!_isCurrent(generation, uid)) {
         return;
       }
+      final changedSchedules = await _pullRecurringTransactions(
+        uid,
+        generation,
+      );
+      if (!_isCurrent(generation, uid)) {
+        return;
+      }
+      await _pullRecurringOccurrences(uid, generation);
+      if (!_isCurrent(generation, uid)) {
+        return;
+      }
+      await RecurringTransactionService.instance.refreshDueOccurrences();
+      if (changedSchedules > 0) {
+        await RecurringTransactionService.instance.refreshNotifications();
+      }
 
       await DB.backfillCategoryIds();
       await categoryRepository.reloadFromDatabase();
@@ -280,6 +300,14 @@ class SyncService {
         return;
       }
       await _pushTransactions(uid, generation);
+      if (!_isCurrent(generation, uid)) {
+        return;
+      }
+      await _pushRecurringTransactions(uid, generation);
+      if (!_isCurrent(generation, uid)) {
+        return;
+      }
+      await _pushRecurringOccurrences(uid, generation);
       if (!_isCurrent(generation, uid)) {
         return;
       }
@@ -298,9 +326,7 @@ class SyncService {
         ),
       );
     } catch (error, stackTrace) {
-      debugPrint(
-        '[sync] end _performSync failed initial=$initial: $error',
-      );
+      debugPrint('[sync] end _performSync failed initial=$initial: $error');
       debugPrint(stackTrace.toString());
       if (_isCurrent(generation, uid)) {
         _update(
@@ -323,7 +349,9 @@ class SyncService {
         if (isNetworkError && _retryAttempt < 5) {
           final delaySeconds = min(5 * (1 << _retryAttempt), 60);
           _retryAttempt++;
-          debugPrint('[sync] retrying in ${delaySeconds}s (attempt $_retryAttempt)');
+          debugPrint(
+            '[sync] retrying in ${delaySeconds}s (attempt $_retryAttempt)',
+          );
           _scheduleSync(Duration(seconds: delaySeconds));
         }
       }
@@ -382,10 +410,9 @@ class SyncService {
       if (lastDocument != null) {
         query = query.startAfterDocument(lastDocument);
       }
-      final snapshot =
-          await query.get(const GetOptions(source: Source.server)).timeout(
-                const Duration(seconds: 20),
-              );
+      final snapshot = await query
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 20));
       if (!_isCurrent(generation, uid)) {
         return;
       }
@@ -419,10 +446,9 @@ class SyncService {
       if (cursor != null && cursor.isNotEmpty) {
         query = query.startAfter([cursor]);
       }
-      final snapshot =
-          await query.get(const GetOptions(source: Source.server)).timeout(
-                const Duration(seconds: 20),
-              );
+      final snapshot = await query
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 20));
       if (!_isCurrent(generation, uid)) {
         return;
       }
@@ -443,6 +469,63 @@ class SyncService {
       if (snapshot.docs.length < 500) {
         return;
       }
+    }
+  }
+
+  Future<int> _pullRecurringTransactions(String uid, int generation) async {
+    final collection = _cloud
+        .collection('users')
+        .doc(uid)
+        .collection('recurring_transactions');
+    DocumentSnapshot<Map<String, dynamic>>? lastDocument;
+    var applied = 0;
+
+    while (true) {
+      Query<Map<String, dynamic>> query = collection
+          .orderBy('updatedAt')
+          .limit(500);
+      if (lastDocument != null) {
+        query = query.startAfterDocument(lastDocument);
+      }
+      final snapshot = await query
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 20));
+      if (!_isCurrent(generation, uid) || snapshot.docs.isEmpty) return applied;
+
+      applied += await DB.applyRemoteRecurringTransactions([
+        for (final document in snapshot.docs)
+          {'id': document.id, 'data': document.data()},
+      ]);
+      lastDocument = snapshot.docs.last;
+      if (snapshot.docs.length < 500) return applied;
+    }
+  }
+
+  Future<void> _pullRecurringOccurrences(String uid, int generation) async {
+    final collection = _cloud
+        .collection('users')
+        .doc(uid)
+        .collection('recurring_occurrences');
+    DocumentSnapshot<Map<String, dynamic>>? lastDocument;
+
+    while (true) {
+      Query<Map<String, dynamic>> query = collection
+          .orderBy('updatedAt')
+          .limit(500);
+      if (lastDocument != null) {
+        query = query.startAfterDocument(lastDocument);
+      }
+      final snapshot = await query
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 20));
+      if (!_isCurrent(generation, uid) || snapshot.docs.isEmpty) return;
+
+      await DB.applyRemoteRecurringOccurrences([
+        for (final document in snapshot.docs)
+          {'id': document.id, 'data': document.data()},
+      ]);
+      lastDocument = snapshot.docs.last;
+      if (snapshot.docs.length < 500) return;
     }
   }
 
@@ -476,7 +559,9 @@ class SyncService {
             if (snapshot.exists) {
               final remoteData = snapshot.data() ?? <String, dynamic>{};
               if (!shouldPushLocal(
-                  localUpdatedAt, remoteUpdatedAt(remoteData))) {
+                localUpdatedAt,
+                remoteUpdatedAt(remoteData),
+              )) {
                 return false;
               }
             }
@@ -528,7 +613,9 @@ class SyncService {
             if (snapshot.exists) {
               final remoteData = snapshot.data() ?? <String, dynamic>{};
               if (!shouldPushLocal(
-                  localUpdatedAt, remoteUpdatedAt(remoteData))) {
+                localUpdatedAt,
+                remoteUpdatedAt(remoteData),
+              )) {
                 return false;
               }
             }
@@ -547,6 +634,94 @@ class SyncService {
       if (!_isCurrent(generation, uid) || synced.isEmpty) {
         return;
       }
+    }
+  }
+
+  Future<void> _pushRecurringTransactions(String uid, int generation) async {
+    final collection = _cloud
+        .collection('users')
+        .doc(uid)
+        .collection('recurring_transactions');
+
+    for (var page = 0; page < 10; page++) {
+      final rows = await DB.dirtyRecurringTransactions(limit: 100);
+      if (rows.isEmpty) return;
+      final resolved = <Map<String, Object?>>[];
+      for (final row in rows) {
+        if (!_isCurrent(generation, uid)) return;
+        final id = row['id'] as String?;
+        final localUpdatedAt = row['updated_at'] as String?;
+        if (id == null || localUpdatedAt == null) continue;
+        final reference = collection.doc(id);
+        final pushed = await _cloud.runTransaction<bool>(
+          (transaction) async {
+            final snapshot = await transaction.get(reference);
+            if (snapshot.exists) {
+              final remoteData = snapshot.data() ?? <String, dynamic>{};
+              if (!shouldPushLocal(
+                localUpdatedAt,
+                remoteUpdatedAt(remoteData),
+              )) {
+                return false;
+              }
+            }
+            transaction.set(
+              reference,
+              RecurringTransaction.fromLocalMap(row).toRemoteMap(),
+            );
+            return true;
+          },
+          timeout: const Duration(seconds: 20),
+          maxAttempts: 3,
+        );
+        if (pushed) resolved.add(row);
+      }
+      await DB.markRecurringTransactionsSynced(resolved);
+      if (!_isCurrent(generation, uid) || resolved.isEmpty) return;
+    }
+  }
+
+  Future<void> _pushRecurringOccurrences(String uid, int generation) async {
+    final collection = _cloud
+        .collection('users')
+        .doc(uid)
+        .collection('recurring_occurrences');
+
+    for (var page = 0; page < 10; page++) {
+      final rows = await DB.dirtyRecurringOccurrences(limit: 100);
+      if (rows.isEmpty) return;
+      final resolved = <Map<String, Object?>>[];
+      for (final row in rows) {
+        if (!_isCurrent(generation, uid)) return;
+        final id = row['id'] as String?;
+        final localUpdatedAt = row['updated_at'] as String?;
+        if (id == null || localUpdatedAt == null) continue;
+        final reference = collection.doc(id);
+        final pushed = await _cloud.runTransaction<bool>(
+          (transaction) async {
+            final snapshot = await transaction.get(reference);
+            if (snapshot.exists) {
+              final remoteData = snapshot.data() ?? <String, dynamic>{};
+              if (!shouldPushLocal(
+                localUpdatedAt,
+                remoteUpdatedAt(remoteData),
+              )) {
+                return false;
+              }
+            }
+            transaction.set(
+              reference,
+              RecurringOccurrence.fromLocalMap(row).toRemoteMap(),
+            );
+            return true;
+          },
+          timeout: const Duration(seconds: 20),
+          maxAttempts: 3,
+        );
+        if (pushed) resolved.add(row);
+      }
+      await DB.markRecurringOccurrencesSynced(resolved);
+      if (!_isCurrent(generation, uid) || resolved.isEmpty) return;
     }
   }
 
@@ -615,6 +790,7 @@ class SyncService {
     final counts = await Future.wait([
       DB.dirtyTransactionCount(),
       DB.dirtyCategoryCount(),
+      DB.dirtyRecurringCount(),
     ]);
     final pendingSettings = sharedPrefs.settingsDirty ? 1 : 0;
     _update(
@@ -622,7 +798,7 @@ class SyncService {
         isOnline: current.isOnline,
         isSyncing: current.isSyncing,
         lastSyncedAt: current.lastSyncedAt,
-        pendingChanges: counts[0] + counts[1] + pendingSettings,
+        pendingChanges: counts[0] + counts[1] + counts[2] + pendingSettings,
         error: current.error,
       ),
     );
@@ -658,5 +834,14 @@ class SyncService {
       return 'Sync timed out. Please try again.';
     }
     return 'Sync failed. Please try again.';
+  }
+
+  Future<void> _refreshRecurringSchedules() async {
+    try {
+      await RecurringTransactionService.instance.refreshDueOccurrences();
+      await RecurringTransactionService.instance.refreshNotifications();
+    } catch (error) {
+      debugPrint('Recurring schedule refresh failed: $error');
+    }
   }
 }

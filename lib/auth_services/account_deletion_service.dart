@@ -6,6 +6,8 @@ class AccountDeletionService {
     'transactions',
     'categories',
     'settings',
+    'recurring_transactions',
+    'recurring_occurrences',
   ];
 
   static const List<String> _optionalCollections = [
@@ -49,9 +51,10 @@ class AccountDeletionService {
     CollectionReference<Map<String, dynamic>> collection,
   ) async {
     while (true) {
-      final snapshot = await collection.limit(400).get().timeout(
-            const Duration(seconds: 20),
-          );
+      final snapshot = await collection
+          .limit(400)
+          .get()
+          .timeout(const Duration(seconds: 20));
       if (snapshot.docs.isEmpty) {
         return;
       }

@@ -21,6 +21,7 @@ import 'package:provider/provider.dart';
 import 'dart:io' show Platform;
 
 import '../provider.dart';
+import '../services/recurring_transaction_service.dart';
 import 'currency.dart';
 
 class Other extends StatelessWidget {
@@ -210,6 +211,7 @@ class _SettingsState extends State<Settings> {
               }
             } else if (idx == kIdxDeleteAllData) {
               Future<void> onDeletion() async {
+                await RecurringTransactionService.instance.deleteAllSchedules();
                 await DB.deleteAll();
                 if (!context.mounted) return;
                 customToast(context, 'All data has been deleted');

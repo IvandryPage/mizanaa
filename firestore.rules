@@ -9,6 +9,14 @@ service cloud.firestore {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
 
+      match /recurring_transactions/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /recurring_occurrences/{documentId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
       match /categories/{documentId} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }

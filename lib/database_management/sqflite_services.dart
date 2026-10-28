@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../classes/input_model.dart';
+import '../classes/recurring_transaction.dart';
 import '../sync/sync_mappers.dart';
 import '../sync/sync_trigger.dart';
 import '../utils/date_time_utils.dart';
@@ -39,10 +40,15 @@ Future<int> clearStoredLocationData(Database database) async {
 
 abstract class DB {
   static Database? _db;
-  static int get _version => 4;
+  static int get _version => 5;
 
   static Database? get database => _db;
   static bool get isOpen => _db != null;
+
+  @visibleForTesting
+  static void useDatabaseForTesting(Database? database) {
+    _db = database;
+  }
 
   static Future<void> init() async {
     if (_db != null) {
@@ -305,6 +311,44 @@ abstract class DB {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS recurring_transactions (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL,
+        amount REAL NOT NULL,
+        category_id TEXT NOT NULL,
+        category TEXT NOT NULL,
+        description TEXT,
+        day_of_month INTEGER NOT NULL,
+        reminder_hour INTEGER NOT NULL DEFAULT 9,
+        reminder_minute INTEGER NOT NULL DEFAULT 0,
+        first_due_date TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT,
+        dirty INTEGER NOT NULL DEFAULT 1
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_recurring_transactions_dirty ON recurring_transactions(dirty)',
+    );
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS recurring_occurrences (
+        id TEXT PRIMARY KEY,
+        schedule_id TEXT NOT NULL,
+        period_key TEXT NOT NULL,
+        due_date TEXT NOT NULL,
+        status TEXT NOT NULL,
+        transaction_uuid TEXT,
+        updated_at TEXT NOT NULL,
+        dirty INTEGER NOT NULL DEFAULT 1,
+        UNIQUE(schedule_id, period_key)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_recurring_occurrences_dirty ON recurring_occurrences(dirty)',
+    );
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS place_cache (
         key TEXT PRIMARY KEY,
         label TEXT,
@@ -389,6 +433,272 @@ abstract class DB {
     final database = _db;
     if (database == null) return 0;
     return clearStoredLocationData(database);
+  }
+
+  static Future<List<RecurringTransaction>> recurringTransactions({
+    bool includeInactive = true,
+    bool includeDeleted = false,
+  }) async {
+    final database = _db;
+    if (database == null) return const [];
+    final rows = await database.query(
+      'recurring_transactions',
+      where: includeDeleted
+          ? null
+          : includeInactive
+          ? 'deleted_at IS NULL'
+          : 'deleted_at IS NULL AND active = 1',
+      orderBy: 'created_at DESC',
+    );
+    return rows.map(RecurringTransaction.fromLocalMap).toList();
+  }
+
+  static Future<RecurringTransaction?> recurringTransaction(String id) async {
+    final database = _db;
+    if (database == null) return null;
+    final rows = await database.query(
+      'recurring_transactions',
+      where: 'id = ? AND deleted_at IS NULL',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : RecurringTransaction.fromLocalMap(rows.first);
+  }
+
+  static Future<void> saveRecurringTransaction(
+    RecurringTransaction recurring,
+  ) async {
+    final database = _db;
+    if (database == null) return;
+    await database.insert(
+      'recurring_transactions',
+      recurring.toLocalMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    SyncTrigger.notifyLocalChange();
+  }
+
+  static Future<void> deleteRecurringTransaction(String id) async {
+    final database = _db;
+    if (database == null) return;
+    final now = isoNowUtc();
+    await database.update(
+      'recurring_transactions',
+      {'active': 0, 'deleted_at': now, 'updated_at': now, 'dirty': 1},
+      where: 'id = ? AND deleted_at IS NULL',
+      whereArgs: [id],
+    );
+    SyncTrigger.notifyLocalChange();
+  }
+
+  static Future<void> deleteAllRecurringTransactions() async {
+    final database = _db;
+    if (database == null) return;
+    final now = isoNowUtc();
+    await database.transaction((transaction) async {
+      await transaction.update('recurring_transactions', {
+        'active': 0,
+        'deleted_at': now,
+        'updated_at': now,
+        'dirty': 1,
+      }, where: 'deleted_at IS NULL');
+      await transaction.update('recurring_occurrences', {
+        'status': 'skipped',
+        'updated_at': now,
+        'dirty': 1,
+      }, where: "status = 'pending'");
+    });
+    SyncTrigger.notifyLocalChange();
+  }
+
+  static Future<List<Map<String, Object?>>> dirtyRecurringTransactions({
+    int limit = 100,
+  }) async {
+    final database = _db;
+    if (database == null) return const [];
+    return database.query(
+      'recurring_transactions',
+      where: 'dirty = 1',
+      orderBy: 'updated_at ASC',
+      limit: limit,
+    );
+  }
+
+  static Future<void> markRecurringTransactionsSynced(
+    List<Map<String, Object?>> rows,
+  ) async {
+    final database = _db;
+    if (database == null || rows.isEmpty) return;
+    final batch = database.batch();
+    for (final row in rows) {
+      batch.update(
+        'recurring_transactions',
+        {'dirty': 0},
+        where: 'id = ? AND updated_at = ?',
+        whereArgs: [row['id'], row['updated_at']],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  static Future<int> applyRemoteRecurringTransactions(
+    List<Map<String, dynamic>> documents,
+  ) async {
+    final database = _db;
+    if (database == null || documents.isEmpty) return 0;
+    final batch = database.batch();
+    var applied = 0;
+    for (final document in documents) {
+      final id = document['id'] as String?;
+      final data = document['data'] as Map<String, dynamic>?;
+      if (id == null || data == null) continue;
+      final remote = RecurringTransaction.fromRemoteMap(id, data);
+      final localRows = await database.query(
+        'recurring_transactions',
+        columns: ['updated_at'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      final localUpdatedAt = localRows.isEmpty
+          ? null
+          : localRows.first['updated_at'] as String?;
+      if (localRows.isNotEmpty &&
+          !isRemoteNewer(localUpdatedAt, remote.updatedAt)) {
+        continue;
+      }
+      batch.insert(
+        'recurring_transactions',
+        remote.toLocalMap()..['dirty'] = 0,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      applied++;
+    }
+    await batch.commit(noResult: true);
+    return applied;
+  }
+
+  static Future<List<RecurringOccurrence>> recurringOccurrences({
+    String? status,
+  }) async {
+    final database = _db;
+    if (database == null) return const [];
+    final rows = await database.query(
+      'recurring_occurrences',
+      where: status == null ? null : 'status = ?',
+      whereArgs: status == null ? null : [status],
+      orderBy: 'due_date ASC',
+    );
+    return rows.map(RecurringOccurrence.fromLocalMap).toList();
+  }
+
+  static Future<RecurringOccurrence?> recurringOccurrence(String id) async {
+    final database = _db;
+    if (database == null) return null;
+    final rows = await database.query(
+      'recurring_occurrences',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : RecurringOccurrence.fromLocalMap(rows.first);
+  }
+
+  static Future<void> saveRecurringOccurrence(
+    RecurringOccurrence occurrence,
+  ) async {
+    final database = _db;
+    if (database == null) return;
+    await database.insert(
+      'recurring_occurrences',
+      occurrence.toLocalMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    SyncTrigger.notifyLocalChange();
+  }
+
+  static Future<List<Map<String, Object?>>> dirtyRecurringOccurrences({
+    int limit = 100,
+  }) async {
+    final database = _db;
+    if (database == null) return const [];
+    return database.query(
+      'recurring_occurrences',
+      where: 'dirty = 1',
+      orderBy: 'updated_at ASC',
+      limit: limit,
+    );
+  }
+
+  static Future<void> markRecurringOccurrencesSynced(
+    List<Map<String, Object?>> rows,
+  ) async {
+    final database = _db;
+    if (database == null || rows.isEmpty) return;
+    final batch = database.batch();
+    for (final row in rows) {
+      batch.update(
+        'recurring_occurrences',
+        {'dirty': 0},
+        where: 'id = ? AND updated_at = ?',
+        whereArgs: [row['id'], row['updated_at']],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  static Future<int> applyRemoteRecurringOccurrences(
+    List<Map<String, dynamic>> documents,
+  ) async {
+    final database = _db;
+    if (database == null || documents.isEmpty) return 0;
+    final batch = database.batch();
+    var applied = 0;
+    for (final document in documents) {
+      final id = document['id'] as String?;
+      final data = document['data'] as Map<String, dynamic>?;
+      if (id == null || data == null) continue;
+      final remote = RecurringOccurrence.fromRemoteMap(id, data);
+      final localRows = await database.query(
+        'recurring_occurrences',
+        columns: ['updated_at'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      final localUpdatedAt = localRows.isEmpty
+          ? null
+          : localRows.first['updated_at'] as String?;
+      if (localRows.isNotEmpty &&
+          !isRemoteNewer(localUpdatedAt, remote.updatedAt)) {
+        continue;
+      }
+      batch.insert(
+        'recurring_occurrences',
+        remote.toLocalMap()..['dirty'] = 0,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      applied++;
+    }
+    await batch.commit(noResult: true);
+    return applied;
+  }
+
+  static Future<int> dirtyRecurringCount() async {
+    final database = _db;
+    if (database == null) return 0;
+    final results = await Future.wait([
+      database.rawQuery(
+        'SELECT COUNT(*) AS count FROM recurring_transactions WHERE dirty = 1',
+      ),
+      database.rawQuery(
+        'SELECT COUNT(*) AS count FROM recurring_occurrences WHERE dirty = 1',
+      ),
+    ]);
+    return results.fold<int>(
+      0,
+      (total, rows) => total + ((rows.first['count'] as num?)?.toInt() ?? 0),
+    );
   }
 
   static Future<int> delete(int id) async {
@@ -649,5 +959,7 @@ abstract class DB {
     await _db!.delete('budgets');
     await _db!.delete('budget_alert_state');
     await _db!.delete('reminder_settings');
+    await _db!.delete('recurring_transactions');
+    await _db!.delete('recurring_occurrences');
   }
 }

@@ -4,6 +4,8 @@ import 'package:expense_tracker/auth_pages/auth_gate.dart';
 import 'package:expense_tracker/classes/lockscreen.dart';
 import 'package:expense_tracker/firebase_bootstrap.dart';
 import 'package:expense_tracker/notifications/notification_service.dart';
+import 'package:expense_tracker/services/recurring_transaction_service.dart';
+import 'package:expense_tracker/app_pages/recurring_transactions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -48,7 +50,16 @@ Future<void> main() async {
         await categoryRepository.init();
         sharedPrefs.getCurrency();
         debugPrint('[init] Notifications...');
+        NotificationService.onRecurringNotificationTap = () {
+          rootNavigatorKey.currentState?.push(
+            MaterialPageRoute(
+              builder: (_) => const RecurringTransactionsPage(),
+            ),
+          );
+        };
         await NotificationService.instance.init();
+        await RecurringTransactionService.instance.refreshDueOccurrences();
+        await RecurringTransactionService.instance.refreshNotifications();
         await NotificationService.instance.scheduleDailyReminder();
         debugPrint('[init] Firebase...');
         await FirebaseBootstrap.initialize();
