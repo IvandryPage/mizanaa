@@ -385,7 +385,7 @@ class _ReportBodyState extends State<ReportBody> {
                     ),
                   ),
                   Text(
-                    '${getTranslated(context, 'This year')}: ${format(yearAmount.toDouble())} $currency',
+                    '${getTranslated(context, 'This year')}: ${formatCurrency(yearAmount)}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 17.5.sp,
@@ -432,7 +432,7 @@ class _ReportBodyState extends State<ReportBody> {
                                     DropDownBox(false, selectedAnalysisDate),
                                     Spacer(),
                                     Text(
-                                      '${format(totalAmount.toDouble())} $currency',
+                                      formatCurrency(totalAmount),
                                       style: GoogleFonts.aBeeZee(
                                         fontSize:
                                             format(totalAmount.toDouble())
@@ -586,7 +586,7 @@ class _ReportBodyState extends State<ReportBody> {
                                               ),
                                               Spacer(),
                                               Text(
-                                                '${format(selectedTransactions[index].amount!)} $currency',
+                                                formatCurrency(selectedTransactions[index].amount!),
                                                 style: GoogleFonts.aBeeZee(
                                                   fontSize: 18.5.sp,
                                                 ),

@@ -232,7 +232,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerEnd,
                               child: Text(
-                                '${format(transactions[index].amount ?? 0)} $currency',
+                                formatCurrency(transactions[index].amount ?? 0),
                                 style: GoogleFonts.aBeeZee(
                                   fontSize:
                                       format(transactions[index].amount ?? 0)
@@ -527,7 +527,7 @@ class _BalanceState extends State<Balance> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              '${format(amount.toDouble())} $currency',
+              formatCurrency(amount.toDouble()),
               style: GoogleFonts.aBeeZee(
                 color: color,
                 fontSize: 16.sp,

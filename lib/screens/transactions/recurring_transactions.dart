@@ -353,7 +353,7 @@ class _RecurringTransactionsPageState extends State<RecurringTransactionsPage> {
                         return ListTile(
                           title: Text(schedule.category),
                           subtitle: Text(
-                            '${_dueLabel(occurrence)} · ${format(schedule.amount)} $currency',
+                            '${_dueLabel(occurrence)} · ${formatCurrency(schedule.amount)}',
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -403,7 +403,7 @@ class _RecurringTransactionsPageState extends State<RecurringTransactionsPage> {
                     ),
                     title: Text(schedule.category),
                     subtitle: Text(
-                      '${format(schedule.amount)} $currency · ${getTranslated(context, 'Day of month') ?? 'Day of month'} ${schedule.dayOfMonth} · ${TimeOfDay(hour: schedule.reminderHour, minute: schedule.reminderMinute).format(context)}',
+                      '${formatCurrency(schedule.amount)} · ${getTranslated(context, 'Day of month') ?? 'Day of month'} ${schedule.dayOfMonth} · ${TimeOfDay(hour: schedule.reminderHour, minute: schedule.reminderMinute).format(context)}',
                     ),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) {

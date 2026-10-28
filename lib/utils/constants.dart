@@ -83,6 +83,11 @@ List<Color> chartPieColors = [
 String format(double number) =>
     NumberFormat("#,###,###,###,###,###.##", "en_US").format(number);
 
+String formatCurrency(double number, {String? locale}) =>
+    NumberFormat.simpleCurrency(
+      locale: locale ?? sharedPrefs.appCurrency,
+    ).format(number);
+
 IconData iconData(CategoryItem item) =>
     iconForKey(item.iconKey) ?? Icons.category_outlined;
 

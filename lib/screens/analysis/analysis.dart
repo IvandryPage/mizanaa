@@ -156,7 +156,7 @@ class ShowMoneyFrame extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              '${format(value)} $currency',
+              formatCurrency(value),
               style: GoogleFonts.aBeeZee(
                 fontSize: format(value.toDouble()).length > 22
                     ? 14.sp
@@ -542,7 +542,7 @@ class CategoryDetails extends StatelessWidget {
               flex: 0,
               child: Text(
                 // '${this.color!.red},' + '${this.color!.green},' + '${this.color!.blue},',
-                '${format(amount)} $currency',
+                formatCurrency(amount),
                 style: GoogleFonts.aBeeZee(fontSize: 20.sp),
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
