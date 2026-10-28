@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_login/flutter_login.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-
 import '../auth_services/auth_service.dart';
+import '../localization/methods.dart';
 
 class SignIn extends StatelessWidget {
-  const SignIn({
+  SignIn({
     super.key,
     this.error,
     this.onAttempt,
@@ -28,13 +28,20 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      return getTranslated(context, failure.message) ?? failure.message;
+      final ctx = _lastContext;
+      if (ctx == null) return failure.message;
+      return getTranslated(ctx, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Email sign-in failed: $error');
       onAttemptFinished?.call();
-      return 'Sign-in failed. Please try again.';
+      final ctx = _lastContext;
+      if (ctx == null) return 'Sign-in failed. Please try again.';
+      return getTranslated(ctx, 'Sign-in failed. Please try again.') ??
+          'Sign-in failed. Please try again.';
     }
   }
+
+  static BuildContext? _lastContext;
 
   Future<String?> _signUpUser(SignupData data) async {
     onAttempt?.call();
@@ -46,11 +53,16 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      return getTranslated(context, failure.message) ?? failure.message;
+      final ctx = _lastContext;
+      if (ctx == null) return failure.message;
+      return getTranslated(ctx, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Email sign-up failed: $error');
       onAttemptFinished?.call();
-      return 'Registration failed. Please try again.';
+      final ctx = _lastContext;
+      if (ctx == null) return 'Registration failed. Please try again.';
+      return getTranslated(ctx, 'Registration failed. Please try again.') ??
+          'Registration failed. Please try again.';
     }
   }
 
@@ -59,10 +71,15 @@ class SignIn extends StatelessWidget {
       await AuthService.instance.sendPasswordResetEmail(email);
       return null;
     } on AuthFailure catch (failure) {
-      return getTranslated(context, failure.message) ?? failure.message;
+      final ctx = _lastContext;
+      if (ctx == null) return failure.message;
+      return getTranslated(ctx, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Password reset failed: $error');
-      return 'Could not send the reset email. Please try again.';
+      final ctx = _lastContext;
+      if (ctx == null) return 'Could not send the reset email. Please try again.';
+      return getTranslated(ctx, 'Could not send the reset email. Please try again.') ??
+          'Could not send the reset email. Please try again.';
     }
   }
 
@@ -73,16 +90,21 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      return getTranslated(context, failure.message) ?? failure.message;
+      final ctx = _lastContext;
+      if (ctx == null) return failure.message;
+      return getTranslated(ctx, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Google sign-in failed: $error');
       onAttemptFinished?.call();
-      return 'Google sign-in gagal: ${error.runtimeType}';
+      final ctx = _lastContext;
+      if (ctx == null) return 'Google sign-in failed.';
+      return getTranslated(ctx, 'Google sign-in failed.') ?? 'Google sign-in failed.';
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    _lastContext = context;
     final inputBorder = BorderRadius.vertical(
       bottom: const Radius.circular(10),
       top: const Radius.circular(20),
@@ -91,7 +113,7 @@ class SignIn extends StatelessWidget {
     return Stack(
       children: [
         FlutterLogin(
-          title: 'Mizanaa',
+          logo: const AssetImage('asset/logo.png'),
           onSignup: _signUpUser,
           onLogin: _authenticateUser,
           onRecoverPassword: _recoverPassword,
@@ -119,6 +141,7 @@ class SignIn extends StatelessWidget {
             ),
           ],
           theme: LoginTheme(
+            logoWidth: 0.6,
             primaryColor: Colors.teal,
             accentColor: Colors.yellow,
             errorColor: Colors.deepOrange,
