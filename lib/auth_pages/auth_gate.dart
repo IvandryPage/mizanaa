@@ -11,6 +11,7 @@ import '../auth_services/auth_service.dart';
 import '../auth_services/local_data_reset.dart';
 import '../sync/sync_service.dart';
 import 'firebase_setup_required.dart';
+import '../localization/methods.dart';
 import 'sign_in.dart';
 
 class AuthGate extends StatefulWidget {

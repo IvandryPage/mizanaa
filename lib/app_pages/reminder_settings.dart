@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../classes/constants.dart';
 import '../database_management/shared_preferences_services.dart';
@@ -152,6 +153,45 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
                     .map((e) => Text('${e.key}: ${e.value}',
                         style: TextStyle(fontSize: 12.sp)))
                     .toList(),
+              ),
+            if (_diag.isNotEmpty &&
+                (_diag['status izin alarm tepat waktu'] == null ||
+                    _diag['status izin alarm tepat waktu'] !=
+                        PermissionStatus.granted.toString()))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 12.h),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () async {
+                        final s = await Permission.scheduleExactAlarm.request();
+                        if (s != PermissionStatus.granted) {
+                          await openAppSettings();
+                        }
+                        await _loadDiag();
+                        if (mounted) {
+                          final status = _diag['status izin alarm tepat waktu'];
+                          if (status == PermissionStatus.granted.toString()) {
+                            await NotificationService.instance
+                                .scheduleDailyReminder();
+                            await _loadDiag();
+                          }
+                        }
+                      },
+                      child: Text(getTranslated(context, 'Allow exact alarm') ??
+                          'Izinkan alarm tepat waktu'),
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    getTranslated(context,
+                            'Without this permission reminders may be delayed by several minutes.') ??
+                        'Without this permission reminders may be delayed by several minutes.',
+                    style: TextStyle(fontSize: 12.sp),
+                  ),
+                ],
               ),
           ],
         ),

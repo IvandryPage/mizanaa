@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../auth_services/account_deletion_service.dart';
 import '../auth_services/auth_service.dart';
 import '../database_management/shared_preferences_services.dart';
+import '../localization/methods.dart';
 import '../main.dart';
 import '../sync/sync_service.dart';
 
