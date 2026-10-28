@@ -76,12 +76,12 @@ class ShowDate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 25.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       child: Row(
         children: [
           Icon(
             Icons.calendar_today,
-            size: 27.sp,
+            size: 21.sp,
             color: Color.fromRGBO(82, 179, 252, 1),
           ),
           SizedBox(width: 10.w),
@@ -103,7 +103,7 @@ class DateDisplay extends StatelessWidget {
     final String today = DateFormat(sharedPrefs.dateFormat).format(todayDT);
     String since = getTranslated(context, 'Since')!;
     TextStyle style = GoogleFonts.aBeeZee(
-      fontSize: 20.sp,
+      fontSize: 16.sp,
       fontWeight: FontWeight.bold,
     );
 
@@ -152,17 +152,17 @@ class ShowMoneyFrame extends StatelessWidget {
         children: [
           Text(
             getTranslated(context, typeName)!,
-            style: TextStyle(fontSize: 22.sp),
+            style: TextStyle(fontSize: 16.sp),
           ),
           Expanded(
             child: Text(
               '${format(value)} $currency',
               style: GoogleFonts.aBeeZee(
                 fontSize: format(value.toDouble()).length > 22
-                    ? 16.5.sp
+                    ? 14.sp
                     : format(value.toDouble()).length > 17
-                    ? 19.5.sp
-                    : 22.sp,
+                    ? 15.sp
+                    : 17.sp,
               ),
               // fix here: Overflow is a temporary parameter, fix whatever it is so that the money value will never overflow
               overflow: TextOverflow.ellipsis,
@@ -176,15 +176,15 @@ class ShowMoneyFrame extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Color.fromRGBO(239, 247, 253, 1),
-        borderRadius: BorderRadius.circular(40.r),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: grey, width: 0.4.w),
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.5.h),
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
         child: Column(
           children: [
             rowFrame(type, typeValue),
-            SizedBox(height: 12.5.h),
+            SizedBox(height: 8.h),
             rowFrame('Balance', balance),
           ],
         ),
@@ -440,7 +440,7 @@ class _ShowDetailsState extends State<ShowDetails> {
                       balance,
                     ),
                     SizedBox(
-                      height: 360.h,
+                      height: 290.h,
                       child: ChartPie(transactionsSorted),
                     ),
                     showInExDetails(

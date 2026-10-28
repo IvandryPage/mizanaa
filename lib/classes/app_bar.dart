@@ -16,7 +16,7 @@ class BasicAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       backgroundColor: blue3,
-      title: Text(title, style: TextStyle(fontSize: 21.sp)),
+      title: Text(title, style: TextStyle(fontSize: 18.sp)),
     );
   }
 }
@@ -37,7 +37,7 @@ class InExAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Align(
           child: Text(
             getTranslated(context, title)!,
-            style: TextStyle(fontSize: 19.sp),
+            style: TextStyle(fontSize: 16.sp),
           ),
         ),
       ),

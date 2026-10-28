@@ -169,6 +169,7 @@ class _MyAppState extends State<MyApp> {
             builder: (context, launchArg) => child ?? const SizedBox.shrink(),
           ),
           theme: ThemeData(
+            visualDensity: VisualDensity.compact,
             textTheme: const TextTheme(
               headlineSmall: TextStyle(
                 fontFamily: 'OpenSans',
@@ -197,18 +198,6 @@ class _MyAppState extends State<MyApp> {
             Locale('en', 'US'),
             Locale('id', 'ID'),
             Locale('ar', 'SA'),
-            Locale('de', 'DE'),
-            Locale('es', 'ES'),
-            Locale('fr', 'FR'),
-            Locale('hi', 'IN'),
-            Locale('ja', 'JP'),
-            Locale('ko', 'KR'),
-            Locale('pt', 'PT'),
-            Locale('ru', 'RU'),
-            Locale('tr', 'TR'),
-            Locale('vi', 'VN'),
-            Locale('zh', 'CN'),
-            Locale('ne', 'NP'),
           ],
           localeResolutionCallback: (locale, supportedLocales) {
             if (locale == null) {

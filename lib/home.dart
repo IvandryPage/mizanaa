@@ -46,24 +46,22 @@ class _HomeState extends State<Home> {
     ];
 
     return Scaffold(
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(boxShadow: [BoxShadow(color: grey)]),
-        child: BottomNavigationBar(
-          iconSize: 27.sp,
-          selectedFontSize: 16.sp,
-          unselectedFontSize: 14.sp,
-          backgroundColor: white,
-          selectedItemColor: Colors.amber[800],
-          unselectedItemColor: Colors.black87,
-          type: BottomNavigationBarType.fixed,
-          items: bottomItems,
-          currentIndex: _selectedIndex,
-          onTap: (int index) {
-            setState(() {
-              _selectedIndex = index;
-            });
-          },
-        ),
+      bottomNavigationBar: BottomNavigationBar(
+        iconSize: 22.sp,
+        selectedFontSize: 12.sp,
+        unselectedFontSize: 11.sp,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+        backgroundColor: white,
+        selectedItemColor: Colors.amber[800],
+        unselectedItemColor: Colors.black87,
+        type: BottomNavigationBarType.fixed,
+        items: bottomItems,
+        currentIndex: _selectedIndex,
+        onTap: (int index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
       ),
       body: myBody[_selectedIndex],
     );

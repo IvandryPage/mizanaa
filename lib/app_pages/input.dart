@@ -249,7 +249,7 @@ class AddEditInput extends StatelessWidget {
       child: ListView(
         children: [
           AmountCard(),
-          SizedBox(height: 30.h),
+          SizedBox(height: 16.h),
           Container(
             decoration: BoxDecoration(
               color: white,
@@ -266,7 +266,7 @@ class AddEditInput extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 70.h),
+            padding: EdgeInsets.symmetric(vertical: 32.h),
             child: inputModel != null
                 ? SaveAndDeleteButton(
                     saveAndDeleteInput: true,
@@ -314,17 +314,17 @@ class _AmountCardState extends State<AmountCard> {
       ),
       child: Padding(
         padding: EdgeInsetsDirectional.only(
-          top: 15.h,
-          bottom: 30.h,
-          end: 20.w,
-          start: 20.w,
+          top: 12.h,
+          bottom: 18.h,
+          end: 16.w,
+          start: 16.w,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
               '${getTranslated(context, 'Amount')}',
-              style: TextStyle(fontSize: 22.sp),
+              style: TextStyle(fontSize: 16.sp),
             ),
             TextFormField(
               controller: _amountController,
@@ -341,7 +341,7 @@ class _AmountCardState extends State<AmountCard> {
               cursorColor: colorMain,
               style: GoogleFonts.aBeeZee(
                 color: colorMain,
-                fontSize: 35.sp,
+                fontSize: 29.sp,
                 fontWeight: FontWeight.bold,
               ),
               focusNode: amountFocusNode,
@@ -349,14 +349,14 @@ class _AmountCardState extends State<AmountCard> {
                 hintText: '0',
                 hintStyle: GoogleFonts.aBeeZee(
                   color: colorMain,
-                  fontSize: 35.sp,
+                  fontSize: 29.sp,
                   fontWeight: FontWeight.bold,
                 ),
                 icon: Padding(
                   padding: EdgeInsetsDirectional.only(end: 5.w),
                   child: Icon(
                     Icons.monetization_on,
-                    size: 45.sp,
+                    size: 34.sp,
                     color: colorMain,
                   ),
                 ),
@@ -412,26 +412,26 @@ class _CategoryCardState extends State<CategoryCard> {
             children: [
               Padding(
                 padding: EdgeInsetsDirectional.only(
-                  start: 20.w,
-                  end: 20.w,
-                  top: 20.h,
-                  bottom: 21.h,
+                  start: 16.w,
+                  end: 16.w,
+                  top: 12.h,
+                  bottom: 12.h,
                 ),
                 child: Row(
                   children: [
                     Icon(
                       iconData(categoryItem),
-                      size: 40.sp,
+                      size: 30.sp,
                       color: model.type == 'Income' ? green : red,
                     ),
                     Expanded(
                       child: Padding(
-                        padding: EdgeInsetsDirectional.only(start: 31.w),
+                        padding: EdgeInsetsDirectional.only(start: 16.w),
                         child: Text(
                           getTranslated(context, categoryItem.text) ??
                               categoryItem.text,
                           style: TextStyle(
-                            fontSize: 24.sp,
+                            fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
                           ),
                           overflow: TextOverflow.ellipsis,

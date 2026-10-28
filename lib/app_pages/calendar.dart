@@ -186,8 +186,8 @@ class _CalendarBodyState extends State<CalendarBody> {
                   color: white,
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: 15.w,
-                      vertical: 15.h,
+                      horizontal: 12.w,
+                      vertical: 9.h,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -203,7 +203,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                             child: Text(
                               getTranslated(context, itemList[index].text) ??
                                   itemList[index].text,
-                              style: TextStyle(fontSize: 18.sp),
+                              style: TextStyle(fontSize: 15.sp),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -214,7 +214,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                           child: Text(
                             '(${transactions[index].description})',
                             style: TextStyle(
-                              fontSize: 14.sp,
+                              fontSize: 12.sp,
                               fontStyle: FontStyle.italic,
                             ),
                             maxLines: 1,
@@ -367,8 +367,8 @@ class _CalendarBodyState extends State<CalendarBody> {
                 locale: Localizations.localeOf(context).languageCode,
                 // sixWeekMonthsEnforced: true,
                 // shouldFillViewport: true,
-                rowHeight: 52.h,
-                daysOfWeekHeight: 22.h,
+                rowHeight: 44.h,
+                daysOfWeekHeight: 19.h,
                 firstDay: DateTime.utc(2000, 01, 01),
                 lastDay: DateTime.utc(2050, 01, 01),
                 focusedDay: _focusedDay,
@@ -385,12 +385,12 @@ class _CalendarBodyState extends State<CalendarBody> {
                 ),
 
                 headerStyle: HeaderStyle(
-                  formatButtonTextStyle: TextStyle(fontSize: 14.sp),
+                  formatButtonTextStyle: TextStyle(fontSize: 12.sp),
                   formatButtonPadding: EdgeInsets.symmetric(
-                    horizontal: 8.w,
-                    vertical: 4.h,
+                    horizontal: 7.w,
+                    vertical: 3.h,
                   ),
-                  titleTextStyle: TextStyle(fontSize: 16.sp),
+                  titleTextStyle: TextStyle(fontSize: 14.sp),
                   formatButtonDecoration: BoxDecoration(
                     boxShadow: const [BoxShadow()],
                     color: blue2,
@@ -399,7 +399,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                 ),
                 calendarBuilders: CalendarBuilders(
                   selectedBuilder: (context, date, _) {
-                    final size = 46.w < (52.h - 6.h) ? 46.w : (52.h - 6.h);
+                    final size = 38.w < (44.h - 4.h) ? 38.w : (44.h - 4.h);
                     return Container(
                       alignment: Alignment.center,
                       color: const Color.fromRGBO(255, 168, 68, 1),
@@ -407,12 +407,12 @@ class _CalendarBodyState extends State<CalendarBody> {
                       height: size,
                       child: Text(
                         '${date.day}',
-                        style: TextStyle().copyWith(fontSize: 17.0.sp),
+                        style: TextStyle().copyWith(fontSize: 14.sp),
                       ),
                     );
                   },
                   todayBuilder: (context, date, _) {
-                    final size = 46.w < (52.h - 6.h) ? 46.w : (52.h - 6.h);
+                    final size = 38.w < (44.h - 4.h) ? 38.w : (44.h - 4.h);
                     return Container(
                       alignment: Alignment.center,
                       color: blue2,
@@ -420,7 +420,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                       height: size,
                       child: Text(
                         '${date.day}',
-                        style: TextStyle().copyWith(fontSize: 17.0.sp),
+                        style: TextStyle().copyWith(fontSize: 14.sp),
                       ),
                     );
                   },
@@ -450,7 +450,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                 },
                 pageJumpingEnabled: true,
               ),
-              SizedBox(height: 8.0.h),
+              SizedBox(height: 4.h),
               ValueListenableBuilder<List<InputModel>>(
                 valueListenable: _selectedEvents,
                 builder: (context, value, _) {
@@ -469,7 +469,7 @@ class _CalendarBodyState extends State<CalendarBody> {
 Widget _buildEventsMarker(DateTime date, List events) {
   double width = events.length < 100 ? 18.w : 28.w;
   return AnimatedContainer(
-    duration: const Duration(milliseconds: 300),
+    duration: const Duration(milliseconds: 100),
     decoration: BoxDecoration(
       shape: BoxShape.rectangle,
       color: Color.fromRGBO(67, 125, 229, 1),

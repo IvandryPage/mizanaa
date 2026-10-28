@@ -32,32 +32,35 @@ class Other extends StatelessWidget {
     return Scaffold(
       primary: true,
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(150.h),
+        preferredSize: Size.fromHeight(96.h),
         child: Container(
           color: blue3,
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 0),
-          height: 200.h,
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          height: 96.h,
           child: Padding(
-            padding: EdgeInsets.only(top: 30.w),
+            padding: EdgeInsets.zero,
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 40.r,
+                  radius: 28.r,
                   backgroundColor: Colors.orangeAccent,
                   child: CircleAvatar(
-                    radius: 35.r,
+                    radius: 25.r,
                     backgroundColor: blue1,
                     child: FaIcon(
                       FontAwesomeIcons.faceSmileBeam,
                       color: Colors.black,
-                      size: 71.sp,
+                      size: 34.sp,
                     ),
                   ),
                 ),
-                SizedBox(width: 20.w),
+                SizedBox(width: 12.w),
                 Text(
                   '${getTranslated(context, 'Hi you')!}!',
-                  style: TextStyle(fontSize: 30.sp),
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 // Spacer(),
                 // Icon(
@@ -106,16 +109,16 @@ class _SettingsState extends State<Settings> {
       const ReminderSettingsPage(),
     ];
     List<Widget> settingsIcons = [
-      Icon(Icons.account_circle, size: 35, color: Colors.lightBlue),
-      Icon(Icons.language, size: 32.sp, color: Colors.lightBlue),
-      Icon(Icons.monetization_on, size: 32.sp, color: Colors.orangeAccent),
-      Icon(Icons.notifications_active, size: 32.sp, color: Colors.deepOrange),
-      Icon(Icons.format_align_center, size: 32.sp, color: Colors.lightBlue),
-      Icon(Icons.location_on, size: 32.sp, color: Colors.blue),
-      Icon(Icons.location_off_outlined, size: 32.sp, color: Colors.redAccent),
-      Icon(Icons.refresh, size: 32.sp, color: Colors.lightBlue),
-      Icon(Icons.delete_forever, size: 32.sp, color: red),
-      Icon(Icons.lock, size: 32.sp, color: Colors.blueGrey),
+      Icon(Icons.account_circle, size: 26.sp, color: Colors.lightBlue),
+      Icon(Icons.language, size: 24.sp, color: Colors.lightBlue),
+      Icon(Icons.monetization_on, size: 24.sp, color: Colors.orangeAccent),
+      Icon(Icons.notifications_active, size: 24.sp, color: Colors.deepOrange),
+      Icon(Icons.format_align_center, size: 24.sp, color: Colors.lightBlue),
+      Icon(Icons.location_on, size: 24.sp, color: Colors.blue),
+      Icon(Icons.location_off_outlined, size: 24.sp, color: Colors.redAccent),
+      Icon(Icons.refresh, size: 24.sp, color: Colors.lightBlue),
+      Icon(Icons.delete_forever, size: 24.sp, color: red),
+      Icon(Icons.lock, size: 24.sp, color: Colors.blueGrey),
     ];
     List<String> settingsList = [
       getTranslated(context, 'My Account')!,
@@ -239,7 +242,7 @@ class _SettingsState extends State<Settings> {
           child: Column(
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 7.h),
+                padding: EdgeInsets.symmetric(vertical: 2.h),
                 child: SizedBox(
                   child: Center(
                     child: ListTile(
@@ -247,11 +250,11 @@ class _SettingsState extends State<Settings> {
                         padding: EdgeInsets.symmetric(horizontal: 8.w),
                         child: Text(
                           settingsList[idx],
-                          style: TextStyle(fontSize: 18.5.sp),
+                          style: TextStyle(fontSize: 15.sp),
                         ),
                       ),
                       leading: CircleAvatar(
-                        radius: 24.r,
+                        radius: 20.r,
                         backgroundColor: Color.fromRGBO(229, 231, 234, 1),
                         child: settingsIcons[idx],
                       ),
@@ -274,7 +277,7 @@ class _SettingsState extends State<Settings> {
                             )
                           : Icon(
                               Icons.arrow_forward_ios,
-                              size: 20.sp,
+                              size: 16.sp,
                               color: Colors.blueGrey,
                             ),
                     ),
