@@ -126,6 +126,7 @@ class _UserAccountState extends State<UserAccount> {
               'Sign-out failed. Please try again.',
         );
       }
+    } finally {
       if (mounted) {
         setState(() => _busy = false);
       }
@@ -253,8 +254,8 @@ class _UserAccountState extends State<UserAccount> {
       }
       // If remoteDeleted is true, do NOT restart sync
     } finally {
-      if (mounted && !_busy) {
-        // no-op
+      if (mounted) {
+        setState(() => _busy = false);
       }
     }
   }

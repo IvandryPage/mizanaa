@@ -89,9 +89,9 @@ class _CalendarBodyState extends State<CalendarBody> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: itemList.length,
-        itemBuilder: (context, int) {
+        itemBuilder: (context, index) {
           colorCategory =
-              transactions[int].type == 'Income' ? Colors.lightGreen : red;
+              transactions[index].type == 'Income' ? Colors.lightGreen : red;
           final isRtl = Directionality.of(context) == TextDirection.rtl; // ignore: undefined_getter
           return GestureDetector(
               onTap: () {
@@ -99,12 +99,12 @@ class _CalendarBodyState extends State<CalendarBody> {
                     context,
                     MaterialPageRoute(
                         builder: (context) => Edit(
-                              inputModel: transactions[int],
-                              categoryIcon: iconData(itemList[int]),
+                              inputModel: transactions[index],
+                              categoryIcon: iconData(itemList[index]),
                             ))).then((value) => setState(() {}));
               },
               child: SwipeActionCell(
-                key: ObjectKey(transactions[int]),
+                key: ObjectKey(transactions[index]),
                 // performsFirstActionWithFullSwipe: true,
                 trailingActions: <SwipeAction>[
                   SwipeAction(
@@ -116,7 +116,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                                 context,
                                 'Are you sure you want to delete this transaction?',
                                 'Delete', () {
-                                DB.delete(transactions[int].id!);
+                                DB.delete(transactions[index].id!);
                                 setState(() {});
                                 customToast(
                                     context, 'Transaction has been deleted');
@@ -125,7 +125,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                                 context,
                                 'Are you sure you want to delete this transaction?',
                                 'Delete', () {
-                                DB.delete(transactions[int].id!);
+                                DB.delete(transactions[index].id!);
                                 setState(() {});
                                 customToast(
                                     context, 'Transaction has been deleted');
@@ -135,7 +135,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                   SwipeAction(
                       title: getTranslated(context, 'Add') ?? 'Add',
                       onTap: (CompletionHandler handler) {
-                        var model = transactions[int];
+                        var model = transactions[index];
                         model.id = null;
                         DB.insert(model);
                         setState(() {});
@@ -154,7 +154,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Icon(
-                              iconData(itemList[int]),
+                              iconData(itemList[index]),
                               color: colorCategory,
                             ),
                             Expanded(
@@ -164,8 +164,8 @@ class _CalendarBodyState extends State<CalendarBody> {
                                     EdgeInsetsDirectional.only(start: 15.w, end: 10.w),
                                 child: Text(
                                     getTranslated(
-                                            context, itemList[int].text) ??
-                                        itemList[int].text,
+                                            context, itemList[index].text) ??
+                                        itemList[index].text,
                                     style: TextStyle(
                                       fontSize: 18.sp,
                                     ),
@@ -175,7 +175,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                             ),
                             Expanded(
                               flex: 3,
-                              child: Text('(${transactions[int].description})',
+                              child: Text('(${transactions[index].description})',
                                   style: TextStyle(
                                       fontSize: 14.sp,
                                       fontStyle: FontStyle.italic),
@@ -191,10 +191,10 @@ class _CalendarBodyState extends State<CalendarBody> {
                                   fit: BoxFit.scaleDown,
                                   alignment: AlignmentDirectional.centerEnd,
                                   child: Text(
-                                      '${format(transactions[int].amount!)} $currency',
+                                      '${format(transactions[index].amount!)} $currency',
                                       style: GoogleFonts.aBeeZee(
                                         fontSize:
-                                            format(transactions[int].amount!)
+                                            format(transactions[index].amount!)
                                                         .length >
                                                     15
                                                 ? 16.sp

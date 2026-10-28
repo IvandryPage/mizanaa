@@ -221,7 +221,7 @@ class _ShowDetailsState extends State<ShowDetails> {
           );
 
     return Column(
-      children: List.generate(itemList.length, (int) {
+      children: List.generate(itemList.length, (index) {
         return
         // SwipeActionCell(
         // backgroundColor: Colors.transparent,
@@ -259,19 +259,19 @@ class _ShowDetailsState extends State<ShowDetails> {
               MaterialPageRoute(
                 builder: (context) => Report(
                   type: widget.type,
-                  category: itemList[int].text,
+                  category: itemList[index].text,
                   selectedDate: widget.selectedDate,
-                  icon: iconData(itemList[int]),
+                  icon: iconData(itemList[index]),
                 ),
               ),
             ).then((value) => setState(() {}));
           },
           child: CategoryDetails(
             widget.type,
-            getTranslated(context, itemList[int].text) ?? itemList[int].text,
-            transactionsSorted[int].amount!,
-            transactionsSorted[int].color,
-            iconData(itemList[int]),
+            getTranslated(context, itemList[index].text) ?? itemList[index].text,
+            transactionsSorted[index].amount!,
+            transactionsSorted[index].color,
+            iconData(itemList[index]),
             false,
           ),
         );

@@ -5,7 +5,7 @@ import '../auth_services/auth_service.dart';
 import '../localization/methods.dart';
 
 class SignIn extends StatelessWidget {
-  SignIn({
+  const SignIn({
     super.key,
     this.error,
     this.onAttempt,

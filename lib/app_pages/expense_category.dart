@@ -56,11 +56,11 @@ class _ExpenseCategoryBodyState extends State<ExpenseCategoryBody> {
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               itemCount: exItemsLists.length,
-              itemBuilder: (context, int) {
+              itemBuilder: (context, index) {
                 return Padding(
                   padding: EdgeInsets.only(top: 20.h),
                   child: CategoryContainer( contextEx: widget.contextEx , contextExEdit: widget.contextExEdit,
-                      itemsList: exItemsLists[int]),
+                      itemsList: exItemsLists[index]),
                 );
               }),
         ],

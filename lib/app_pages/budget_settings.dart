@@ -23,7 +23,8 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
   }
 
   Future<void> _load() async {
-    final budgets = await BudgetRepository.instance.getBudgets(period: 'monthly');
+    final budgets = await BudgetRepository.instance.getBudgets();
+    if (!mounted) return;
     setState(() {
       _budgets = budgets;
       _loading = false;
@@ -39,69 +40,98 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
     }
     String? selected;
     final controller = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     String period = 'monthly';
-    await showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(getTranslated(context, 'Budget') ?? 'Budget'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<String>(
-              items: [
-                for (final c in cats)
-                  DropdownMenuItem(
-                    value: c.id,
-                    child: Text(c.text ?? ''),
-                  )
+    try {
+      await showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(getTranslated(context, 'Budget') ?? 'Budget'),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  items: [
+                    for (final c in cats)
+                      DropdownMenuItem(value: c.id, child: Text(c.text)),
+                  ],
+                  validator: (value) => value == null
+                      ? getTranslated(context, 'Please select a category') ??
+                            'Please select a category'
+                      : null,
+                  onChanged: (value) => selected = value,
+                  decoration: InputDecoration(
+                    labelText: getTranslated(context, 'Category') ?? 'Category',
+                  ),
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: period,
+                  items: [
+                    DropdownMenuItem(
+                      value: 'monthly',
+                      child: Text(
+                        getTranslated(context, 'Monthly') ?? 'Monthly',
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'weekly',
+                      child: Text(getTranslated(context, 'Weekly') ?? 'Weekly'),
+                    ),
+                  ],
+                  onChanged: (value) => period = value ?? 'monthly',
+                  decoration: InputDecoration(
+                    labelText: getTranslated(context, 'Period') ?? 'Period',
+                  ),
+                ),
+                TextFormField(
+                  controller: controller,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (value) {
+                    final amount = double.tryParse(value?.trim() ?? '');
+                    if (amount == null || !amount.isFinite || amount <= 0) {
+                      return getTranslated(context, 'Enter a valid amount') ??
+                          'Enter a valid amount';
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText:
+                        getTranslated(context, 'Budget limit') ??
+                        'Budget limit',
+                  ),
+                ),
               ],
-              onChanged: (v) => selected = v,
-              decoration:
-                  InputDecoration(labelText: getTranslated(context, 'Category') ?? 'Category'),
             ),
-            DropdownButtonFormField<String>(
-              initialValue: period,
-              items: [
-                DropdownMenuItem(
-                    value: 'monthly',
-                    child: Text(getTranslated(context, 'Monthly') ?? 'Monthly')),
-                DropdownMenuItem(
-                    value: 'weekly',
-                    child: Text(getTranslated(context, 'Weekly') ?? 'Weekly')),
-              ],
-              onChanged: (v) => period = v ?? 'monthly',
-              decoration:
-                  InputDecoration(labelText: getTranslated(context, 'Period') ?? 'Period'),
-            ),
-            TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                  labelText: getTranslated(context, 'Budget limit') ?? 'Budget limit'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
+          ),
+          actions: [
+            TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(getTranslated(context, 'Cancel') ?? 'Cancel')),
-          TextButton(
-            onPressed: () async {
-              if (selected != null && controller.text.isNotEmpty) {
+              child: Text(getTranslated(context, 'Cancel') ?? 'Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                if (formKey.currentState?.validate() != true) return;
                 await BudgetRepository.instance.upsertBudget(
                   categoryId: selected!,
                   period: period,
-                  limitAmount: double.tryParse(controller.text) ?? 0,
+                  limitAmount: double.parse(controller.text.trim()),
                 );
-                if (ctx.mounted) Navigator.pop(ctx);
-                _load();
-              }
-            },
-            child: Text(getTranslated(context, 'Save') ?? 'Save'),
-          ),
-        ],
-      ),
-    );
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx);
+                await _load();
+              },
+              child: Text(getTranslated(context, 'Save') ?? 'Save'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
   }
 
   @override
@@ -118,18 +148,31 @@ class _BudgetSettingsPageState extends State<BudgetSettingsPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _budgets.isEmpty
-              ? Center(
-                  child: Text(getTranslated(context, 'No budget yet') ?? 'No budget yet'))
-              : ListView.builder(
-                  itemCount: _budgets.length,
-                  itemBuilder: (ctx, i) {
-                    final b = _budgets[i];
-                    return ListTile(
-                      title: Text(b['category_id'].toString()),
-                      subtitle: Text('${b['period']} - ${b['limit_amount']}'),
-                    );
-                  },
-                ),
+          ? Center(
+              child: Text(
+                getTranslated(context, 'No budget yet') ?? 'No budget yet',
+              ),
+            )
+          : ListView.builder(
+              itemCount: _budgets.length,
+              itemBuilder: (ctx, i) {
+                final budget = _budgets[i];
+                final categoryId = budget['category_id'] as String?;
+                final categoryName = categoryRepository
+                    .getAllExpenseItemsLists()
+                    .expand((group) => group)
+                    .where((category) => category.id == categoryId)
+                    .map((category) => category.text)
+                    .firstOrNull;
+                final period = budget['period'] as String? ?? 'monthly';
+                return ListTile(
+                  title: Text(categoryName ?? categoryId ?? ''),
+                  subtitle: Text(
+                    '${getTranslated(context, period) ?? period} - ${budget['limit_amount']}',
+                  ),
+                );
+              },
+            ),
     );
   }
 }

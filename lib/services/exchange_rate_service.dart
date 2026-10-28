@@ -115,7 +115,6 @@ class ExchangeRateService {
     _cached = table;
   }
 
-  RateTable? get cachedTable => _cached;
   set cachedTable(RateTable? table) => _cached = table;
 
   bool get hasCache => _cached != null;

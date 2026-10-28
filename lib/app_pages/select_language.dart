@@ -44,15 +44,15 @@ class _SelectLanguageState extends State<SelectLanguage> {
           create: (context) => OnLanguageSelected(),
           builder: (context, widget) => ListView.builder(
               itemCount: languageList.length,
-              itemBuilder: (context, int) {
+              itemBuilder: (context, index) {
                 return GestureDetector(
                   behavior: HitTestBehavior.translucent,
                   onTap: () {
-                    Locale locale = sharedPrefs.setLocale(languageList[int].languageCode);
+                    Locale locale = sharedPrefs.setLocale(languageList[index].languageCode);
                     MyApp.setLocale(context, locale);
                     context
                         .read<OnLanguageSelected>()
-                        .onSelect(languageList[int].languageCode);
+                        .onSelect(languageList[index].languageCode);
                     NotificationService.instance.scheduleDailyReminder();
                   },
                   child: Column(
@@ -63,19 +63,19 @@ class _SelectLanguageState extends State<SelectLanguage> {
                         child: Row(
                           children: [
                             Text(
-                              languageList[int].flag,
+                              languageList[index].flag,
                               style: TextStyle(fontSize: 45.sp),
                             ),
                             SizedBox(
                               width: 35.w,
                             ),
-                            Text(languageList[int].name,
+                            Text(languageList[index].name,
                                 style: TextStyle(
                                   fontSize: 20.sp,
                                 )),
                             Spacer(),
                             context.watch<OnLanguageSelected>().languageCode ==
-                                    languageList[int].languageCode
+                                    languageList[index].languageCode
                                 ? Icon(Icons.check_circle,
                                     size: 25.sp, color: blue3)
                                 : SizedBox(),

@@ -44,12 +44,12 @@ class FormatDate extends StatelessWidget {
           create: (context) => OnDateFormatSelected(),
           builder: (context, widget) => ListView.builder(
               itemCount: dateFormats.length,
-              itemBuilder: (context, int) => GestureDetector(
+              itemBuilder: (context, index) => GestureDetector(
                     behavior: HitTestBehavior.translucent,
                     onTap: () {
                       context
                           .read<OnDateFormatSelected>()
-                          .onDateFormatSelected(dateFormats[int]);
+                          .onDateFormatSelected(dateFormats[index]);
                     },
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +60,7 @@ class FormatDate extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text(
-                                  DateFormat(dateFormats[int]).format(now),
+                                  DateFormat(dateFormats[index]).format(now),
                                   style: TextStyle(
                                       fontSize: 19.sp,
                                   ),
@@ -69,7 +69,7 @@ class FormatDate extends StatelessWidget {
                                 context
                                             .watch<OnDateFormatSelected>()
                                             .dateFormat ==
-                                        dateFormats[int]
+                                        dateFormats[index]
                                     ? Icon(Icons.check_circle,
                                         size: 25.sp, color: blue3)
                                     : SizedBox()
