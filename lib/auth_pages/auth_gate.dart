@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../firebase_bootstrap.dart';
 import '../database_management/shared_preferences_services.dart';
 import '../home.dart';
+import '../main.dart';
 import '../auth_services/auth_service.dart';
 import '../auth_services/local_data_reset.dart';
 import '../sync/sync_service.dart';
@@ -83,13 +84,17 @@ class _AuthGateState extends State<AuthGate> {
     super.dispose();
   }
 
+  void _popToRoot() {
+    rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+  }
+
   Future<void> _handleUser(User? user) async {
     final generation = ++_generation;
 
     if (user == null) {
+      _popToRoot();
       if (mounted) {
-        Navigator.of(context, rootNavigator: true)
-            .popUntil((route) => route.isFirst);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _popToRoot());
       }
       final previousUid = _activeUid;
       _activeUid = null;
@@ -129,9 +134,9 @@ class _AuthGateState extends State<AuthGate> {
     final previousUid = _activeUid ?? sharedPrefs.lastAuthUid;
     var cleanupFailed = false;
     if (previousUid != null && previousUid != user.uid) {
+      _popToRoot();
       if (mounted) {
-        Navigator.of(context, rootNavigator: true)
-            .popUntil((route) => route.isFirst);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _popToRoot());
       }
       try {
         await SyncService.instance.stop();

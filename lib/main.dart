@@ -14,6 +14,8 @@ import 'package:expense_tracker/database_management/sqflite_services.dart';
 
 import 'localization/app_localization.dart';
 
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 Future<void> main() async {
   await runZonedGuarded<Future<void>>(
     () async {
@@ -144,6 +146,7 @@ class _MyAppState extends State<MyApp> {
       designSize: const Size(428, 926),
       builder: (context, child) {
         return MaterialApp(
+          navigatorKey: rootNavigatorKey,
           title: 'Mizanaa',
           debugShowCheckedModeBanner: false,
           builder: (context, child) => AppLock(

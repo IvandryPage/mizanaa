@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../auth_services/account_deletion_service.dart';
 import '../auth_services/auth_service.dart';
 import '../database_management/shared_preferences_services.dart';
+import '../main.dart';
 import '../sync/sync_service.dart';
 
 class UserAccount extends StatefulWidget {
@@ -82,13 +83,11 @@ class _UserAccountState extends State<UserAccount> {
         debugPrint('refreshPending before sign-out failed: $error');
         pending = SyncService.instance.snapshot.pendingChanges;
       }
-      if (pending > 0 || SyncService.instance.snapshot.pendingChanges > 0) {
-        pending = pending > 0
-            ? pending
-            : SyncService.instance.snapshot.pendingChanges;
-        if (pending == 0) {
-          pending = 1;
-        }
+      if (pending <= 0) {
+        pending = SyncService.instance.snapshot.pendingChanges;
+      }
+      final hasPending = pending > 0;
+      if (hasPending) {
         final shouldSignOut = await _confirm(
           title: 'Ada data belum tersinkron',
           message: pending > 0
@@ -105,6 +104,7 @@ class _UserAccountState extends State<UserAccount> {
         }
       }
       await AuthService.instance.signOut();
+      rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     } catch (error) {
       debugPrint('Sign-out failed: $error');
       if (mounted) {
@@ -182,6 +182,7 @@ class _UserAccountState extends State<UserAccount> {
       }
       try {
         await AuthService.instance.deleteCurrentUser();
+        rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
       } catch (error) {
         if (remoteDeleted) {
           debugPrint('Account deletion failed after cloud data removed: $error');
