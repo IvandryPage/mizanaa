@@ -87,10 +87,12 @@ class _CalendarBodyState extends State<CalendarBody> {
     );
     return ListView.builder(
         shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
         itemCount: itemList.length,
         itemBuilder: (context, int) {
           colorCategory =
               transactions[int].type == 'Income' ? Colors.lightGreen : red;
+          final isRtl = Directionality.of(context) == TextDirection.rtl; // ignore: undefined_getter
           return GestureDetector(
               onTap: () {
                 Navigator.push(
@@ -108,7 +110,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                   SwipeAction(
                       title: getTranslated(context, 'Delete') ?? 'Delete',
                       //setState makes handler experience lagging
-                      onTap: (CompletionHandler handler)  {
+                      onTap: (CompletionHandler handler) {
                         Platform.isIOS
                             ? iosDialog(
                                 context,
@@ -139,7 +141,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                         setState(() {});
                         customToast(context, 'Transaction has been updated');
                       },
-                      color: Color.fromRGBO(255, 183, 121, 1)),
+                      color: const Color.fromRGBO(255, 183, 121, 1)),
                 ],
                 child: Column(
                   children: [
@@ -155,8 +157,8 @@ class _CalendarBodyState extends State<CalendarBody> {
                               iconData(itemList[int]),
                               color: colorCategory,
                             ),
-                            SizedBox(
-                              width: 150.w,
+                            Expanded(
+                              flex: 4,
                               child: Padding(
                                 padding:
                                     EdgeInsetsDirectional.only(start: 15.w, end: 10.w),
@@ -167,37 +169,45 @@ class _CalendarBodyState extends State<CalendarBody> {
                                     style: TextStyle(
                                       fontSize: 18.sp,
                                     ),
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis),
                               ),
                             ),
                             Expanded(
+                              flex: 3,
                               child: Text('(${transactions[int].description})',
                                   style: TextStyle(
                                       fontSize: 14.sp,
                                       fontStyle: FontStyle.italic),
-                                  overflow: TextOverflow.fade),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis),
                             ),
-                            //this widget will never overflow
                             Flexible(
-                              flex: 0,
+                              flex: 4,
                               child: Padding(
                                 padding:
                                     EdgeInsetsDirectional.only(end: 10.w, start: 7.w),
-                                child: Text(
-                                    '${format(transactions[int].amount!)} $currency',
-                                    style: GoogleFonts.aBeeZee(
-                                      fontSize:
-                                          format(transactions[int].amount!)
-                                                      .length >
-                                                  15
-                                              ? 16.sp
-                                              : 17.sp,
-                                    ),
-                                    overflow: TextOverflow.ellipsis),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Text(
+                                      '${format(transactions[int].amount!)} $currency',
+                                      style: GoogleFonts.aBeeZee(
+                                        fontSize:
+                                            format(transactions[int].amount!)
+                                                        .length >
+                                                    15
+                                                ? 16.sp
+                                                : 17.sp,
+                                      ),
+                                      maxLines: 1),
+                                ),
                               ),
                             ),
                             Icon(
-                              Icons.arrow_forward_ios,
+                              isRtl
+                                  ? Icons.arrow_back_ios
+                                  : Icons.arrow_forward_ios,
                               size: 15.5.sp,
                             ),
                           ],
@@ -295,106 +305,110 @@ class _CalendarBodyState extends State<CalendarBody> {
             });
           }
 
-          return Column(children: [
-            TableCalendar<InputModel>(
-              availableCalendarFormats: {
-                CalendarFormat.month: getTranslated(context, 'Month')!,
-                CalendarFormat.twoWeeks: getTranslated(context, '2 weeks')!,
-                CalendarFormat.week: getTranslated(context, 'Week')!
-              },
-              locale: Localizations.localeOf(context).languageCode,
-              // sixWeekMonthsEnforced: true,
-              // shouldFillViewport: true,
-              rowHeight: 52.h,
-              daysOfWeekHeight: 22.h,
-              firstDay: DateTime.utc(2000, 01, 01),
-              lastDay: DateTime.utc(2050, 01, 01),
-              focusedDay: _focusedDay,
-              calendarFormat: _calendarFormat,
-              selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-              rangeStartDay: _rangeStart,
-              rangeEndDay: _rangeEnd,
-              rangeSelectionMode: _rangeSelectionMode,
-              eventLoader: transactionsForDay,
-              startingDayOfWeek: StartingDayOfWeek.monday,
-              calendarStyle: CalendarStyle(
-                  // weekendTextStyle:
-                  // TextStyle().copyWith(color: Colors.blue[800]),
-                  ),
+          return SingleChildScrollView(
+            child: Column(children: [
+              TableCalendar<InputModel>(
+                availableCalendarFormats: {
+                  CalendarFormat.month: getTranslated(context, 'Month')!,
+                  CalendarFormat.twoWeeks: getTranslated(context, '2 weeks')!,
+                  CalendarFormat.week: getTranslated(context, 'Week')!
+                },
+                locale: Localizations.localeOf(context).languageCode,
+                // sixWeekMonthsEnforced: true,
+                // shouldFillViewport: true,
+                rowHeight: 52.h,
+                daysOfWeekHeight: 22.h,
+                firstDay: DateTime.utc(2000, 01, 01),
+                lastDay: DateTime.utc(2050, 01, 01),
+                focusedDay: _focusedDay,
+                calendarFormat: _calendarFormat,
+                selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+                rangeStartDay: _rangeStart,
+                rangeEndDay: _rangeEnd,
+                rangeSelectionMode: _rangeSelectionMode,
+                eventLoader: transactionsForDay,
+                startingDayOfWeek: StartingDayOfWeek.monday,
+                calendarStyle: const CalendarStyle(
+                    // weekendTextStyle:
+                    // TextStyle().copyWith(color: Colors.blue[800]),
+                    ),
 
-              headerStyle: HeaderStyle(
-                formatButtonTextStyle: TextStyle(fontSize: 18.sp),
-                formatButtonDecoration: BoxDecoration(
-                    boxShadow: [BoxShadow()],
-                    color: blue2,
-                    borderRadius: BorderRadius.circular(25.r)),
-              ),
-              calendarBuilders: CalendarBuilders(
-                selectedBuilder: (context, date, _) {
-                  return Container(
-                    //see difference between margin and padding below: Margin: Out (for itself), padding: In (for its child)
-                    // margin: EdgeInsets.all(4.0.w),
-                    padding: EdgeInsets.only(top: 6.0.h, left: 6.0.w),
-                    color: Color.fromRGBO(255, 168, 68, 1),
-                    width: 46.w,
-                    height: 46.h,
-                    child: Text(
-                      '${date.day}',
-                      style: TextStyle().copyWith(fontSize: 17.0.sp),
-                    ),
-                  );
-                },
-                todayBuilder: (context, date, _) {
-                  return Container(
-                    padding: EdgeInsets.only(top: 6.0.w, left: 6.0.w),
-                    color: blue2,
-                    width: 46.w,
-                    height: 46.h,
-                    child: Text(
-                      '${date.day}',
-                      style: TextStyle().copyWith(fontSize: 17.0.sp),
-                    ),
-                  );
-                },
-                markerBuilder: (context, date, events) {
-                  if (events.isNotEmpty) {
-                    return Positioned(
-                      right: 1.w,
-                      bottom: 1.h,
-                      child: _buildEventsMarker(date, events),
+                headerStyle: HeaderStyle(
+                  formatButtonTextStyle: TextStyle(fontSize: 14.sp),
+                  formatButtonPadding:
+                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  titleTextStyle: TextStyle(fontSize: 16.sp),
+                  formatButtonDecoration: BoxDecoration(
+                      boxShadow: const [BoxShadow()],
+                      color: blue2,
+                      borderRadius: BorderRadius.circular(25.r)),
+                ),
+                calendarBuilders: CalendarBuilders(
+                  selectedBuilder: (context, date, _) {
+                    final size = 46.w < (52.h - 6.h) ? 46.w : (52.h - 6.h);
+                    return Container(
+                      alignment: Alignment.center,
+                      color: const Color.fromRGBO(255, 168, 68, 1),
+                      width: size,
+                      height: size,
+                      child: Text(
+                        '${date.day}',
+                        style: TextStyle().copyWith(fontSize: 17.0.sp),
+                      ),
                     );
-                  }
-                  return null;
-                },
-              ),
+                  },
+                  todayBuilder: (context, date, _) {
+                    final size = 46.w < (52.h - 6.h) ? 46.w : (52.h - 6.h);
+                    return Container(
+                      alignment: Alignment.center,
+                      color: blue2,
+                      width: size,
+                      height: size,
+                      child: Text(
+                        '${date.day}',
+                        style: TextStyle().copyWith(fontSize: 17.0.sp),
+                      ),
+                    );
+                  },
+                  markerBuilder: (context, date, events) {
+                    if (events.isNotEmpty) {
+                      return Positioned(
+                        right: 1.w,
+                        bottom: 1.h,
+                        child: _buildEventsMarker(date, events),
+                      );
+                    }
+                    return null;
+                  },
+                ),
 
-              onDaySelected: onDaySelected,
-              onRangeSelected: onRangeSelected,
-              onFormatChanged: (format) {
-                if (_calendarFormat != format) {
-                  setState(() {
-                    _calendarFormat = format;
-                  });
-                }
-              },
-              onPageChanged: (focusedDay) {
-                _focusedDay = focusedDay;
-              },
-              pageJumpingEnabled: true,
-            ),
-            SizedBox(height: 8.0.h),
-            Expanded(
-              child: ValueListenableBuilder<List<InputModel>>(
+                onDaySelected: onDaySelected,
+                onRangeSelected: onRangeSelected,
+                onFormatChanged: (format) {
+                  if (_calendarFormat != format) {
+                    setState(() {
+                      _calendarFormat = format;
+                    });
+                  }
+                },
+                onPageChanged: (focusedDay) {
+                  _focusedDay = focusedDay;
+                },
+                pageJumpingEnabled: true,
+              ),
+              SizedBox(height: 8.0.h),
+              ValueListenableBuilder<List<InputModel>>(
                 valueListenable: _selectedEvents,
                 builder: (context, value, _) {
                   return Column(children: [
                     Balance(value),
-                    Expanded(child: buildEvents(value))
+                    buildEvents(value)
                   ]);
                 },
               ),
-            )
-          ]);
+              SizedBox(height: 16.h)
+            ]),
+          );
         });
   }
 }
@@ -442,31 +456,38 @@ class _BalanceState extends State<Balance> {
         balance = income - expense;
       }
     }
-    Widget summaryFrame(String type, double amount, color) => Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // this widget will never overflow
-            Text(
-              getTranslated(context, type)!,
-              style: TextStyle(
-                  color: color,
-                  fontSize: 15.sp,
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.bold),
-            ),
-            Text('${format(amount.toDouble())} $currency',
-                style: GoogleFonts.aBeeZee(
+    Widget summaryFrame(String type, double amount, color) => Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                getTranslated(context, type)!,
+                style: TextStyle(
                     color: color,
-                    fontSize: (format(amount.toDouble()).length > 19)
-                        ? 11.5.sp
-                        : format(amount.toDouble()).length > 14
-                            ? 14.sp
-                            : 18.sp,
+                    fontSize: 15.sp,
                     fontStyle: FontStyle.italic,
                     fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis)
-          ],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('${format(amount.toDouble())} $currency',
+                    style: GoogleFonts.aBeeZee(
+                        color: color,
+                        fontSize: (format(amount.toDouble()).length > 19)
+                            ? 11.5.sp
+                            : format(amount.toDouble()).length > 14
+                                ? 14.sp
+                                : 18.sp,
+                        fontStyle: FontStyle.italic,
+                        fontWeight: FontWeight.bold),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              )
+            ],
+          ),
         );
     return Container(
       color: Colors.white54,
@@ -484,8 +505,7 @@ class _BalanceState extends State<Balance> {
             Padding(
                 padding: EdgeInsets.symmetric(horizontal: 5.w),
                 child: summaryFrame('EXPENSE', expense, red)),
-            Flexible(
-                child: summaryFrame('TOTAL BALANCE', balance, Colors.black)),
+            summaryFrame('TOTAL BALANCE', balance, Colors.black),
           ],
         ),
       ),
