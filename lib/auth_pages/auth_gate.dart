@@ -61,7 +61,15 @@ class _AuthGateState extends State<AuthGate> {
       _holdSignIn = true;
     });
     _holdTimer?.cancel();
-    _holdTimer = Timer(const Duration(seconds: 4), _endHold);
+    _holdTimer = Timer(const Duration(seconds: 120), _endHold);
+  }
+
+  void _restartHoldTimer(Duration duration) {
+    if (!mounted || !_holdSignIn) {
+      return;
+    }
+    _holdTimer?.cancel();
+    _holdTimer = Timer(duration, _endHold);
   }
 
   void _endHold() {
@@ -90,6 +98,9 @@ class _AuthGateState extends State<AuthGate> {
 
   Future<void> _handleUser(User? user) async {
     final generation = ++_generation;
+    if (user != null && _holdSignIn) {
+      _restartHoldTimer(const Duration(seconds: 4));
+    }
 
     if (user == null) {
       _popToRoot();
