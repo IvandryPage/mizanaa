@@ -110,7 +110,6 @@ class _UserAccountState extends State<UserAccount> {
       if (mounted) {
         _showMessage('Sign-out failed. Please try again.');
       }
-    } finally {
       if (mounted) {
         setState(() => _busy = false);
       }
@@ -183,6 +182,7 @@ class _UserAccountState extends State<UserAccount> {
       try {
         await AuthService.instance.deleteCurrentUser();
         rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+        return;
       } catch (error) {
         if (remoteDeleted) {
           debugPrint('Account deletion failed after cloud data removed: $error');
@@ -229,8 +229,8 @@ class _UserAccountState extends State<UserAccount> {
       }
       // If remoteDeleted is true, do NOT restart sync
     } finally {
-      if (mounted) {
-        setState(() => _busy = false);
+      if (mounted && !_busy) {
+        // no-op
       }
     }
   }

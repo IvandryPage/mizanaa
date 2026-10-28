@@ -103,12 +103,14 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (user == null) {
-      _popToRoot();
-      if (mounted) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _popToRoot());
-      }
       final previousUid = _activeUid;
       _activeUid = null;
+      _popToRoot();
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      if (!mounted || generation != _generation) {
+        return;
+      }
       if (previousUid != null && mounted) {
         setState(() => _loading = true);
       }
@@ -146,8 +148,10 @@ class _AuthGateState extends State<AuthGate> {
     var cleanupFailed = false;
     if (previousUid != null && previousUid != user.uid) {
       _popToRoot();
-      if (mounted) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _popToRoot());
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      if (!mounted || generation != _generation) {
+        return;
       }
       try {
         await SyncService.instance.stop();
