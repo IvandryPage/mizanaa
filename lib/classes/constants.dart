@@ -1,6 +1,7 @@
 import 'package:mizanaa/database_management/shared_preferences_services.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import 'category_item.dart';
 import 'icon_options.dart';
 import 'input_model.dart';
@@ -58,7 +59,7 @@ List<Color> chartPieColors = [
   Color.fromRGBO(194, 94, 78, 1),
   Color.fromRGBO(192, 72, 42, 1),
   Color.fromRGBO(176, 29, 51, 1),
-//18
+  //18
   Color.fromRGBO(198, 180, 251, 1),
   Color.fromRGBO(155, 128, 217, 1),
   Color.fromRGBO(112, 130, 212, 1),
@@ -86,23 +87,30 @@ IconData iconData(CategoryItem item) =>
     iconForKey(item.iconKey) ?? Icons.category_outlined;
 
 //should description be '' or null?
-CategoryItem categoryItem(IconData icon, String name,
-        {String? id, bool isParent = false, String? description}) =>
-    CategoryItem(icon.codePoint, icon.fontPackage, icon.fontFamily, name,
-        description ?? '',
-        id: id, iconKey: iconKeyFor(icon), isParent: isParent);
+CategoryItem categoryItem(
+  IconData icon,
+  String name, {
+  String? id,
+  bool isParent = false,
+  String? description,
+}) => CategoryItem(
+  icon.codePoint,
+  icon.fontPackage,
+  icon.fontFamily,
+  name,
+  description ?? '',
+  id: id,
+  iconKey: iconKeyFor(icon),
+  isParent: isParent,
+);
 
 Widget? connectionUI(AsyncSnapshot<List<InputModel>> snapshot) {
   if (snapshot.connectionState == ConnectionState.none) {
-    return Center(
-      child: CircularProgressIndicator(),
-    );
+    return Center(child: CircularProgressIndicator());
   }
   if (snapshot.hasError) {
     debugPrint('${snapshot.error}');
-    return Center(
-      child: CircularProgressIndicator(),
-    );
+    return Center(child: CircularProgressIndicator());
   }
   return null;
 }
@@ -137,12 +145,13 @@ List<CategoryItem> createItemList({
         }
         if (i == items.length - 1) {
           CategoryItem itemElse = CategoryItem(
-              Icons.category_outlined.codePoint,
-              Icons.category_outlined.fontPackage,
-              Icons.category_outlined.fontFamily,
-              transaction.category ?? '',
-              transaction.description,
-              iconKey: iconKeyFor(Icons.category_outlined));
+            Icons.category_outlined.codePoint,
+            Icons.category_outlined.fontPackage,
+            Icons.category_outlined.fontFamily,
+            transaction.category ?? '',
+            transaction.description,
+            iconKey: iconKeyFor(Icons.category_outlined),
+          );
           itemList.add(itemElse);
         }
       }
@@ -168,41 +177,44 @@ final List<String> timeline = [
   'This month',
   'This quarter',
   'This year',
-  'All'
+  'All',
 ];
 
 InputModel inputModel(InputModel data) => InputModel(
-    id: data.id,
-    uuid: data.uuid,
-    type: data.type,
+  id: data.id,
+  uuid: data.uuid,
+  type: data.type,
   amount: data.amount ?? 0,
   category: data.category ?? '',
-    categoryId: data.categoryId,
-    description: data.description ?? '',
-    date: data.date,
-    time: data.time,
-    occurredAt: data.occurredAt,
-    createdAt: data.createdAt,
-    updatedAt: data.updatedAt,
-    deletedAt: data.deletedAt,
-    dirty: data.dirty,
-    currencyCode: data.currencyCode,
-    exchangeRate: data.exchangeRate,
-    baseAmount: data.baseAmount,
-    latitude: data.latitude,
-    longitude: data.longitude,
-    placeName: data.placeName,
-    placeId: data.placeId,
-    color: data.color);
+  categoryId: data.categoryId,
+  description: data.description ?? '',
+  date: data.date,
+  time: data.time,
+  occurredAt: data.occurredAt,
+  createdAt: data.createdAt,
+  updatedAt: data.updatedAt,
+  deletedAt: data.deletedAt,
+  dirty: data.dirty,
+  currencyCode: data.currencyCode,
+  exchangeRate: data.exchangeRate,
+  baseAmount: data.baseAmount,
+  latitude: data.latitude,
+  longitude: data.longitude,
+  placeName: data.placeName,
+  placeId: data.placeId,
+  color: data.color,
+);
 
 List<InputModel> filterData(
-    BuildContext context, List<InputModel> data, String selectedDate) {
+  BuildContext context,
+  List<InputModel> data,
+  String selectedDate,
+) {
   // filter data based on user's selected day
   return (data
           .map((data) {
-            final dateSelectedDT = DateFormat('dd/MM/yyyy').tryParse(
-              data.date ?? '',
-            );
+            final dateSelectedDT = DateFormat('dd/MM/yyyy')
+                .tryParse(data.date ?? '');
             if (dateSelectedDT == null) {
               return null;
             }
@@ -213,29 +225,40 @@ List<InputModel> filterData(
                 return inputModel(data);
               }
             } else if (selectedDate == 'This week') {
-              if (dateSelectedDT
-                      .isAfter(startOfThisWeek.subtract(Duration(days: 1))) &&
-                  dateSelectedDT
-                      .isBefore(startOfThisWeek.add(Duration(days: 7)))) {
+              if (dateSelectedDT.isAfter(
+                    startOfThisWeek.subtract(Duration(days: 1)),
+                  ) &&
+                  dateSelectedDT.isBefore(
+                    startOfThisWeek.add(Duration(days: 7)),
+                  )) {
                 return inputModel(data);
               }
             } else if (selectedDate == 'This month') {
-              if (dateSelectedDT
-                      .isAfter(startOfThisMonth.subtract(Duration(days: 1))) &&
-                  dateSelectedDT
-                      .isBefore(DateTime(todayDT.year, todayDT.month + 1, 1))) {
+              if (dateSelectedDT.isAfter(
+                    startOfThisMonth.subtract(Duration(days: 1)),
+                  ) &&
+                  dateSelectedDT.isBefore(
+                    DateTime(todayDT.year, todayDT.month + 1, 1),
+                  )) {
                 return inputModel(data);
               }
             } else if (selectedDate == 'This quarter') {
               if (dateSelectedDT.isAfter(
-                      startOfThisQuarter.subtract(Duration(days: 1))) &&
-                  dateSelectedDT.isBefore(DateTime(startOfThisQuarter.year,
-                      startOfThisQuarter.month + 3, 1))) {
+                    startOfThisQuarter.subtract(Duration(days: 1)),
+                  ) &&
+                  dateSelectedDT.isBefore(
+                    DateTime(
+                      startOfThisQuarter.year,
+                      startOfThisQuarter.month + 3,
+                      1,
+                    ),
+                  )) {
                 return inputModel(data);
               }
             } else if (selectedDate == 'This year') {
-              if (dateSelectedDT
-                      .isAfter(startOfThisYear.subtract(Duration(days: 1))) &&
+              if (dateSelectedDT.isAfter(
+                    startOfThisYear.subtract(Duration(days: 1)),
+                  ) &&
                   dateSelectedDT.isBefore(DateTime(todayDT.year + 1, 1, 1))) {
                 return inputModel(data);
               }

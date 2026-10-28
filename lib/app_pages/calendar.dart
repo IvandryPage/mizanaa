@@ -282,9 +282,8 @@ class _CalendarBodyState extends State<CalendarBody> {
         if (snapshot.data != null) {
           for (int i = 0; i < snapshot.data!.length; i++) {
             final transaction = snapshot.data![i];
-            final date = DateFormat('dd/MM/yyyy').tryParse(
-              transaction.date ?? '',
-            );
+            final date = DateFormat('dd/MM/yyyy')
+                .tryParse(transaction.date ?? '');
             if (date == null) continue;
             final map1 = inputModel(transaction);
 
