@@ -268,7 +268,8 @@ class _ShowDetailsState extends State<ShowDetails> {
           },
           child: CategoryDetails(
             widget.type,
-            getTranslated(context, itemList[index].text) ?? itemList[index].text,
+            getTranslated(context, itemList[index].text) ??
+                itemList[index].text,
             transactionsSorted[index].amount!,
             transactionsSorted[index].color,
             iconData(itemList[index]),

@@ -15,7 +15,8 @@ class NotificationService {
   static final NotificationService instance = NotificationService._();
   NotificationService._();
 
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
 
   Future<void> init() async {
     tz.initializeTimeZones();
@@ -82,9 +83,20 @@ class NotificationService {
       await _plugin.zonedSchedule(
         1001,
         'Mizanaa',
-        (await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!')) == 'Record your expenses today!' && (sharedPrefs.getString('languageCode') ?? 'en') != 'en'
-            ? (await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!'))
-            : await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!'),
+        (await AppLocalization.trFor(
+                      sharedPrefs.getString('languageCode') ?? 'en',
+                      'Record your expenses today!',
+                    )) ==
+                    'Record your expenses today!' &&
+                (sharedPrefs.getString('languageCode') ?? 'en') != 'en'
+            ? (await AppLocalization.trFor(
+                sharedPrefs.getString('languageCode') ?? 'en',
+                'Record your expenses today!',
+              ))
+            : await AppLocalization.trFor(
+                sharedPrefs.getString('languageCode') ?? 'en',
+                'Record your expenses today!',
+              ),
         scheduled,
         const NotificationDetails(
           android: AndroidNotificationDetails(
@@ -107,7 +119,10 @@ class NotificationService {
         await _plugin.zonedSchedule(
           1001,
           'Mizanaa',
-          await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Record your expenses today!'),
+          await AppLocalization.trFor(
+            sharedPrefs.getString('languageCode') ?? 'en',
+            'Record your expenses today!',
+          ),
           scheduled,
           const NotificationDetails(
             android: AndroidNotificationDetails(
@@ -136,27 +151,13 @@ class NotificationService {
     await _plugin.cancel(1001);
   }
 
-  Future<void> showBudgetAlert(String title, String body) async {
-    await _plugin.show(
-      DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title,
-      body,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'budget_alert',
-          'Budget Alert',
-          channelDescription: 'Peringatan anggaran',
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-      ),
-    );
-  }
-
   Future<void> showWeeklySummary(String body) async {
     await _plugin.show(
       2002,
-      await AppLocalization.trFor(sharedPrefs.getString('languageCode') ?? 'en', 'Weekly summary'),
+      await AppLocalization.trFor(
+        sharedPrefs.getString('languageCode') ?? 'en',
+        'Weekly summary',
+      ),
       body,
       const NotificationDetails(
         android: AndroidNotificationDetails(
@@ -185,33 +186,5 @@ class NotificationService {
         ),
       ),
     );
-  }
-
-  Future<Map<String, String>> diagnostics() async {
-    final result = <String, String>{};
-    try {
-      final status = await Permission.notification.status;
-      result['status izin notifikasi'] = status.toString();
-    } catch (error) {
-      result['status izin notifikasi'] = 'tidak diketahui';
-    }
-    try {
-      final status = await Permission.scheduleExactAlarm.status;
-      result['status izin alarm tepat waktu'] = status.toString();
-    } catch (error) {
-      result['status izin alarm tepat waktu'] = 'tidak diketahui';
-    }
-    try {
-      result['tz.local.name'] = tz.local.name;
-    } catch (error) {
-      result['tz.local.name'] = 'tidak diketahui';
-    }
-    try {
-      final pending = await _plugin.pendingNotificationRequests();
-      result['jumlah pending'] = pending.length.toString();
-    } catch (error) {
-      result['jumlah pending'] = 'tidak diketahui';
-    }
-    return result;
   }
 }

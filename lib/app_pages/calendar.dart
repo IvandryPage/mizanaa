@@ -14,6 +14,7 @@ import 'package:flutter_swipe_action_cell/core/cell.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:table_calendar/table_calendar.dart';
+
 import 'dart:io' show Platform;
 
 import '../classes/input_model.dart';
@@ -25,9 +26,10 @@ class Calendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: blue1,
-        appBar: BasicAppBar(getTranslated(context, 'Calendar')!),
-        body: CalendarBody());
+      backgroundColor: blue1,
+      appBar: BasicAppBar(getTranslated(context, 'Calendar')!),
+      body: CalendarBody(),
+    );
   }
 }
 
@@ -44,7 +46,10 @@ class _CalendarBodyState extends State<CalendarBody> {
       .toggledOff; // Can be toggled on/off by longpressing a date
   DateTime _focusedDay = DateTime.now(),
       today = DateTime(
-          DateTime.now().year, DateTime.now().month, DateTime.now().day);
+        DateTime.now().year,
+        DateTime.now().month,
+        DateTime.now().day,
+      );
   DateTime? _selectedDay, _rangeStart, _rangeEnd;
   late Map<DateTime, List<InputModel>> transactions = {};
   late ValueNotifier<List<InputModel>> _selectedEvents;
@@ -86,232 +91,257 @@ class _CalendarBodyState extends State<CalendarBody> {
       isIncomeType: false,
     );
     return ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: itemList.length,
-        itemBuilder: (context, index) {
-          colorCategory =
-              transactions[index].type == 'Income' ? Colors.lightGreen : red;
-          final isRtl = Directionality.of(context) == TextDirection.rtl; // ignore: undefined_getter
-          return GestureDetector(
-              onTap: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => Edit(
-                              inputModel: transactions[index],
-                              categoryIcon: iconData(itemList[index]),
-                            ))).then((value) => setState(() {}));
-              },
-              child: SwipeActionCell(
-                key: ObjectKey(transactions[index]),
-                // performsFirstActionWithFullSwipe: true,
-                trailingActions: <SwipeAction>[
-                  SwipeAction(
-                      title: getTranslated(context, 'Delete') ?? 'Delete',
-                      //setState makes handler experience lagging
-                      onTap: (CompletionHandler handler) {
-                        Platform.isIOS
-                            ? iosDialog(
-                                context,
-                                'Are you sure you want to delete this transaction?',
-                                'Delete', () {
-                                DB.delete(transactions[index].id!);
-                                setState(() {});
-                                customToast(
-                                    context, 'Transaction has been deleted');
-                              })
-                            : androidDialog(
-                                context,
-                                'Are you sure you want to delete this transaction?',
-                                'Delete', () {
-                                DB.delete(transactions[index].id!);
-                                setState(() {});
-                                customToast(
-                                    context, 'Transaction has been deleted');
-                              });
-                      },
-                      color: red),
-                  SwipeAction(
-                      title: getTranslated(context, 'Add') ?? 'Add',
-                      onTap: (CompletionHandler handler) {
-                        var model = transactions[index];
-                        model.id = null;
-                        DB.insert(model);
-                        setState(() {});
-                        customToast(context, 'Transaction has been updated');
-                      },
-                      color: const Color.fromRGBO(255, 183, 121, 1)),
-                ],
-                child: Column(
-                  children: [
-                    Container(
-                      color: white,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 15.w, vertical: 15.h),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Icon(
-                              iconData(itemList[index]),
-                              color: colorCategory,
-                            ),
-                            Expanded(
-                              flex: 4,
-                              child: Padding(
-                                padding:
-                                    EdgeInsetsDirectional.only(start: 15.w, end: 10.w),
-                                child: Text(
-                                    getTranslated(
-                                            context, itemList[index].text) ??
-                                        itemList[index].text,
-                                    style: TextStyle(
-                                      fontSize: 18.sp,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 3,
-                              child: Text('(${transactions[index].description})',
-                                  style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontStyle: FontStyle.italic),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis),
-                            ),
-                            Flexible(
-                              flex: 4,
-                              child: Padding(
-                                padding:
-                                    EdgeInsetsDirectional.only(end: 10.w, start: 7.w),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: Text(
-                                      '${format(transactions[index].amount!)} $currency',
-                                      style: GoogleFonts.aBeeZee(
-                                        fontSize:
-                                            format(transactions[index].amount!)
-                                                        .length >
-                                                    15
-                                                ? 16.sp
-                                                : 17.sp,
-                                      ),
-                                      maxLines: 1),
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              isRtl
-                                  ? Icons.arrow_back_ios
-                                  : Icons.arrow_forward_ios,
-                              size: 15.5.sp,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Divider(
-                      height: 0,
-                      thickness: 0.25.h,
-                      indent: 20.w,
-                      color: grey,
-                      // color: Color.fromRGBO(213, 215, 217, 1),
-                    ),
-                  ],
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: itemList.length,
+      itemBuilder: (context, index) {
+        colorCategory = transactions[index].type == 'Income'
+            ? Colors.lightGreen
+            : red;
+        final isRtl =
+            Directionality.of(context) ==
+            TextDirection.rtl; // ignore: undefined_getter
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => Edit(
+                  inputModel: transactions[index],
+                  categoryIcon: iconData(itemList[index]),
                 ),
-              ));
-        });
+              ),
+            ).then((value) => setState(() {}));
+          },
+          child: SwipeActionCell(
+            key: ObjectKey(transactions[index]),
+            // performsFirstActionWithFullSwipe: true,
+            trailingActions: <SwipeAction>[
+              SwipeAction(
+                title: getTranslated(context, 'Delete') ?? 'Delete',
+                //setState makes handler experience lagging
+                onTap: (CompletionHandler handler) {
+                  Platform.isIOS
+                      ? iosDialog(
+                          context,
+                          'Are you sure you want to delete this transaction?',
+                          'Delete',
+                          () {
+                            DB.delete(transactions[index].id!);
+                            setState(() {});
+                            customToast(
+                              context,
+                              'Transaction has been deleted',
+                            );
+                          },
+                        )
+                      : androidDialog(
+                          context,
+                          'Are you sure you want to delete this transaction?',
+                          'Delete',
+                          () {
+                            DB.delete(transactions[index].id!);
+                            setState(() {});
+                            customToast(
+                              context,
+                              'Transaction has been deleted',
+                            );
+                          },
+                        );
+                },
+                color: red,
+              ),
+              SwipeAction(
+                title: getTranslated(context, 'Add') ?? 'Add',
+                onTap: (CompletionHandler handler) {
+                  var model = transactions[index];
+                  model.id = null;
+                  DB.insert(model);
+                  setState(() {});
+                  customToast(context, 'Transaction has been updated');
+                },
+                color: const Color.fromRGBO(255, 183, 121, 1),
+              ),
+            ],
+            child: Column(
+              children: [
+                Container(
+                  color: white,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 15.w,
+                      vertical: 15.h,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(iconData(itemList[index]), color: colorCategory),
+                        Expanded(
+                          flex: 4,
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: 15.w,
+                              end: 10.w,
+                            ),
+                            child: Text(
+                              getTranslated(context, itemList[index].text) ??
+                                  itemList[index].text,
+                              style: TextStyle(fontSize: 18.sp),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            '(${transactions[index].description})',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontStyle: FontStyle.italic,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Flexible(
+                          flex: 4,
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: 10.w,
+                              start: 7.w,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: Text(
+                                '${format(transactions[index].amount!)} $currency',
+                                style: GoogleFonts.aBeeZee(
+                                  fontSize:
+                                      format(transactions[index].amount!)
+                                              .length >
+                                          15
+                                      ? 16.sp
+                                      : 17.sp,
+                                ),
+                                maxLines: 1,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          isRtl
+                              ? Icons.arrow_back_ios
+                              : Icons.arrow_forward_ios,
+                          size: 15.5.sp,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Divider(
+                  height: 0,
+                  thickness: 0.25.h,
+                  indent: 20.w,
+                  color: grey,
+                  // color: Color.fromRGBO(213, 215, 217, 1),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<InputModel>>(
-        initialData: [],
-        future: DB.inputModelList(),
-        builder: (context, snapshot) {
-          connectionUI(snapshot);
-          Map<String, List<InputModel>> map = {};
-          if (snapshot.data != null) {
-            for (int i = 0; i < snapshot.data!.length; i++) {
-              InputModel map1 = inputModel(snapshot.data![i]);
+      initialData: [],
+      future: DB.inputModelList(),
+      builder: (context, snapshot) {
+        connectionUI(snapshot);
+        Map<String, List<InputModel>> map = {};
+        if (snapshot.data != null) {
+          for (int i = 0; i < snapshot.data!.length; i++) {
+            InputModel map1 = inputModel(snapshot.data![i]);
 
-              void updateMapValue<K, V>(Map<K, List<V>> map, K key, V value) =>
-                  map.update(key, (list) => list..add(value),
-                      ifAbsent: () => [value]);
+            void updateMapValue<K, V>(Map<K, List<V>> map, K key, V value) =>
+                map.update(
+                  key,
+                  (list) => list..add(value),
+                  ifAbsent: () => [value],
+                );
 
-              updateMapValue(
-                map,
-                '${snapshot.data![i].date}',
-                map1,
-              );
-            }
-            transactions = map.map((key, value) =>
-                MapEntry(DateFormat('dd/MM/yyyy').parse(key), value));
+            updateMapValue(map, '${snapshot.data![i].date}', map1);
           }
+          transactions = map.map(
+            (key, value) =>
+                MapEntry(DateFormat('dd/MM/yyyy').parse(key), value),
+          );
+        }
 
-          late LinkedHashMap linkedHashedMapTransactions =
-              LinkedHashMap<DateTime, List<InputModel>>(
-            equals: isSameDay,
-            hashCode: getHashCode,
-          )..addAll(transactions);
+        late LinkedHashMap linkedHashedMapTransactions =
+            LinkedHashMap<DateTime, List<InputModel>>(
+              equals: isSameDay,
+              hashCode: getHashCode,
+            )..addAll(transactions);
 
-          List<InputModel> transactionsForDay(DateTime? day) =>
-              linkedHashedMapTransactions[day] ?? [];
+        List<InputModel> transactionsForDay(DateTime? day) =>
+            linkedHashedMapTransactions[day] ?? [];
 
-          if (_selectedDay != null) {
-            _selectedEvents = ValueNotifier(transactionsForDay(_selectedDay));
-          }
+        if (_selectedDay != null) {
+          _selectedEvents = ValueNotifier(transactionsForDay(_selectedDay));
+        }
 
-          List<InputModel> getEventsForRange(DateTime start, DateTime end) {
-            final days = daysInRange(start, end);
+        List<InputModel> getEventsForRange(DateTime start, DateTime end) {
+          final days = daysInRange(start, end);
 
-            return [
-              for (final d in days) ...transactionsForDay(d),
-            ];
-          }
+          return [for (final d in days) ...transactionsForDay(d)];
+        }
 
-          void onDaySelected(DateTime selectedDay, DateTime focusedDay) {
-            if (!isSameDay(_selectedDay, selectedDay)) {
-              setState(() {
-                _selectedDay = selectedDay;
-                _focusedDay = focusedDay;
-                _rangeStart = null; // Important to clean those
-                _rangeEnd = null;
-                _rangeSelectionMode = RangeSelectionMode.toggledOff;
-              });
-              _selectedEvents.value = transactionsForDay(selectedDay);
-            }
-          }
-
-          void onRangeSelected(
-              DateTime? start, DateTime? end, DateTime focusedDay) {
+        void onDaySelected(DateTime selectedDay, DateTime focusedDay) {
+          if (!isSameDay(_selectedDay, selectedDay)) {
             setState(() {
-              _selectedDay = null;
+              _selectedDay = selectedDay;
               _focusedDay = focusedDay;
-              _rangeStart = start;
-              _rangeEnd = end;
-              _rangeSelectionMode = RangeSelectionMode.toggledOn;
-              if (start != null && end != null) {
-                _selectedEvents = ValueNotifier(getEventsForRange(start, end));
-              } else if (start != null) {
-                _selectedEvents = ValueNotifier(transactionsForDay(start));
-              } else if (end != null) {
-                _selectedEvents = ValueNotifier(transactionsForDay(end));
-              }
+              _rangeStart = null; // Important to clean those
+              _rangeEnd = null;
+              _rangeSelectionMode = RangeSelectionMode.toggledOff;
             });
+            _selectedEvents.value = transactionsForDay(selectedDay);
           }
+        }
 
-          return SingleChildScrollView(
-            child: Column(children: [
+        void onRangeSelected(
+          DateTime? start,
+          DateTime? end,
+          DateTime focusedDay,
+        ) {
+          setState(() {
+            _selectedDay = null;
+            _focusedDay = focusedDay;
+            _rangeStart = start;
+            _rangeEnd = end;
+            _rangeSelectionMode = RangeSelectionMode.toggledOn;
+            if (start != null && end != null) {
+              _selectedEvents = ValueNotifier(getEventsForRange(start, end));
+            } else if (start != null) {
+              _selectedEvents = ValueNotifier(transactionsForDay(start));
+            } else if (end != null) {
+              _selectedEvents = ValueNotifier(transactionsForDay(end));
+            }
+          });
+        }
+
+        return SingleChildScrollView(
+          child: Column(
+            children: [
               TableCalendar<InputModel>(
                 availableCalendarFormats: {
                   CalendarFormat.month: getTranslated(context, 'Month')!,
                   CalendarFormat.twoWeeks: getTranslated(context, '2 weeks')!,
-                  CalendarFormat.week: getTranslated(context, 'Week')!
+                  CalendarFormat.week: getTranslated(context, 'Week')!,
                 },
                 locale: Localizations.localeOf(context).languageCode,
                 // sixWeekMonthsEnforced: true,
@@ -329,19 +359,22 @@ class _CalendarBodyState extends State<CalendarBody> {
                 eventLoader: transactionsForDay,
                 startingDayOfWeek: StartingDayOfWeek.monday,
                 calendarStyle: const CalendarStyle(
-                    // weekendTextStyle:
-                    // TextStyle().copyWith(color: Colors.blue[800]),
-                    ),
+                  // weekendTextStyle:
+                  // TextStyle().copyWith(color: Colors.blue[800]),
+                ),
 
                 headerStyle: HeaderStyle(
                   formatButtonTextStyle: TextStyle(fontSize: 14.sp),
-                  formatButtonPadding:
-                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  formatButtonPadding: EdgeInsets.symmetric(
+                    horizontal: 8.w,
+                    vertical: 4.h,
+                  ),
                   titleTextStyle: TextStyle(fontSize: 16.sp),
                   formatButtonDecoration: BoxDecoration(
-                      boxShadow: const [BoxShadow()],
-                      color: blue2,
-                      borderRadius: BorderRadius.circular(25.r)),
+                    boxShadow: const [BoxShadow()],
+                    color: blue2,
+                    borderRadius: BorderRadius.circular(25.r),
+                  ),
                 ),
                 calendarBuilders: CalendarBuilders(
                   selectedBuilder: (context, date, _) {
@@ -400,16 +433,15 @@ class _CalendarBodyState extends State<CalendarBody> {
               ValueListenableBuilder<List<InputModel>>(
                 valueListenable: _selectedEvents,
                 builder: (context, value, _) {
-                  return Column(children: [
-                    Balance(value),
-                    buildEvents(value)
-                  ]);
+                  return Column(children: [Balance(value), buildEvents(value)]);
                 },
               ),
-              SizedBox(height: 16.h)
-            ]),
-          );
-        });
+              SizedBox(height: 16.h),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -426,10 +458,7 @@ Widget _buildEventsMarker(DateTime date, List events) {
     child: Center(
       child: Text(
         '${events.length}',
-        style: TextStyle().copyWith(
-          color: white,
-          fontSize: 13.0.sp,
-        ),
+        style: TextStyle().copyWith(color: white, fontSize: 13.0.sp),
       ),
     ),
   );
@@ -457,35 +486,39 @@ class _BalanceState extends State<Balance> {
       }
     }
     Widget summaryFrame(String type, double amount, color) => Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  getTranslated(context, type) ?? type,
-                  style: TextStyle(
-                      color: color,
-                      fontSize: 15.sp,
-                      fontStyle: FontStyle.italic,
-                      fontWeight: FontWeight.bold),
-                  maxLines: 1,
-                ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              getTranslated(context, type) ?? type,
+              style: TextStyle(
+                color: color,
+                fontSize: 15.sp,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.bold,
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text('${format(amount.toDouble())} $currency',
-                    style: GoogleFonts.aBeeZee(
-                        color: color,
-                        fontSize: 16.sp,
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.bold),
-                    maxLines: 1),
-              )
-            ],
+              maxLines: 1,
+            ),
           ),
-        );
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${format(amount.toDouble())} $currency',
+              style: GoogleFonts.aBeeZee(
+                color: color,
+                fontSize: 16.sp,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.bold,
+              ),
+              maxLines: 1,
+            ),
+          ),
+        ],
+      ),
+    );
     return Container(
       color: Colors.white54,
       constraints: BoxConstraints(minHeight: 69.h),
@@ -498,7 +531,9 @@ class _BalanceState extends State<Balance> {
             SizedBox(width: 6.w),
             Expanded(child: summaryFrame('EXPENSE', expense, red)),
             SizedBox(width: 6.w),
-            Expanded(child: summaryFrame('TOTAL BALANCE', balance, Colors.black)),
+            Expanded(
+              child: summaryFrame('TOTAL BALANCE', balance, Colors.black),
+            ),
           ],
         ),
       ),

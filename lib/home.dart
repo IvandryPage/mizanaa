@@ -2,6 +2,7 @@ import 'package:expense_tracker/classes/constants.dart';
 import 'package:expense_tracker/database_management/sqflite_services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'app_pages/analysis.dart';
 import 'app_pages/input.dart';
 import 'localization/methods.dart';
@@ -17,23 +18,17 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   int _selectedIndex = 0;
-  List<Widget> myBody = [
-    AddInput(),
-    Analysis(),
-    Calendar(),
-    Other(),
-  ];
+  List<Widget> myBody = [AddInput(), Analysis(), Calendar(), Other()];
   BottomNavigationBarItem bottomNavigationBarItem(
-          IconData iconData, String label) =>
-      BottomNavigationBarItem(
-        icon: Padding(
-          padding: EdgeInsets.only(bottom: 0.h),
-          child: Icon(
-            iconData,
-          ),
-        ),
-        label: getTranslated(context, label),
-      );
+    IconData iconData,
+    String label,
+  ) => BottomNavigationBarItem(
+    icon: Padding(
+      padding: EdgeInsets.only(bottom: 0.h),
+      child: Icon(iconData),
+    ),
+    label: getTranslated(context, label),
+  );
 
   @override
   void initState() {
@@ -51,31 +46,26 @@ class _HomeState extends State<Home> {
     ];
 
     return Scaffold(
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: grey,
-              ),
-            ],
-          ),
-          child: BottomNavigationBar(
-            iconSize: 27.sp,
-            selectedFontSize: 16.sp,
-            unselectedFontSize: 14.sp,
-            backgroundColor: white,
-            selectedItemColor: Colors.amber[800],
-            unselectedItemColor: Colors.black87,
-            type: BottomNavigationBarType.fixed,
-            items: bottomItems,
-            currentIndex: _selectedIndex,
-            onTap: (int index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-          ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(boxShadow: [BoxShadow(color: grey)]),
+        child: BottomNavigationBar(
+          iconSize: 27.sp,
+          selectedFontSize: 16.sp,
+          unselectedFontSize: 14.sp,
+          backgroundColor: white,
+          selectedItemColor: Colors.amber[800],
+          unselectedItemColor: Colors.black87,
+          type: BottomNavigationBarType.fixed,
+          items: bottomItems,
+          currentIndex: _selectedIndex,
+          onTap: (int index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
         ),
-        body: myBody[_selectedIndex]);
+      ),
+      body: myBody[_selectedIndex],
+    );
   }
 }

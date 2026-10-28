@@ -3,7 +3,6 @@ import 'dart:core';
 import 'package:expense_tracker/app_pages/select_date_format.dart';
 import 'package:expense_tracker/app_pages/select_language.dart';
 import 'package:expense_tracker/app_pages/reminder_settings.dart';
-import 'package:expense_tracker/app_pages/budget_settings.dart';
 import 'package:expense_tracker/auth_pages/user_account.dart';
 import 'package:expense_tracker/classes/alert_dialog.dart';
 import 'package:expense_tracker/classes/constants.dart';
@@ -89,10 +88,10 @@ class _SettingsState extends State<Settings> {
   static const int kIdxAccount = 0;
   static const int kIdxLanguage = 1;
   static const int kIdxCurrency = 2;
-  static const int kIdxBudget = 3;
-  static const int kIdxReminder = 4;
-  static const int kIdxDateFormat = 5;
-  static const int kIdxLocationSuggestions = 6;
+  static const int kIdxReminder = 3;
+  static const int kIdxDateFormat = 4;
+  static const int kIdxLocationSuggestions = 5;
+  static const int kIdxClearSavedLocations = 6;
   static const int kIdxResetAllCategories = 7;
   static const int kIdxDeleteAllData = 8;
   static const int kIdxEnablePasscode = 9;
@@ -103,17 +102,16 @@ class _SettingsState extends State<Settings> {
       UserAccount(),
       SelectLanguage(),
       Currency(),
-      const BudgetSettingsPage(),
       const ReminderSettingsPage(),
     ];
     List<Widget> settingsIcons = [
       Icon(Icons.account_circle, size: 35, color: Colors.lightBlue),
       Icon(Icons.language, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.monetization_on, size: 32.sp, color: Colors.orangeAccent),
-      Icon(Icons.account_balance_wallet, size: 32.sp, color: Colors.green),
       Icon(Icons.notifications_active, size: 32.sp, color: Colors.deepOrange),
       Icon(Icons.format_align_center, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.location_on, size: 32.sp, color: Colors.blue),
+      Icon(Icons.location_off_outlined, size: 32.sp, color: Colors.redAccent),
       Icon(Icons.refresh, size: 32.sp, color: Colors.lightBlue),
       Icon(Icons.delete_forever, size: 32.sp, color: red),
       Icon(Icons.lock, size: 32.sp, color: Colors.blueGrey),
@@ -122,10 +120,11 @@ class _SettingsState extends State<Settings> {
       getTranslated(context, 'My Account')!,
       getTranslated(context, 'Language') ?? 'Language',
       getTranslated(context, 'Currency') ?? 'Currency',
-      getTranslated(context, 'Budget') ?? 'Budget',
       getTranslated(context, 'Reminder') ?? 'Reminder',
       '${getTranslated(context, 'Date format') ?? 'Date format'} (${DateFormat(sharedPrefs.dateFormat).format(now)})',
       getTranslated(context, 'Location suggestions') ?? 'Location suggestions',
+      getTranslated(context, 'Clear saved locations') ??
+          'Clear saved locations',
       getTranslated(context, 'Reset All Categories') ?? 'Reset All Categories',
       getTranslated(context, 'Delete All Data') ?? 'Delete All Data',
       getTranslated(context, 'Enable Passcode') ?? 'Enable Passcode',
@@ -170,7 +169,6 @@ class _SettingsState extends State<Settings> {
             if ((idx == kIdxAccount) ||
                 (idx == kIdxLanguage) ||
                 (idx == kIdxCurrency) ||
-                (idx == kIdxBudget) ||
                 (idx == kIdxReminder)) {
               if (!context.mounted) return;
               Navigator.push(
@@ -186,6 +184,8 @@ class _SettingsState extends State<Settings> {
             } else if (idx == kIdxLocationSuggestions) {
               // Location suggestions uses Switch only - do nothing on tap
               return;
+            } else if (idx == kIdxClearSavedLocations) {
+              await _clearSavedLocations();
             } else if (idx == kIdxResetAllCategories) {
               void onReset() {
                 sharedPrefs.setItems(setCategoriesToDefault: true);
@@ -233,7 +233,6 @@ class _SettingsState extends State<Settings> {
             } else if (idx == kIdxEnablePasscode) {
               await onPasscodeSwitched();
             }
-            // TODO: DB.clearAllLocations() is available in DB but not exposed in settings UI; call if needed elsewhere.
           },
           child: Column(
             children: [
@@ -262,19 +261,20 @@ class _SettingsState extends State<Settings> {
                               },
                             )
                           : idx == kIdxLocationSuggestions
-                              ? Switch(
-                                  value: sharedPrefs.isLocationSuggestionsEnabled,
-                                  onChanged: (value) {
-                                    setState(() {
-                                      sharedPrefs.isLocationSuggestionsEnabled = value;
-                                    });
-                                  },
-                                )
-                              : Icon(
-                                  Icons.arrow_forward_ios,
-                                  size: 20.sp,
-                                  color: Colors.blueGrey,
-                                ),
+                          ? Switch(
+                              value: sharedPrefs.isLocationSuggestionsEnabled,
+                              onChanged: (value) {
+                                setState(() {
+                                  sharedPrefs.isLocationSuggestionsEnabled =
+                                      value;
+                                });
+                              },
+                            )
+                          : Icon(
+                              Icons.arrow_forward_ios,
+                              size: 20.sp,
+                              color: Colors.blueGrey,
+                            ),
                     ),
                   ),
                 ),
@@ -290,6 +290,66 @@ class _SettingsState extends State<Settings> {
         );
       },
     );
+  }
+
+  Future<void> _clearSavedLocations() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          getTranslated(context, 'Clear saved locations') ??
+              'Clear saved locations',
+        ),
+        content: Text(
+          getTranslated(
+                context,
+                'Are you sure you want to clear saved locations for all transactions?',
+              ) ??
+              'Are you sure you want to clear saved locations for all transactions?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(getTranslated(context, 'Cancel') ?? 'Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(getTranslated(context, 'Clear') ?? 'Clear'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final clearedCount = await DB.clearAllLocations();
+      if (!mounted) return;
+      final message = clearedCount == 0
+          ? getTranslated(context, 'Saved locations cleared') ??
+                'Saved locations cleared'
+          : (getTranslated(
+                      context,
+                      'Location data removed from {count} transactions.',
+                    ) ??
+                    'Location data removed from {count} transactions.')
+                .replaceAll('{count}', clearedCount.toString());
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } catch (error) {
+      debugPrint('Failed to clear saved location data: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              getTranslated(context, 'Could not clear saved location data.') ??
+                  'Could not clear saved location data.',
+            ),
+          ),
+        );
+    }
   }
 }
 

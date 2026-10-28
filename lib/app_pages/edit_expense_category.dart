@@ -19,22 +19,25 @@ class _EditExpenseCategoryState extends State<EditExpenseCategory> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<ChangeExpenseItemEdit>(
-        create: (context) => ChangeExpenseItemEdit(),
-        child: Builder(
-            builder: (contextEdit) => Scaffold(
-                backgroundColor: blue1,
-                appBar: EditCategoryAppBar(
-                  AddCategory(
-                      contextEx: widget.buildContext,
-                      contextExEdit: contextEdit,
-                      type: 'Expense',
-                      appBarTitle:
-                          getTranslated(context, 'Add Expense Category')!,
-                      description: ''),
-                ),
-                body: ExpenseCategoryBody(
-                  contextExEdit: contextEdit,
-                  contextEx: widget.buildContext,
-                ))));
+      create: (context) => ChangeExpenseItemEdit(),
+      child: Builder(
+        builder: (contextEdit) => Scaffold(
+          backgroundColor: blue1,
+          appBar: EditCategoryAppBar(
+            AddCategory(
+              contextEx: widget.buildContext,
+              contextExEdit: contextEdit,
+              type: 'Expense',
+              appBarTitle: getTranslated(context, 'Add Expense Category')!,
+              description: '',
+            ),
+          ),
+          body: ExpenseCategoryBody(
+            contextExEdit: contextEdit,
+            contextEx: widget.buildContext,
+          ),
+        ),
+      ),
+    );
   }
 }

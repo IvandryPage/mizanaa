@@ -1,5 +1,6 @@
 import 'dart:core';
 import 'dart:io' show Platform;
+
 import 'package:day_night_time_picker/day_night_time_picker.dart';
 import 'package:expense_tracker/classes/alert_dialog.dart';
 import 'package:expense_tracker/classes/app_bar.dart';
@@ -60,40 +61,33 @@ class _AddInputState extends State<AddInput> {
         }
       },
       child: DefaultTabController(
-          initialIndex: 0,
-          length: 2,
-          child: Scaffold(
-              backgroundColor: blue1,
-              appBar: InExAppBar(true),
-              body:
-                  // ChangeNotifierProvider<ChangeModelType>(
-                  //     create: (context) => ChangeModelType(),
-                  //     child:
-                  PanelForKeyboard(
+        initialIndex: 0,
+        length: 2,
+        child: Scaffold(
+          backgroundColor: blue1,
+          appBar: InExAppBar(true),
+          body:
+              // ChangeNotifierProvider<ChangeModelType>(
+              //     create: (context) => ChangeModelType(),
+              //     child:
+              PanelForKeyboard(
                 TabBarView(
                   children: [
-                    AddEditInput(
-                      type: 'Expense',
-                      formKey: _formKey2,
-                    ),
-                    AddEditInput(
-                      type: 'Income',
-                      formKey: _formKey1,
-                    )
+                    AddEditInput(type: 'Expense', formKey: _formKey2),
+                    AddEditInput(type: 'Income', formKey: _formKey1),
                   ],
                 ),
-              ))),
+              ),
+        ),
+      ),
     )
-        // )
-        ;
+    // )
+    ;
   }
 }
 
 class PanelForKeyboard extends StatelessWidget {
-  const PanelForKeyboard(
-    this.body, {
-    super.key,
-  });
+  const PanelForKeyboard(this.body, {super.key});
   final Widget body;
   void _insertText(String myText) {
     final text = _amountController.text;
@@ -123,13 +117,15 @@ class PanelForKeyboard extends StatelessWidget {
       }
       _amountController.text = newText;
     } else {
-      _amountController.text =
-          format(double.parse(newText.replaceAll(',', '')));
+      _amountController.text = format(
+        double.parse(newText.replaceAll(',', '')),
+      );
     }
 
     //define text input and cursor position
     textSelection = TextSelection.fromPosition(
-        TextPosition(offset: _amountController.text.length));
+      TextPosition(offset: _amountController.text.length),
+    );
     _amountController.selection = textSelection;
   }
 
@@ -155,12 +151,14 @@ class PanelForKeyboard extends StatelessWidget {
       if (newText == '' || newText.contains('.')) {
         _amountController.text = newText;
       } else {
-        _amountController.text =
-            format(double.parse(newText.replaceAll(',', '')));
+        _amountController.text = format(
+          double.parse(newText.replaceAll(',', '')),
+        );
       }
 
       textSelection = TextSelection.fromPosition(
-          TextPosition(offset: _amountController.text.length));
+        TextPosition(offset: _amountController.text.length),
+      );
       _amountController.selection = textSelection;
       return;
     }
@@ -170,19 +168,17 @@ class PanelForKeyboard extends StatelessWidget {
     final offset = _isUtf16Surrogate(previousCodeUnit) ? 2 : 1;
     final newStart = textSelection.start - offset;
     final newEnd = textSelection.start;
-    final newText = text.replaceRange(
-      newStart,
-      newEnd,
-      '',
-    );
+    final newText = text.replaceRange(newStart, newEnd, '');
     if (newText == '' || newText.contains('.')) {
       _amountController.text = newText;
     } else {
-      _amountController.text =
-          format(double.parse(newText.replaceAll(',', '')));
+      _amountController.text = format(
+        double.parse(newText.replaceAll(',', '')),
+      );
     }
     textSelection = TextSelection.fromPosition(
-        TextPosition(offset: _amountController.text.length));
+      TextPosition(offset: _amountController.text.length),
+    );
     _amountController.selection = textSelection;
   }
 
@@ -193,28 +189,29 @@ class PanelForKeyboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SlidingUpPanel(
-        controller: _pc,
-        minHeight: 0,
-        maxHeight: 300.h,
-        parallaxEnabled: true,
-        isDraggable: false,
-        panelSnapping: true,
-        panel: CustomKeyboard(
-          panelController: _pc,
-          mainFocus: amountFocusNode,
-          nextFocus: descriptionFocusNode,
-          onTextInput: (myText) {
-            _insertText(myText);
-          },
-          onBackspace: () {
-            _backspace();
-          },
-          page: model.type == 'Income'
-              // Provider.of<ChangeModelType>(context).modelType == 'Income'
-              ? IncomeCategory()
-              : ExpenseCategory(),
-        ),
-        body: body);
+      controller: _pc,
+      minHeight: 0,
+      maxHeight: 300.h,
+      parallaxEnabled: true,
+      isDraggable: false,
+      panelSnapping: true,
+      panel: CustomKeyboard(
+        panelController: _pc,
+        mainFocus: amountFocusNode,
+        nextFocus: descriptionFocusNode,
+        onTextInput: (myText) {
+          _insertText(myText);
+        },
+        onBackspace: () {
+          _backspace();
+        },
+        page: model.type == 'Income'
+            // Provider.of<ChangeModelType>(context).modelType == 'Income'
+            ? IncomeCategory()
+            : ExpenseCategory(),
+      ),
+      body: body,
+    );
   }
 }
 
@@ -223,7 +220,8 @@ class AddEditInput extends StatelessWidget {
   final InputModel? inputModel;
   final String? type;
   final IconData? categoryIcon;
-  const AddEditInput({super.key, 
+  const AddEditInput({
+    super.key,
     required this.formKey,
     this.inputModel,
     this.type,
@@ -233,38 +231,37 @@ class AddEditInput extends StatelessWidget {
   Widget build(BuildContext context) {
     if (inputModel != null) {
       model = inputModel!;
-      defaultCategory =
-          categoryItem(categoryIcon!, model.category!, id: model.categoryId);
+      defaultCategory = categoryItem(
+        categoryIcon!,
+        model.category!,
+        id: model.categoryId,
+      );
       // Provider.of<ChangeModelType>(context, listen: false)
       //     .changeModelType(this.inputModel!.type!);
     } else {
-      model = InputModel(
-        type: type,
-      );
+      model = InputModel(type: type);
       defaultCategory = categoryItem(Icons.category_outlined, 'Category');
       // Provider.of<ChangeModelType>(context, listen: false)
       //     .changeModelType(this.type!);
     }
     return ChangeNotifierProvider<ChangeCategoryA>(
-        create: (context) => ChangeCategoryA(),
-        child: ListView(children: [
+      create: (context) => ChangeCategoryA(),
+      child: ListView(
+        children: [
           AmountCard(),
-          SizedBox(
-            height: 30.h,
-          ),
+          SizedBox(height: 30.h),
           Container(
             decoration: BoxDecoration(
-                color: white,
-                border: Border.all(
-                  color: grey,
-                  width: 0.6.w,
-                )),
+              color: white,
+              border: Border.all(color: grey, width: 0.6.w),
+            ),
             child: Column(
               children: [
                 CategoryCard(),
                 DescriptionCard(),
                 DateCard(),
-                if (sharedPrefs.isLocationSuggestionsEnabled) const LocationCard(),
+                if (sharedPrefs.isLocationSuggestionsEnabled)
+                  const LocationCard(),
               ],
             ),
           ),
@@ -276,8 +273,10 @@ class AddEditInput extends StatelessWidget {
                     formKey: formKey,
                   )
                 : SaveButton(true, null, true),
-          )
-        ]));
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -308,23 +307,24 @@ class _AmountCardState extends State<AmountCard> {
     Color colorMain = model.type == 'Income' ? green : red;
     return Container(
       decoration: BoxDecoration(
-          color: white,
-          border: Border(
-              bottom: BorderSide(
-            color: grey,
-            width: 0.6.h,
-          ))),
+        color: white,
+        border: Border(
+          bottom: BorderSide(color: grey, width: 0.6.h),
+        ),
+      ),
       child: Padding(
-        padding:
-            EdgeInsetsDirectional.only(top: 15.h, bottom: 30.h, end: 20.w, start: 20.w),
+        padding: EdgeInsetsDirectional.only(
+          top: 15.h,
+          bottom: 30.h,
+          end: 20.w,
+          start: 20.w,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
               '${getTranslated(context, 'Amount')}',
-              style: TextStyle(
-                fontSize: 22.sp,
-              ),
+              style: TextStyle(fontSize: 22.sp),
             ),
             TextFormField(
               controller: _amountController,
@@ -340,16 +340,18 @@ class _AmountCardState extends State<AmountCard> {
               onTap: () => _pc.open(),
               cursorColor: colorMain,
               style: GoogleFonts.aBeeZee(
-                  color: colorMain,
-                  fontSize: 35.sp,
-                  fontWeight: FontWeight.bold),
+                color: colorMain,
+                fontSize: 35.sp,
+                fontWeight: FontWeight.bold,
+              ),
               focusNode: amountFocusNode,
               decoration: InputDecoration(
                 hintText: '0',
                 hintStyle: GoogleFonts.aBeeZee(
-                    color: colorMain,
-                    fontSize: 35.sp,
-                    fontWeight: FontWeight.bold),
+                  color: colorMain,
+                  fontSize: 35.sp,
+                  fontWeight: FontWeight.bold,
+                ),
                 icon: Padding(
                   padding: EdgeInsetsDirectional.only(end: 5.w),
                   child: Icon(
@@ -360,13 +362,11 @@ class _AmountCardState extends State<AmountCard> {
                 ),
                 suffixIcon: _amountController.text.isNotEmpty
                     ? IconButton(
-                        icon: Icon(
-                          Icons.clear,
-                          size: 24.sp,
-                        ),
+                        icon: Icon(Icons.clear, size: 24.sp),
                         onPressed: () {
                           _amountController.clear();
-                        })
+                        },
+                      )
                     : SizedBox(),
               ),
             ),
@@ -387,12 +387,13 @@ class CategoryCard extends StatefulWidget {
 class _CategoryCardState extends State<CategoryCard> {
   @override
   Widget build(BuildContext context) {
-    return Consumer<ChangeCategoryA>(builder: (_, changeCategoryA, _) {
-      changeCategoryA.categoryItemA ??= defaultCategory;
-      var categoryItem = changeCategoryA.categoryItemA;
-      model.category = categoryItem!.text;
-      model.categoryId = categoryItem.id;
-      return GestureDetector(
+    return Consumer<ChangeCategoryA>(
+      builder: (_, changeCategoryA, _) {
+        changeCategoryA.categoryItemA ??= defaultCategory;
+        var categoryItem = changeCategoryA.categoryItemA;
+        model.category = categoryItem!.text;
+        model.categoryId = categoryItem.id;
+        return GestureDetector(
           onTap: () async {
             if (_pc.isPanelOpen) {
               _pc.close();
@@ -400,53 +401,54 @@ class _CategoryCardState extends State<CategoryCard> {
             CategoryItem newCategoryItem = await Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => model.type == 'Income'
-                      ? IncomeCategory()
-                      : ExpenseCategory()),
+                builder: (context) => model.type == 'Income'
+                    ? IncomeCategory()
+                    : ExpenseCategory(),
+              ),
             );
             changeCategoryA.changeCategory(newCategoryItem);
           },
-          child: Column(children: [
-            Padding(
-              padding: EdgeInsetsDirectional.only(
-                  start: 20.w, end: 20.w, top: 20.h, bottom: 21.h),
-              child: Row(
-                children: [
-                  Icon(
-                    iconData(categoryItem),
-                    size: 40.sp,
-                    color: model.type == 'Income' ? green : red,
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(start: 31.w),
-                      child: Text(
-                        getTranslated(context, categoryItem.text) ??
-                            categoryItem.text,
-                        style: TextStyle(
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.bold,
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: 20.w,
+                  end: 20.w,
+                  top: 20.h,
+                  bottom: 21.h,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      iconData(categoryItem),
+                      size: 40.sp,
+                      color: model.type == 'Income' ? green : red,
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(start: 31.w),
+                        child: Text(
+                          getTranslated(context, categoryItem.text) ??
+                              categoryItem.text,
+                          style: TextStyle(
+                            fontSize: 24.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                  // Spacer(),
-                  Icon(
-                    Icons.arrow_forward_ios_outlined,
-                    size: 20.sp,
-                  ),
-                ],
+                    // Spacer(),
+                    Icon(Icons.arrow_forward_ios_outlined, size: 20.sp),
+                  ],
+                ),
               ),
-            ),
-            Divider(
-              height: 0,
-              thickness: 0.25.w,
-              color: grey,
-              indent: 85.w,
-            ),
-          ]));
-    });
+              Divider(height: 0, thickness: 0.25.w, color: grey, indent: 85.w),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -464,8 +466,9 @@ class _DescriptionCardState extends State<DescriptionCard> {
   void initState() {
     super.initState();
     descriptionFocusNode = FocusNode();
-    descriptionController =
-        TextEditingController(text: model.description ?? '');
+    descriptionController = TextEditingController(
+      text: model.description ?? '',
+    );
   }
 
   // @override
@@ -478,27 +481,28 @@ class _DescriptionCardState extends State<DescriptionCard> {
   Widget build(BuildContext context) {
     return KeyboardActions(
       enabled: true,
-      child: Column(children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.5.h),
-          child: TextFormField(
-            controller: descriptionController,
-            maxLines: null,
-            minLines: 1,
-            keyboardType: TextInputType.multiline,
-            keyboardAppearance: Brightness.light,
-            // maxLength: ,
-            onTap: () {
-              if (_pc.isPanelOpen) {
-                _pc.close();
-              }
-            },
-            cursorColor: blue1,
-            textCapitalization: TextCapitalization.sentences,
-            style: TextStyle(fontSize: 20.sp),
-            focusNode: descriptionFocusNode,
-            textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.5.h),
+            child: TextFormField(
+              controller: descriptionController,
+              maxLines: null,
+              minLines: 1,
+              keyboardType: TextInputType.multiline,
+              keyboardAppearance: Brightness.light,
+              // maxLength: ,
+              onTap: () {
+                if (_pc.isPanelOpen) {
+                  _pc.close();
+                }
+              },
+              cursorColor: blue1,
+              textCapitalization: TextCapitalization.sentences,
+              style: TextStyle(fontSize: 20.sp),
+              focusNode: descriptionFocusNode,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: getTranslated(context, 'Description'),
                 hintStyle: GoogleFonts.cousine(
@@ -507,13 +511,11 @@ class _DescriptionCardState extends State<DescriptionCard> {
                 ),
                 suffixIcon: descriptionController.text.isNotEmpty
                     ? IconButton(
-                        icon: Icon(
-                          Icons.clear,
-                          size: 20.sp,
-                        ),
+                        icon: Icon(Icons.clear, size: 20.sp),
                         onPressed: () {
                           descriptionController.clear();
-                        })
+                        },
+                      )
                     : SizedBox(),
                 icon: Padding(
                   padding: EdgeInsets.only(right: 15.w),
@@ -522,16 +524,13 @@ class _DescriptionCardState extends State<DescriptionCard> {
                     size: 40.sp,
                     color: Colors.blueGrey,
                   ),
-                )),
+                ),
+              ),
+            ),
           ),
-        ),
-        Divider(
-          height: 0,
-          thickness: 0.25.w,
-          color: grey,
-          indent: 85.w,
-        )
-      ]),
+          Divider(height: 0, thickness: 0.25.w, color: grey, indent: 85.w),
+        ],
+      ),
     );
   }
 }
@@ -550,8 +549,12 @@ class _DateCardState extends State<DateCard> {
       model.time = selectedTime.format(context);
     }
     return Padding(
-      padding:
-          EdgeInsets.only(left: 20.w, right: 20.w, top: 17.5.h, bottom: 19.h),
+      padding: EdgeInsets.only(
+        left: 20.w,
+        right: 20.w,
+        top: 17.5.h,
+        bottom: 19.h,
+      ),
       child: Row(
         children: [
           GestureDetector(
@@ -578,19 +581,12 @@ class _DateCardState extends State<DateCard> {
               children: [
                 Padding(
                   padding: EdgeInsets.only(right: 30.w),
-                  child: Icon(
-                    Icons.event,
-                    size: 40.sp,
-                    color: Colors.blue,
-                  ),
+                  child: Icon(Icons.event, size: 40.sp, color: Colors.blue),
                 ),
                 Text(
-                  DateFormat(sharedPrefs.dateFormat).format(
-                      DateFormat('dd/MM/yyyy').parse(
-                          model.date!)),
-                  style: GoogleFonts.aBeeZee(
-                    fontSize: 21.5.sp,
-                  ),
+                  DateFormat(sharedPrefs.dateFormat)
+                      .format(DateFormat('dd/MM/yyyy').parse(model.date!)),
+                  style: GoogleFonts.aBeeZee(fontSize: 21.5.sp),
                 ),
               ],
             ),
@@ -604,28 +600,29 @@ class _DateCardState extends State<DateCard> {
               }
               Navigator.of(context).push(
                 showPicker(
-                    cancelText: getTranslated(context, 'Cancel') ?? 'Cancel',
-                    okText: getTranslated(context, 'Ok') ?? 'Ok',
-                    unselectedColor: grey,
-                    dialogInsetPadding: EdgeInsets.symmetric(
-                        horizontal: 50.w, vertical: 30.0.h),
-                    elevation: 12,
-                    context: context,
-                    value: selectedTime,
-                    is24HrFormat: true,
-                    onChange: (value) => setState(() {
-                          selectedTime = value;
-                          model.time = value.format(context);
-                        })),
+                  cancelText: getTranslated(context, 'Cancel') ?? 'Cancel',
+                  okText: getTranslated(context, 'Ok') ?? 'Ok',
+                  unselectedColor: grey,
+                  dialogInsetPadding: EdgeInsets.symmetric(
+                    horizontal: 50.w,
+                    vertical: 30.0.h,
+                  ),
+                  elevation: 12,
+                  context: context,
+                  value: selectedTime,
+                  is24HrFormat: true,
+                  onChange: (value) => setState(() {
+                    selectedTime = value;
+                    model.time = value.format(context);
+                  }),
+                ),
               );
             },
             child: Text(
               model.time!,
-              style: GoogleFonts.aBeeZee(
-                fontSize: 21.5.sp,
-              ),
+              style: GoogleFonts.aBeeZee(fontSize: 21.5.sp),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -649,13 +646,15 @@ void saveInputFunc(BuildContext context, bool saveFunction) {
   } else {
     DB.update(model);
     Navigator.pop(context);
-    customToast(context, getTranslated(context, 'Transaction has been updated') ?? 'Transaction has been updated');
+    customToast(
+      context,
+      getTranslated(context, 'Transaction has been updated') ??
+          'Transaction has been updated',
+    );
   }
 }
 
-Future<void> deleteInputFunction(
-  BuildContext context,
-) async {
+Future<void> deleteInputFunction(BuildContext context) async {
   void onDeletion() {
     DB.delete(model.id!);
     Navigator.pop(context);
@@ -667,14 +666,15 @@ Future<void> deleteInputFunction(
           context,
           'Are you sure you want to delete this transaction?',
           'Delete',
-          onDeletion)
+          onDeletion,
+        )
       : await androidDialog(
           context,
           'Are you sure you want to delete this transaction?',
           'Delete',
-          onDeletion);
+          onDeletion,
+        );
 }
-
 
 class LocationCard extends StatefulWidget {
   const LocationCard({super.key});
@@ -706,8 +706,9 @@ class _LocationCardState extends State<LocationCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(getTranslated(ctx, 'Rationale') ?? 'Rationale'),
-        content: Text(getTranslated(ctx, 'Use my location to find nearby places') ??
-            'Use my location to find nearby places\n\nCoordinates are sent to OpenStreetMap services (Nominatim and Overpass) to find the place name'),
+        content: Text(
+          getTranslated(ctx, 'Use my location to find nearby places') ?? 'Use my location to find nearby places\n\nCoordinates are sent to OpenStreetMap services (Nominatim and Overpass) to find the place name',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -728,20 +729,40 @@ class _LocationCardState extends State<LocationCard> {
       _loading = true;
     });
     await _showRationale();
-    final res = await LocationService.instance.getCurrentLocation(timeout: const Duration(seconds: 8));
+    final res = await LocationService.instance.getCurrentLocation(
+      timeout: const Duration(seconds: 8),
+    );
     if (!mounted) return;
-    if (res.state != LocationServiceState.success || res.latitude == null || res.longitude == null) {
-      String msg = getTranslated(context, 'Location request timed out') ?? 'Location request timed out';
+    if (res.state != LocationServiceState.success ||
+        res.latitude == null ||
+        res.longitude == null) {
+      String msg =
+          getTranslated(context, 'Location request timed out') ??
+          'Location request timed out';
       if (res.state == LocationServiceState.servicesDisabled) {
-        msg = getTranslated(context, 'Location services are disabled') ?? 'Location services are disabled';
+        msg =
+            getTranslated(context, 'Location services are disabled') ??
+            'Location services are disabled';
         final go = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(getTranslated(ctx, 'Location services are disabled') ?? 'Location services are disabled'),
+            title: Text(
+              getTranslated(ctx, 'Location services are disabled') ??
+                  'Location services are disabled',
+            ),
             content: Text(''),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(getTranslated(ctx, 'Open location settings') ?? 'Open location settings')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  getTranslated(ctx, 'Open location settings') ??
+                      'Open location settings',
+                ),
+              ),
             ],
           ),
         );
@@ -749,37 +770,63 @@ class _LocationCardState extends State<LocationCard> {
           await LocationService.instance.openLocationSettings();
         }
       } else if (res.state == LocationServiceState.permissionDenied) {
-        msg = getTranslated(context, 'Location permission denied') ?? 'Location permission denied';
+        msg =
+            getTranslated(context, 'Location permission denied') ??
+            'Location permission denied';
         final retry = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(getTranslated(ctx, 'Location permission denied') ?? 'Location permission denied'),
+            title: Text(
+              getTranslated(ctx, 'Location permission denied') ??
+                  'Location permission denied',
+            ),
             content: Text(''),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(getTranslated(ctx, 'Retry') ?? 'Retry')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(getTranslated(ctx, 'Retry') ?? 'Retry'),
+              ),
             ],
           ),
         );
         if (retry == true) {
-        setState(() {
-          _loading = false;
-        });
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          setState(() {
+            _loading = false;
+          });
+          if (mounted) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(msg)));
+          }
+          return;
         }
-        return;
-      }
-    } else if (res.state == LocationServiceState.permissionDeniedForever) {
-        msg = getTranslated(context, 'Location permission permanently denied') ?? 'Location permission permanently denied';
+      } else if (res.state == LocationServiceState.permissionDeniedForever) {
+        msg =
+            getTranslated(context, 'Location permission permanently denied') ??
+            'Location permission permanently denied';
         final go = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(getTranslated(ctx, 'Location permission permanently denied') ?? 'Location permission permanently denied'),
+            title: Text(
+              getTranslated(ctx, 'Location permission permanently denied') ??
+                  'Location permission permanently denied',
+            ),
             content: Text(''),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(getTranslated(ctx, 'Open app settings') ?? 'Open app settings')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(getTranslated(ctx, 'Cancel') ?? 'Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  getTranslated(ctx, 'Open app settings') ??
+                      'Open app settings',
+                ),
+              ),
             ],
           ),
         );
@@ -797,7 +844,11 @@ class _LocationCardState extends State<LocationCard> {
     model.latitude = res.latitude;
     model.longitude = res.longitude;
     final locale = Localizations.localeOf(context).languageCode;
-    final label = await PlaceService.instance.reverseGeocode(lat: res.latitude!, lng: res.longitude!, acceptLanguage: locale);
+    final label = await PlaceService.instance.reverseGeocode(
+      lat: res.latitude!,
+      lng: res.longitude!,
+      acceptLanguage: locale,
+    );
     if (label != null && label.isNotEmpty) {
       model.placeName = label;
       _placeController.text = label;
@@ -839,9 +890,15 @@ class _LocationCardState extends State<LocationCard> {
 
   void _applySuggestedCategory() {
     if (_suggestedCategory != null && _suggestedCategory!.isNotEmpty) {
-      Provider.of<ChangeCategoryA>(context, listen: false).changeCategoryByName(_suggestedCategory!);
+      Provider.of<ChangeCategoryA>(
+        context,
+        listen: false,
+      ).changeCategoryByName(_suggestedCategory!);
       model.category = _suggestedCategory;
-      defaultCategory = categoryItem(Icons.category_outlined, _suggestedCategory!);
+      defaultCategory = categoryItem(
+        Icons.category_outlined,
+        _suggestedCategory!,
+      );
     }
   }
 
@@ -871,7 +928,10 @@ class _LocationCardState extends State<LocationCard> {
               Expanded(
                 child: Text(
                   getTranslated(context, 'Location') ?? 'Location',
-                  style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               TextButton(
@@ -879,10 +939,17 @@ class _LocationCardState extends State<LocationCard> {
                 child: Row(
                   children: [
                     if (_loading) ...[
-                      SizedBox(width: 16.w, height: 16.h, child: CircularProgressIndicator(strokeWidth: 2)),
+                      SizedBox(
+                        width: 16.w,
+                        height: 16.h,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
                       SizedBox(width: 6.w),
                     ],
-                    Text(getTranslated(context, 'Use my location') ?? 'Use my location'),
+                    Text(
+                      getTranslated(context, 'Use my location') ??
+                          'Use my location',
+                    ),
                   ],
                 ),
               ),
@@ -911,16 +978,20 @@ class _LocationCardState extends State<LocationCard> {
               if (model.placeName != null && model.placeName!.isNotEmpty)
                 ActionChip(
                   label: Text(model.placeName ?? ''),
-                  onPressed: () => _applySuggestion(PlaceSuggestion(
-                    name: model.placeName ?? '',
-                    distanceMeters: 0,
-                    tags: {},
-                  )),
+                  onPressed: () => _applySuggestion(
+                    PlaceSuggestion(
+                      name: model.placeName ?? '',
+                      distanceMeters: 0,
+                      tags: {},
+                    ),
+                  ),
                 ),
-              ..._suggestions.map((s) => ActionChip(
-                    label: Text(s.name),
-                    onPressed: () => _applySuggestion(s),
-                  )),
+              ..._suggestions.map(
+                (s) => ActionChip(
+                  label: Text(s.name),
+                  onPressed: () => _applySuggestion(s),
+                ),
+              ),
             ],
           ),
         ),
@@ -928,7 +999,9 @@ class _LocationCardState extends State<LocationCard> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 2.h),
             child: ActionChip(
-              label: Text('${getTranslated(context, 'Suggested:') ?? 'Suggested:'} $_suggestedCategory'),
+              label: Text(
+                '${getTranslated(context, 'Suggested:') ?? 'Suggested:'} $_suggestedCategory',
+              ),
               onPressed: _applySuggestedCategory,
             ),
           ),
@@ -938,7 +1011,10 @@ class _LocationCardState extends State<LocationCard> {
             children: [
               TextButton(
                 onPressed: _removeLocation,
-                child: Text(getTranslated(context, 'Remove location') ?? 'Remove location'),
+                child: Text(
+                  getTranslated(context, 'Remove location') ??
+                      'Remove location',
+                ),
               ),
             ],
           ),
@@ -947,7 +1023,8 @@ class _LocationCardState extends State<LocationCard> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
             child: Text(
-              getTranslated(context, '© OpenStreetMap contributors') ?? '© OpenStreetMap contributors',
+              getTranslated(context, '© OpenStreetMap contributors') ??
+                  '© OpenStreetMap contributors',
               style: TextStyle(fontSize: 10.sp, color: Colors.grey),
             ),
           ),

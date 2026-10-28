@@ -21,22 +21,21 @@ class _ExpenseCategoryState extends State<ExpenseCategory> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<ChangeExpenseItem>(
-        create: (context) => ChangeExpenseItem(),
-        child: Builder(
-          builder: (buildContext) => Scaffold(
-              backgroundColor: blue1,
-              appBar: CategoryAppBar(EditExpenseCategory(buildContext)),
-              body: ExpenseCategoryBody(
-                contextEx: buildContext,
-              )),
-        ));
+      create: (context) => ChangeExpenseItem(),
+      child: Builder(
+        builder: (buildContext) => Scaffold(
+          backgroundColor: blue1,
+          appBar: CategoryAppBar(EditExpenseCategory(buildContext)),
+          body: ExpenseCategoryBody(contextEx: buildContext),
+        ),
+      ),
+    );
   }
 }
 
 class ExpenseCategoryBody extends StatefulWidget {
-  final BuildContext? contextExEdit,contextEx;
-  const ExpenseCategoryBody(
-      {super.key, this.contextExEdit, this.contextEx});
+  final BuildContext? contextExEdit, contextEx;
+  const ExpenseCategoryBody({super.key, this.contextExEdit, this.contextEx});
 
   @override
   State<ExpenseCategoryBody> createState() => _ExpenseCategoryBodyState();
@@ -45,27 +44,34 @@ class ExpenseCategoryBody extends StatefulWidget {
 class _ExpenseCategoryBodyState extends State<ExpenseCategoryBody> {
   @override
   Widget build(BuildContext context) {
-    var exItemsLists = widget.contextExEdit == null ?
-        Provider.of<ChangeExpenseItem>(widget.contextEx!).exItemsLists : Provider.of<ChangeExpenseItemEdit>(widget.contextExEdit!).exItemsLists;
+    var exItemsLists = widget.contextExEdit == null
+        ? Provider.of<ChangeExpenseItem>(widget.contextEx!).exItemsLists
+        : Provider.of<ChangeExpenseItemEdit>(widget.contextExEdit!)
+              .exItemsLists;
     return SingleChildScrollView(
-        child: Padding(
-      padding: EdgeInsets.only(left: 10.w, right: 10.w, bottom: 20.h),
-      child: Column(
-        children: [
-          ListView.builder(
+      child: Padding(
+        padding: EdgeInsets.only(left: 10.w, right: 10.w, bottom: 20.h),
+        child: Column(
+          children: [
+            ListView.builder(
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               itemCount: exItemsLists.length,
               itemBuilder: (context, index) {
                 return Padding(
                   padding: EdgeInsets.only(top: 20.h),
-                  child: CategoryContainer( contextEx: widget.contextEx , contextExEdit: widget.contextExEdit,
-                      itemsList: exItemsLists[index]),
+                  child: CategoryContainer(
+                    contextEx: widget.contextEx,
+                    contextExEdit: widget.contextExEdit,
+                    itemsList: exItemsLists[index],
+                  ),
                 );
-              }),
-        ],
+              },
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 }
 
@@ -81,10 +87,14 @@ class _ExpenseCategoryBodyState extends State<ExpenseCategoryBody> {
 // }
 
 class CategoryContainer extends StatefulWidget {
-  final BuildContext? contextEx,contextExEdit;
+  final BuildContext? contextEx, contextExEdit;
   final List<CategoryItem> itemsList;
-  const CategoryContainer(
-  {super.key,  this.contextEx, this.contextExEdit,  required this.itemsList});
+  const CategoryContainer({
+    super.key,
+    this.contextEx,
+    this.contextExEdit,
+    required this.itemsList,
+  });
   @override
   State<CategoryContainer> createState() => _CategoryContainerState();
 }
@@ -94,10 +104,10 @@ class _CategoryContainerState extends State<CategoryContainer> {
   Widget build(BuildContext context) {
     if (widget.itemsList.length < 2) {
       return ParentCategory(
-        contextEx:  widget.contextEx,
+        contextEx: widget.contextEx,
         contextExEdit: widget.contextExEdit,
         noChildren: true,
-        parentCategory:  widget.itemsList[0],
+        parentCategory: widget.itemsList[0],
       );
     }
     return Container(
@@ -105,26 +115,38 @@ class _CategoryContainerState extends State<CategoryContainer> {
         color: white,
         borderRadius: BorderRadius.circular(40.r),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ParentCategory(
-          contextEx:  widget.contextEx,
-        contextExEdit: widget.contextExEdit,
-        noChildren:  false,
-          parentCategory:  widget.itemsList[0],
-        ),
-        CategoryItems(contextEx: widget.contextEx,         contextExEdit: widget.contextExEdit,
-            categoryItemChildren:  widget.itemsList.sublist(1),parentItem: widget.itemsList[0]),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ParentCategory(
+            contextEx: widget.contextEx,
+            contextExEdit: widget.contextExEdit,
+            noChildren: false,
+            parentCategory: widget.itemsList[0],
+          ),
+          CategoryItems(
+            contextEx: widget.contextEx,
+            contextExEdit: widget.contextExEdit,
+            categoryItemChildren: widget.itemsList.sublist(1),
+            parentItem: widget.itemsList[0],
+          ),
+        ],
+      ),
     );
   }
 }
 
 class CategoryItems extends StatefulWidget {
-  final BuildContext? contextEx,contextExEdit;
+  final BuildContext? contextEx, contextExEdit;
   final List<CategoryItem> categoryItemChildren;
   final CategoryItem parentItem;
-  const CategoryItems({super.key, this.contextEx, this.contextExEdit,
-    required this.categoryItemChildren, required this.parentItem});
+  const CategoryItems({
+    super.key,
+    this.contextEx,
+    this.contextExEdit,
+    required this.categoryItemChildren,
+    required this.parentItem,
+  });
   @override
   State<CategoryItems> createState() => _CategoryItemsState();
 }
@@ -144,72 +166,79 @@ class _CategoryItemsState extends State<CategoryItems> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 GestureDetector(
-                  onLongPress:(){
+                  onLongPress: () {
                     if (widget.contextExEdit != null) {
                       Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => AddCategory(
-                                  contextEx: widget.contextEx,
-                                  contextExEdit: widget.contextExEdit,
-                                  type: 'Expense',
-                                  appBarTitle: 'Add Expense Category',
-                                  categoryName:
-                                  widget.categoryItemChildren[index].text,
-                                  categoryIcon: iconData(
-                                      widget.categoryItemChildren[index]),
-                                  categoryId:
-                                      widget.categoryItemChildren[index].id,
-                                  parentItem: widget.parentItem,
-                                  description: widget
-                                      .categoryItemChildren[index]
-                                      .description!)));
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCategory(
+                            contextEx: widget.contextEx,
+                            contextExEdit: widget.contextExEdit,
+                            type: 'Expense',
+                            appBarTitle: 'Add Expense Category',
+                            categoryName:
+                                widget.categoryItemChildren[index].text,
+                            categoryIcon: iconData(
+                              widget.categoryItemChildren[index],
+                            ),
+                            categoryId: widget.categoryItemChildren[index].id,
+                            parentItem: widget.parentItem,
+                            description:
+                                widget.categoryItemChildren[index].description!,
+                          ),
+                        ),
+                      );
                     }
                   },
                   onTap: () {
                     if (widget.contextExEdit != null) {
                       Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => AddCategory(
-                                  contextEx: widget.contextEx,
-                                  contextExEdit: widget.contextExEdit,
-                                  type: 'Expense',
-                                  appBarTitle: 'Add Expense Category',
-                                  categoryName:
-                                  widget.categoryItemChildren[index].text,
-                                  categoryIcon: iconData(
-                                      widget.categoryItemChildren[index]),
-                                  categoryId:
-                                      widget.categoryItemChildren[index].id,
-                                  parentItem: widget.parentItem,
-                                  description: widget
-                                      .categoryItemChildren[index]
-                                      .description!)));
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCategory(
+                            contextEx: widget.contextEx,
+                            contextExEdit: widget.contextExEdit,
+                            type: 'Expense',
+                            appBarTitle: 'Add Expense Category',
+                            categoryName:
+                                widget.categoryItemChildren[index].text,
+                            categoryIcon: iconData(
+                              widget.categoryItemChildren[index],
+                            ),
+                            categoryId: widget.categoryItemChildren[index].id,
+                            parentItem: widget.parentItem,
+                            description:
+                                widget.categoryItemChildren[index].description!,
+                          ),
+                        ),
+                      );
                     } else {
                       Navigator.pop(
-                          context, widget.categoryItemChildren[index]);
+                        context,
+                        widget.categoryItemChildren[index],
+                      );
                     }
                   },
                   child: Padding(
-                    padding:  EdgeInsets.symmetric(vertical: 15.h),
+                    padding: EdgeInsets.symmetric(vertical: 15.h),
                     child: CircleAvatar(
-                        radius: 24.r,
-                        backgroundColor: Color.fromRGBO(215, 223, 231, 1),
-                        child: Icon(
-                          iconData(widget.categoryItemChildren[index]),
-                          color: red,
-                          size: 30.sp,
-                        )),
+                      radius: 24.r,
+                      backgroundColor: Color.fromRGBO(215, 223, 231, 1),
+                      child: Icon(
+                        iconData(widget.categoryItemChildren[index]),
+                        color: red,
+                        size: 30.sp,
+                      ),
+                    ),
                   ),
                 ),
                 Text(
                   getTranslated(
-                          context, widget.categoryItemChildren[index].text) ??
+                        context,
+                        widget.categoryItemChildren[index].text,
+                      ) ??
                       widget.categoryItemChildren[index].text,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                  ),
+                  style: TextStyle(fontSize: 16.sp),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -225,12 +254,13 @@ class ParentCategory extends StatefulWidget {
   final BuildContext? contextEx, contextExEdit;
   final bool noChildren;
   final CategoryItem parentCategory;
-  const ParentCategory(
-  {super.key,  this.contextEx,
-  this.contextExEdit,
+  const ParentCategory({
+    super.key,
+    this.contextEx,
+    this.contextExEdit,
     required this.noChildren,
-    required this.parentCategory,}
-  );
+    required this.parentCategory,
+  });
   @override
   State<ParentCategory> createState() => _ParentCategoryState();
 }
@@ -240,36 +270,42 @@ class _ParentCategoryState extends State<ParentCategory> {
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onLongPress:(){
+      onLongPress: () {
         if (widget.contextExEdit != null) {
           Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => AddCategory(
-                      contextEx: widget.contextEx,
-                      contextExEdit: widget.contextExEdit,
-                      type: 'Expense',
-                      appBarTitle: 'Add Expense Category',
-                      categoryName: widget.parentCategory.text,
-                      categoryIcon: iconData(widget.parentCategory),
-                      categoryId: widget.parentCategory.id,
-                      description: widget.parentCategory.description)));
+            context,
+            MaterialPageRoute(
+              builder: (context) => AddCategory(
+                contextEx: widget.contextEx,
+                contextExEdit: widget.contextExEdit,
+                type: 'Expense',
+                appBarTitle: 'Add Expense Category',
+                categoryName: widget.parentCategory.text,
+                categoryIcon: iconData(widget.parentCategory),
+                categoryId: widget.parentCategory.id,
+                description: widget.parentCategory.description,
+              ),
+            ),
+          );
         }
       },
       onTap: () {
         if (widget.contextExEdit != null) {
           Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => AddCategory(
-                    contextEx: widget.contextEx,
-                      contextExEdit: widget.contextExEdit,
-                      type: 'Expense',
-                      appBarTitle: 'Add Expense Category',
-                      categoryName: widget.parentCategory.text,
-                      categoryIcon: iconData(widget.parentCategory),
-                      categoryId: widget.parentCategory.id,
-                      description: widget.parentCategory.description)));
+            context,
+            MaterialPageRoute(
+              builder: (context) => AddCategory(
+                contextEx: widget.contextEx,
+                contextExEdit: widget.contextExEdit,
+                type: 'Expense',
+                appBarTitle: 'Add Expense Category',
+                categoryName: widget.parentCategory.text,
+                categoryIcon: iconData(widget.parentCategory),
+                categoryId: widget.parentCategory.id,
+                description: widget.parentCategory.description,
+              ),
+            ),
+          );
         }
         // consider category as parent category for simplicity, need to change later
         else {
@@ -282,32 +318,35 @@ class _ParentCategoryState extends State<ParentCategory> {
           borderRadius: widget.noChildren
               ? BorderRadius.circular(40.r)
               : BorderRadius.vertical(
-                  top: Radius.circular(40.r), bottom: Radius.zero),
+                  top: Radius.circular(40.r),
+                  bottom: Radius.zero,
+                ),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 18.h, horizontal: 15.w),
           child: Row(
             children: [
               CircleAvatar(
-                  backgroundColor: Color.fromRGBO(215, 223, 231, 1),
-                  radius: 26.r,
-                  child: Icon(
-                    iconData(widget.parentCategory),
-                    size: 33.sp,
-                    color: red,
-                  )),
-              SizedBox(
-                width: 23.5.w,
+                backgroundColor: Color.fromRGBO(215, 223, 231, 1),
+                radius: 26.r,
+                child: Icon(
+                  iconData(widget.parentCategory),
+                  size: 33.sp,
+                  color: red,
+                ),
               ),
+              SizedBox(width: 23.5.w),
               Expanded(
                 child: Text(
                   getTranslated(context, widget.parentCategory.text) ??
                       widget.parentCategory.text,
-                  style:
-                      TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
-              )
+              ),
             ],
           ),
         ),

@@ -20,21 +20,30 @@ class _IncomeCategoryState extends State<IncomeCategory> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<ChangeIncomeItem>(
-        create: (context) => ChangeIncomeItem(),
-        child: Builder(
-            builder: (buildContext) => Scaffold(
-                backgroundColor: blue1,
-                appBar: CategoryAppBar(EditIncomeCategory(buildContext)),
-                body: IncomeCategoryBody(
-                    context: buildContext, editIncomeCategory: false))));
+      create: (context) => ChangeIncomeItem(),
+      child: Builder(
+        builder: (buildContext) => Scaffold(
+          backgroundColor: blue1,
+          appBar: CategoryAppBar(EditIncomeCategory(buildContext)),
+          body: IncomeCategoryBody(
+            context: buildContext,
+            editIncomeCategory: false,
+          ),
+        ),
+      ),
+    );
   }
 }
 
 class IncomeCategoryBody extends StatefulWidget {
   final BuildContext? context, contextEdit;
   final bool editIncomeCategory;
-  const IncomeCategoryBody(
-      {super.key, this.context, this.contextEdit, required this.editIncomeCategory});
+  const IncomeCategoryBody({
+    super.key,
+    this.context,
+    this.contextEdit,
+    required this.editIncomeCategory,
+  });
 
   @override
   State<IncomeCategoryBody> createState() => _IncomeCategoryBodyState();
@@ -57,33 +66,39 @@ class _IncomeCategoryBodyState extends State<IncomeCategoryBody> {
               onLongPress: () {
                 if (widget.editIncomeCategory) {
                   Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => AddCategory(
-                              contextIn: widget.context,
-                              contextInEdit: widget.contextEdit,
-                              type: 'Income',
-                              appBarTitle: 'Add Income Category',
-                              categoryName: incomeList[index].text,
-                              categoryIcon: iconData(incomeList[index]),
-                              categoryId: incomeList[index].id,
-                              description: incomeList[index].description!)));
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddCategory(
+                        contextIn: widget.context,
+                        contextInEdit: widget.contextEdit,
+                        type: 'Income',
+                        appBarTitle: 'Add Income Category',
+                        categoryName: incomeList[index].text,
+                        categoryIcon: iconData(incomeList[index]),
+                        categoryId: incomeList[index].id,
+                        description: incomeList[index].description!,
+                      ),
+                    ),
+                  );
                 }
               },
               onTap: () {
                 if (widget.editIncomeCategory) {
                   Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => AddCategory(
-                              contextIn: widget.context,
-                              contextInEdit: widget.contextEdit,
-                              type: 'Income',
-                              appBarTitle: 'Add Income Category',
-                              categoryName: incomeList[index].text,
-                              categoryIcon: iconData(incomeList[index]),
-                              categoryId: incomeList[index].id,
-                              description: incomeList[index].description!)));
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddCategory(
+                        contextIn: widget.context,
+                        contextInEdit: widget.contextEdit,
+                        type: 'Income',
+                        appBarTitle: 'Add Income Category',
+                        categoryName: incomeList[index].text,
+                        categoryIcon: iconData(incomeList[index]),
+                        categoryId: incomeList[index].id,
+                        description: incomeList[index].description!,
+                      ),
+                    ),
+                  );
                 } else {
                   Navigator.pop(context, incomeList[index]);
                 }
@@ -98,9 +113,7 @@ class _IncomeCategoryBodyState extends State<IncomeCategoryBody> {
                   padding: EdgeInsets.symmetric(vertical: 15.h),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 40.h,
-                      ),
+                      SizedBox(width: 40.h),
                       CircleAvatar(
                         backgroundColor: Color.fromRGBO(215, 223, 231, 1),
                         radius: 25.r,
@@ -110,15 +123,15 @@ class _IncomeCategoryBodyState extends State<IncomeCategoryBody> {
                           color: green,
                         ),
                       ),
-                      SizedBox(
-                        width: 25.w,
-                      ),
+                      SizedBox(width: 25.w),
                       Text(
                         getTranslated(context, incomeList[index].text) ??
                             incomeList[index].text,
                         style: TextStyle(
-                            fontSize: 20.sp, fontWeight: FontWeight.bold),
-                      )
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),

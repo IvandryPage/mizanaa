@@ -7,12 +7,35 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../budgets/budget_service.dart';
 import '../classes/input_model.dart';
 import '../sync/sync_mappers.dart';
 import '../sync/sync_trigger.dart';
 import '../utils/date_time_utils.dart';
 import '../utils/uuid.dart';
+
+Future<int> clearStoredLocationData(Database database) async {
+  final rowsUpdated = await database.transaction((transaction) async {
+    final rows = await transaction.update(
+      'input',
+      {
+        'place_name': null,
+        'place_id': null,
+        'lat': null,
+        'lng': null,
+        'updated_at': isoNowUtc(),
+        'dirty': 1,
+      },
+      where: 'place_name IS NOT NULL OR place_id IS NOT NULL OR lat IS NOT NULL OR lng IS NOT NULL',
+    );
+    await transaction.delete('place_cache');
+    return rows;
+  });
+
+  if (rowsUpdated > 0) {
+    SyncTrigger.notifyLocalChange();
+  }
+  return rowsUpdated;
+}
 
 abstract class DB {
   static Database? _db;
@@ -144,11 +167,7 @@ abstract class DB {
       await _createSecondaryTables(db);
     }
     if (oldVersion < 3) {
-      const columns = {
-        'place_name': 'TEXT',
-        'lat': 'REAL',
-        'lng': 'REAL',
-      };
+      const columns = {'place_name': 'TEXT', 'lat': 'REAL', 'lng': 'REAL'};
       for (final entry in columns.entries) {
         try {
           await db.execute(
@@ -325,9 +344,6 @@ abstract class DB {
     model.createdAt = data['created_at'] as String?;
     model.updatedAt = data['updated_at'] as String?;
     SyncTrigger.notifyLocalChange();
-    try {
-      await BudgetService.instance.evaluateBudgets();
-    } catch (_) {}
     return id;
   }
 
@@ -363,20 +379,16 @@ abstract class DB {
       whereArgs: [model.id],
     );
     SyncTrigger.notifyLocalChange();
-    try {
-      await BudgetService.instance.evaluateBudgets();
-    } catch (_) {}
     return rows;
   }
 
   static Future<int> clearAllLocations() async {
-    if (_db == null) return 0;
-    final rows = await _db!.update(
-      'input',
-      {'place_name': null, 'lat': null, 'lng': null, 'updated_at': isoNowUtc(), 'dirty': 1},
-    );
-    SyncTrigger.notifyLocalChange();
-    return rows;
+    if (_db == null) {
+      await init();
+    }
+    final database = _db;
+    if (database == null) return 0;
+    return clearStoredLocationData(database);
   }
 
   static Future<int> delete(int id) async {
@@ -388,9 +400,6 @@ abstract class DB {
       whereArgs: [id],
     );
     SyncTrigger.notifyLocalChange();
-    try {
-      await BudgetService.instance.evaluateBudgets();
-    } catch (_) {}
     return rows;
   }
 
@@ -402,9 +411,6 @@ abstract class DB {
       'dirty': 1,
     });
     SyncTrigger.notifyLocalChange();
-    try {
-      await BudgetService.instance.evaluateBudgets();
-    } catch (_) {}
     return rows;
   }
 

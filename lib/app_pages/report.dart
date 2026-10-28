@@ -540,7 +540,7 @@ class _ReportBodyState extends State<ReportBody> {
                                                 getTranslated(context, 'Add') ??
                                                 'Add',
                                             onTap: (CompletionHandler handler) {
-                                                var model =
+                                              var model =
                                                   selectedTransactions[index];
                                               model.id = null;
                                               DB.insert(model);
