@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:mizanaa/database_management/sqflite_services.dart';
+import 'package:mizanaa/data/local/sqflite_services.dart';
 import 'package:mizanaa/services/osm_client.dart';
 import 'package:sqflite/sqflite.dart';
 

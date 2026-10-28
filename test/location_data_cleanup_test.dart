@@ -1,5 +1,5 @@
-import 'package:mizanaa/database_management/sqflite_services.dart';
-import 'package:mizanaa/sync/sync_trigger.dart';
+import 'package:mizanaa/data/local/sqflite_services.dart';
+import 'package:mizanaa/data/sync/sync_trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

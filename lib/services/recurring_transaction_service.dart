@@ -1,12 +1,12 @@
 import 'package:intl/intl.dart';
 
-import '../classes/input_model.dart';
-import '../classes/recurring_transaction.dart';
-import '../database_management/sqflite_services.dart';
-import '../notifications/notification_service.dart';
-import '../utils/date_time_utils.dart';
-import '../utils/monthly_recurrence.dart';
-import '../utils/uuid.dart';
+import 'package:mizanaa/models/input_model.dart';
+import 'package:mizanaa/models/recurring_transaction.dart';
+import 'package:mizanaa/data/local/sqflite_services.dart';
+import 'package:mizanaa/services/notifications/notification_service.dart';
+import 'package:mizanaa/utils/date_time_utils.dart';
+import 'package:mizanaa/utils/monthly_recurrence.dart';
+import 'package:mizanaa/utils/uuid.dart';
 
 class RecurringTransactionService {
   RecurringTransactionService._();

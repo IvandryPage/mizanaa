@@ -1,5 +1,5 @@
-import 'package:mizanaa/classes/category_item.dart';
-import 'package:mizanaa/database_management/category_repository.dart';
+import 'package:mizanaa/models/category_item.dart';
+import 'package:mizanaa/data/local/category_repository.dart';
 import 'package:mizanaa/utils/uuid.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,5 +1,5 @@
-import 'package:mizanaa/classes/input_model.dart';
-import 'package:mizanaa/sync/sync_mappers.dart';
+import 'package:mizanaa/models/input_model.dart';
+import 'package:mizanaa/data/sync/sync_mappers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

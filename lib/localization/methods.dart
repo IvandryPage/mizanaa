@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'app_localization.dart';
+import 'package:mizanaa/localization/app_localization.dart';
 
 Locale locale(String languageCode) {
   switch (languageCode) {

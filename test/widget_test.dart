@@ -1,4 +1,4 @@
-import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:mizanaa/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

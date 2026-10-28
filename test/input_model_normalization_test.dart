@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mizanaa/classes/constants.dart';
-import 'package:mizanaa/classes/input_model.dart';
+import 'package:mizanaa/utils/constants.dart';
+import 'package:mizanaa/models/input_model.dart';
 
 void main() {
   test('inputModel handles optional fields on stored transactions', () {
