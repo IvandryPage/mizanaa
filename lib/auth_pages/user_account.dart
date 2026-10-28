@@ -75,8 +75,20 @@ class _UserAccountState extends State<UserAccount> {
       if (!mounted) {
         return;
       }
-      final pending = SyncService.instance.snapshot.pendingChanges;
-      if (pending > 0) {
+      int pending = 0;
+      try {
+        pending = await SyncService.instance.refreshPending();
+      } catch (error) {
+        debugPrint('refreshPending before sign-out failed: $error');
+        pending = SyncService.instance.snapshot.pendingChanges;
+      }
+      if (pending > 0 || SyncService.instance.snapshot.pendingChanges > 0) {
+        pending = pending > 0
+            ? pending
+            : SyncService.instance.snapshot.pendingChanges;
+        if (pending == 0) {
+          pending = 1;
+        }
         final shouldSignOut = await _confirm(
           title: 'Ada data belum tersinkron',
           message: pending > 0

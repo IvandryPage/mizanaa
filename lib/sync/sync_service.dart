@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -46,6 +47,7 @@ class SyncService {
   Timer? _periodicTimer;
   AppLifecycleListener? _lifecycleListener;
   Future<void>? _running;
+  int _retryAttempt = 0;
 
   Stream<SyncSnapshot> get snapshots => _snapshotController.stream;
   SyncSnapshot get snapshot => _snapshot;
@@ -64,6 +66,7 @@ class SyncService {
     _uid = uid;
     _active = true;
     _generation++;
+    _retryAttempt = 0;
     _snapshot = const SyncSnapshot();
     _emit();
 
@@ -99,6 +102,11 @@ class SyncService {
           error: 'Waiting for a connection.',
         ),
       );
+      try {
+        await _refreshPending();
+      } catch (error) {
+        debugPrint('[_sync] refreshPending offline start failed: $error');
+      }
       return;
     }
 
@@ -108,6 +116,7 @@ class SyncService {
   Future<void> stop() async {
     _active = false;
     _generation++;
+    _retryAttempt = 0;
     _debounceTimer?.cancel();
     _debounceTimer = null;
     _periodicTimer?.cancel();
@@ -137,6 +146,9 @@ class SyncService {
   Future<void> syncNow() => _runSerialized();
 
   void _scheduleLocalChange() {
+    if (_active) {
+      unawaited(_refreshPending());
+    }
     _scheduleSync(const Duration(seconds: 3));
   }
 
@@ -153,6 +165,7 @@ class SyncService {
   void _onConnectivityChanged(List<ConnectivityResult> results) {
     final wasOnline = _online;
     _online = _hasConnection(results);
+    debugPrint('[sync] connectivity changed: online=$_online (was $wasOnline)');
     if (_online && !wasOnline) {
       _update(
         (current) => SyncSnapshot(
@@ -162,7 +175,7 @@ class SyncService {
           pendingChanges: current.pendingChanges,
         ),
       );
-      _scheduleSync(Duration.zero);
+      _scheduleSync(const Duration(seconds: 2));
     } else if (!_online) {
       _update(
         (current) => SyncSnapshot(
@@ -206,6 +219,8 @@ class SyncService {
     }
     final generation = _generation;
 
+    debugPrint('[sync] start _performSync initial=$initial');
+
     if (!_online) {
       _update(
         (current) => SyncSnapshot(
@@ -215,6 +230,11 @@ class SyncService {
           error: 'Waiting for a connection.',
         ),
       );
+      try {
+        await _refreshPending();
+      } catch (error) {
+        debugPrint('[_sync] refreshPending offline failed: $error');
+      }
       return;
     }
 
@@ -268,6 +288,8 @@ class SyncService {
         return;
       }
 
+      _retryAttempt = 0;
+      debugPrint('[sync] end _performSync success');
       _update(
         (current) => SyncSnapshot(
           isOnline: true,
@@ -277,8 +299,9 @@ class SyncService {
       );
     } catch (error, stackTrace) {
       debugPrint(
-        'Sync failed${initial ? ' (initial)' : ''}: $error\n$stackTrace',
+        '[sync] end _performSync failed initial=$initial: $error',
       );
+      debugPrint(stackTrace.toString());
       if (_isCurrent(generation, uid)) {
         _update(
           (current) => SyncSnapshot(
@@ -288,6 +311,21 @@ class SyncService {
             error: _describeError(error),
           ),
         );
+        bool isNetworkError = false;
+        if (error is FirebaseException) {
+          if (error.code == 'unavailable' ||
+              error.code == 'network-request-failed') {
+            isNetworkError = true;
+          }
+        } else if (error is TimeoutException) {
+          isNetworkError = true;
+        }
+        if (isNetworkError && _retryAttempt < 5) {
+          final delaySeconds = min(5 * (1 << _retryAttempt), 60);
+          _retryAttempt++;
+          debugPrint('[sync] retrying in ${delaySeconds}s (attempt $_retryAttempt)');
+          _scheduleSync(Duration(seconds: delaySeconds));
+        }
       }
     } finally {
       if (_isCurrent(generation, uid)) {
@@ -325,7 +363,8 @@ class SyncService {
         .doc(uid)
         .collection('categories')
         .limit(1)
-        .get();
+        .get()
+        .timeout(const Duration(seconds: 20));
     return snapshot.docs.isNotEmpty;
   }
 
@@ -343,7 +382,10 @@ class SyncService {
       if (lastDocument != null) {
         query = query.startAfterDocument(lastDocument);
       }
-      final snapshot = await query.get();
+      final snapshot =
+          await query.get(const GetOptions(source: Source.server)).timeout(
+                const Duration(seconds: 20),
+              );
       if (!_isCurrent(generation, uid)) {
         return;
       }
@@ -377,7 +419,10 @@ class SyncService {
       if (cursor != null && cursor.isNotEmpty) {
         query = query.startAfter([cursor]);
       }
-      final snapshot = await query.get();
+      final snapshot =
+          await query.get(const GetOptions(source: Source.server)).timeout(
+                const Duration(seconds: 20),
+              );
       if (!_isCurrent(generation, uid)) {
         return;
       }
@@ -425,17 +470,22 @@ class SyncService {
         }
 
         final reference = collection.doc(id);
-        final pushed = await _cloud.runTransaction<bool>((transaction) async {
-          final snapshot = await transaction.get(reference);
-          if (snapshot.exists) {
-            final remoteData = snapshot.data() ?? <String, dynamic>{};
-            if (!shouldPushLocal(localUpdatedAt, remoteUpdatedAt(remoteData))) {
-              return false;
+        final pushed = await _cloud.runTransaction<bool>(
+          (transaction) async {
+            final snapshot = await transaction.get(reference);
+            if (snapshot.exists) {
+              final remoteData = snapshot.data() ?? <String, dynamic>{};
+              if (!shouldPushLocal(
+                  localUpdatedAt, remoteUpdatedAt(remoteData))) {
+                return false;
+              }
             }
-          }
-          transaction.set(reference, categoryRowToRemote(row));
-          return true;
-        });
+            transaction.set(reference, categoryRowToRemote(row));
+            return true;
+          },
+          timeout: const Duration(seconds: 20),
+          maxAttempts: 3,
+        );
         if (pushed) {
           synced.add(row);
         }
@@ -472,17 +522,22 @@ class SyncService {
         }
 
         final reference = collection.doc(id);
-        final pushed = await _cloud.runTransaction<bool>((transaction) async {
-          final snapshot = await transaction.get(reference);
-          if (snapshot.exists) {
-            final remoteData = snapshot.data() ?? <String, dynamic>{};
-            if (!shouldPushLocal(localUpdatedAt, remoteUpdatedAt(remoteData))) {
-              return false;
+        final pushed = await _cloud.runTransaction<bool>(
+          (transaction) async {
+            final snapshot = await transaction.get(reference);
+            if (snapshot.exists) {
+              final remoteData = snapshot.data() ?? <String, dynamic>{};
+              if (!shouldPushLocal(
+                  localUpdatedAt, remoteUpdatedAt(remoteData))) {
+                return false;
+              }
             }
-          }
-          transaction.set(reference, transactionToRemote(model));
-          return true;
-        });
+            transaction.set(reference, transactionToRemote(model));
+            return true;
+          },
+          timeout: const Duration(seconds: 20),
+          maxAttempts: 3,
+        );
         if (pushed) {
           synced.add(model);
         }
@@ -502,7 +557,7 @@ class SyncService {
         .collection('settings')
         .doc('app');
 
-    final snapshot = await reference.get();
+    final snapshot = await reference.get().timeout(const Duration(seconds: 20));
     if (!_isCurrent(generation, uid)) {
       return;
     }
@@ -525,26 +580,35 @@ class SyncService {
     }
     final localUpdatedAt = sharedPrefs.settingsUpdatedAt;
     final settings = sharedPrefs.syncableSettings;
-    final pushed = await _cloud.runTransaction<bool>((transaction) async {
-      final current = await transaction.get(reference);
-      if (current.exists) {
-        final currentData = current.data() ?? <String, dynamic>{};
-        final remoteUpdated = remoteUpdatedAt(currentData);
-        if (!shouldPushLocal(localUpdatedAt, remoteUpdated)) {
-          return false;
+    final pushed = await _cloud.runTransaction<bool>(
+      (transaction) async {
+        final current = await transaction.get(reference);
+        if (current.exists) {
+          final currentData = current.data() ?? <String, dynamic>{};
+          final remoteUpdated = remoteUpdatedAt(currentData);
+          if (!shouldPushLocal(localUpdatedAt, remoteUpdated)) {
+            return false;
+          }
         }
-      }
-      transaction.set(reference, {
-        'currency': settings['currency'],
-        'dateFormat': settings['dateFormat'],
-        'languageCode': settings['languageCode'],
-        'updatedAt': localUpdatedAt,
-      });
-      return true;
-    });
+        transaction.set(reference, {
+          'currency': settings['currency'],
+          'dateFormat': settings['dateFormat'],
+          'languageCode': settings['languageCode'],
+          'updatedAt': localUpdatedAt,
+        });
+        return true;
+      },
+      timeout: const Duration(seconds: 20),
+      maxAttempts: 3,
+    );
     if (pushed) {
       await sharedPrefs.markSettingsSynced(localUpdatedAt);
     }
+  }
+
+  Future<int> refreshPending() async {
+    await _refreshPending();
+    return _snapshot.pendingChanges;
   }
 
   Future<void> _refreshPending() async {
