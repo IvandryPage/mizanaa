@@ -40,7 +40,7 @@ class AddInput extends StatefulWidget {
   const AddInput({super.key});
 
   @override
-  _AddInputState createState() => _AddInputState();
+  State<AddInput> createState() => _AddInputState();
 }
 
 class _AddInputState extends State<AddInput> {
@@ -285,7 +285,7 @@ class AmountCard extends StatefulWidget {
   const AmountCard({super.key});
 
   @override
-  _AmountCardState createState() => _AmountCardState();
+  State<AmountCard> createState() => _AmountCardState();
 }
 
 class _AmountCardState extends State<AmountCard> {
@@ -381,7 +381,7 @@ class CategoryCard extends StatefulWidget {
   const CategoryCard({super.key});
 
   @override
-  _CategoryCardState createState() => _CategoryCardState();
+  State<CategoryCard> createState() => _CategoryCardState();
 }
 
 class _CategoryCardState extends State<CategoryCard> {
@@ -454,7 +454,7 @@ class DescriptionCard extends StatefulWidget {
   const DescriptionCard({super.key});
 
   @override
-  _DescriptionCardState createState() => _DescriptionCardState();
+  State<DescriptionCard> createState() => _DescriptionCardState();
 }
 
 class _DescriptionCardState extends State<DescriptionCard> {
@@ -539,7 +539,7 @@ class _DescriptionCardState extends State<DescriptionCard> {
 class DateCard extends StatefulWidget {
   const DateCard({super.key});
   @override
-  _DateCardState createState() => _DateCardState();
+  State<DateCard> createState() => _DateCardState();
 }
 
 class _DateCardState extends State<DateCard> {

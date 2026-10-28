@@ -35,7 +35,7 @@ class CalendarBody extends StatefulWidget {
   const CalendarBody({super.key});
 
   @override
-  _CalendarBodyState createState() => _CalendarBodyState();
+  State<CalendarBody> createState() => _CalendarBodyState();
 }
 
 class _CalendarBodyState extends State<CalendarBody> {
@@ -439,7 +439,7 @@ class Balance extends StatefulWidget {
   final List? events;
   const Balance(this.events, {super.key});
   @override
-  _BalanceState createState() => _BalanceState();
+  State<Balance> createState() => _BalanceState();
 }
 
 class _BalanceState extends State<Balance> {

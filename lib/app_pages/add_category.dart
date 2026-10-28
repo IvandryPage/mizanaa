@@ -107,7 +107,7 @@ class CategoryName extends StatefulWidget {
     super.key,
   });
   @override
-  _CategoryNameState createState() => _CategoryNameState();
+  State<CategoryName> createState() => _CategoryNameState();
 }
 
 class _CategoryNameState extends State<CategoryName> {
@@ -252,7 +252,7 @@ class ParentCategoryCard extends StatefulWidget {
   final CategoryItem? parentItem;
   const ParentCategoryCard(this.parentItem, {super.key});
   @override
-  _ParentCategoryCardState createState() => _ParentCategoryCardState();
+  State<ParentCategoryCard> createState() => _ParentCategoryCardState();
 }
 
 class _ParentCategoryCardState extends State<ParentCategoryCard> {
@@ -326,7 +326,7 @@ class Description extends StatefulWidget {
   final String? description;
   const Description(this.description, {super.key});
   @override
-  _DescriptionState createState() => _DescriptionState();
+  State<Description> createState() => _DescriptionState();
 }
 
 class _DescriptionState extends State<Description> {
@@ -408,7 +408,7 @@ class Save extends StatefulWidget {
   });
 
   @override
-  _SaveState createState() => _SaveState();
+  State<Save> createState() => _SaveState();
 }
 
 class _SaveState extends State<Save> {

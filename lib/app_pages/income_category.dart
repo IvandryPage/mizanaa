@@ -13,7 +13,7 @@ class IncomeCategory extends StatefulWidget {
   const IncomeCategory({super.key});
 
   @override
-  _IncomeCategoryState createState() => _IncomeCategoryState();
+  State<IncomeCategory> createState() => _IncomeCategoryState();
 }
 
 class _IncomeCategoryState extends State<IncomeCategory> {
@@ -37,7 +37,7 @@ class IncomeCategoryBody extends StatefulWidget {
       {super.key, this.context, this.contextEdit, required this.editIncomeCategory});
 
   @override
-  _IncomeCategoryBodyState createState() => _IncomeCategoryBodyState();
+  State<IncomeCategoryBody> createState() => _IncomeCategoryBodyState();
 }
 
 class _IncomeCategoryBodyState extends State<IncomeCategoryBody> {

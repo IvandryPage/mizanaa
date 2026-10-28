@@ -14,7 +14,7 @@ class SelectLanguage extends StatefulWidget {
   const SelectLanguage({super.key});
 
   @override
-  _SelectLanguageState createState() => _SelectLanguageState();
+  State<SelectLanguage> createState() => _SelectLanguageState();
 }
 
 class _SelectLanguageState extends State<SelectLanguage> {

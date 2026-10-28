@@ -12,26 +12,28 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../provider.dart';
 import 'report.dart';
 
 final List<InputModel> chartDataNull = [
   InputModel(
-      id: null,
-      type: null,
-      amount: 1,
-      category: '',
-      description: null,
-      date: null,
-      time: null,
-      color: const Color.fromRGBO(0, 220, 252, 1))
+    id: null,
+    type: null,
+    amount: 1,
+    category: '',
+    description: null,
+    date: null,
+    time: null,
+    color: const Color.fromRGBO(0, 220, 252, 1),
+  ),
 ];
 
 class Analysis extends StatefulWidget {
   const Analysis({super.key});
 
   @override
-  _AnalysisState createState() => _AnalysisState();
+  State<Analysis> createState() => _AnalysisState();
 }
 
 class _AnalysisState extends State<Analysis> {
@@ -43,26 +45,25 @@ class _AnalysisState extends State<Analysis> {
         initialIndex: 0,
         length: 2,
         child: Scaffold(
-            backgroundColor: blue1,
-            appBar: InExAppBar(false),
-            body: Selector<ChangeSelectedDate, String?>(
-                selector: (_, changeSelectedDate) =>
-                    changeSelectedDate.selectedAnalysisDate,
-                builder: (context, selectedAnalysisDate, child) {
-                  selectedAnalysisDate ??= sharedPrefs.selectedDate;
-                  ListView listViewChild(String type) => ListView(
-                        children: [
-                          ShowDate(true, selectedAnalysisDate!),
-                          ShowDetails(type, selectedAnalysisDate),
-                        ],
-                      );
-                  return TabBarView(
-                    children: [
-                      listViewChild('Expense'),
-                      listViewChild('Income')
-                    ],
-                  );
-                })),
+          backgroundColor: blue1,
+          appBar: InExAppBar(false),
+          body: Selector<ChangeSelectedDate, String?>(
+            selector: (_, changeSelectedDate) =>
+                changeSelectedDate.selectedAnalysisDate,
+            builder: (context, selectedAnalysisDate, child) {
+              selectedAnalysisDate ??= sharedPrefs.selectedDate;
+              ListView listViewChild(String type) => ListView(
+                children: [
+                  ShowDate(true, selectedAnalysisDate!),
+                  ShowDetails(type, selectedAnalysisDate),
+                ],
+              );
+              return TabBarView(
+                children: [listViewChild('Expense'), listViewChild('Income')],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -75,25 +76,21 @@ class ShowDate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 10.w,
-          vertical: 25.h,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.calendar_today,
-              size: 27.sp,
-              color: Color.fromRGBO(82, 179, 252, 1),
-            ),
-            SizedBox(
-              width: 10.w,
-            ),
-            DateDisplay(selectedDate),
-            Spacer(),
-            DropDownBox(forAnalysis, selectedDate)
-          ],
-        ));
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 25.h),
+      child: Row(
+        children: [
+          Icon(
+            Icons.calendar_today,
+            size: 27.sp,
+            color: Color.fromRGBO(82, 179, 252, 1),
+          ),
+          SizedBox(width: 10.w),
+          DateDisplay(selectedDate),
+          Spacer(),
+          DropDownBox(forAnalysis, selectedDate),
+        ],
+      ),
+    );
   }
 }
 
@@ -105,8 +102,10 @@ class DateDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final String today = DateFormat(sharedPrefs.dateFormat).format(todayDT);
     String since = getTranslated(context, 'Since')!;
-    TextStyle style =
-        GoogleFonts.aBeeZee(fontSize: 20.sp, fontWeight: FontWeight.bold);
+    TextStyle style = GoogleFonts.aBeeZee(
+      fontSize: 20.sp,
+      fontWeight: FontWeight.bold,
+    );
 
     Map<String, Widget> dateMap = {
       'Today': Text(today, style: style),
@@ -115,8 +114,9 @@ class DateDisplay extends StatelessWidget {
         style: style,
       ),
       'This month': Text(
-          '$since ${DateFormat(sharedPrefs.dateFormat).format(startOfThisMonth)}',
-          style: style),
+        '$since ${DateFormat(sharedPrefs.dateFormat).format(startOfThisMonth)}',
+        style: style,
+      ),
       'This quarter': Text(
         '$since ${DateFormat(sharedPrefs.dateFormat).format(startOfThisQuarter)}',
         style: style,
@@ -125,7 +125,7 @@ class DateDisplay extends StatelessWidget {
         '$since ${DateFormat(sharedPrefs.dateFormat).format(startOfThisYear)}',
         style: style,
       ),
-      'All': Text(getTranslated(context, 'All')!, style: style)
+      'All': Text(getTranslated(context, 'All')!, style: style),
     };
     var dateListKey = dateMap.keys.toList();
     var dateListValue = dateMap.values.toList();
@@ -158,11 +158,12 @@ class ShowMoneyFrame extends StatelessWidget {
             child: Text(
               '${format(value)} $currency',
               style: GoogleFonts.aBeeZee(
-                  fontSize: format(value.toDouble()).length > 22
-                      ? 16.5.sp
-                      : format(value.toDouble()).length > 17
-                          ? 19.5.sp
-                          : 22.sp),
+                fontSize: format(value.toDouble()).length > 22
+                    ? 16.5.sp
+                    : format(value.toDouble()).length > 17
+                    ? 19.5.sp
+                    : 22.sp,
+              ),
               // fix here: Overflow is a temporary parameter, fix whatever it is so that the money value will never overflow
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
@@ -174,21 +175,17 @@ class ShowMoneyFrame extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-          color: Color.fromRGBO(239, 247, 253, 1),
-          borderRadius: BorderRadius.circular(40.r),
-          border: Border.all(
-            color: grey,
-            width: 0.4.w,
-          )),
+        color: Color.fromRGBO(239, 247, 253, 1),
+        borderRadius: BorderRadius.circular(40.r),
+        border: Border.all(color: grey, width: 0.4.w),
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.5.h),
         child: Column(
           children: [
             rowFrame(type, typeValue),
-            SizedBox(
-              height: 12.5.h,
-            ),
-            rowFrame('Balance', balance)
+            SizedBox(height: 12.5.h),
+            rowFrame('Balance', balance),
           ],
         ),
       ),
@@ -201,7 +198,7 @@ class ShowDetails extends StatefulWidget {
   const ShowDetails(this.type, this.selectedDate, {super.key});
 
   @override
-  _ShowDetailsState createState() => _ShowDetailsState();
+  State<ShowDetails> createState() => _ShowDetailsState();
 }
 
 class _ShowDetailsState extends State<ShowDetails> {
@@ -214,221 +211,248 @@ class _ShowDetailsState extends State<ShowDetails> {
             transactions: transactionsSorted,
             forAnalysisPage: true,
             isIncomeType: true,
-            forSelectIconPage: false)
+            forSelectIconPage: false,
+          )
         : createItemList(
             transactions: transactionsSorted,
             forAnalysisPage: true,
             isIncomeType: false,
-            forSelectIconPage: false);
+            forSelectIconPage: false,
+          );
 
     return Column(
-        children: List.generate(itemList.length, (int) {
-      return
-          // SwipeActionCell(
-          // backgroundColor: Colors.transparent,
-          //   key: ObjectKey(transactionsSorted[int]),
-          //   performsFirstActionWithFullSwipe: true,
-          //   trailingActions: <SwipeAction>[
-          //     SwipeAction(
-          //         title: "Delete",
-          //         onTap: (CompletionHandler handler) async {
-          //           Future<void> onDeletion() async {
-          //             await handler(true);
-          //             transactionsSorted.removeAt(int);
-          //             customToast(context, 'Transactions has been deleted');
-          //             setState(() {});
-          //           }
-          //
-          //           Platform.isIOS
-          //               ? await iosDialog(
-          //                   context,
-          //                   'Deleted data can not be recovered. Are you sure you want to Delete All Transactions In This Category?',
-          //                   'Delete',
-          //                   onDeletion)
-          //               : await androidDialog(
-          //                   context,
-          //                   'Deleted data can not be recovered. Are you sure you want to Delete All Transactions In This Category?',
-          //                   'Delete',
-          //                   onDeletion);
-          //         },
-          //         color: red),
-          //   ], child:
-          GestureDetector(
-              onTap: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => Report(
-                              type: widget.type,
-                              category: itemList[int].text,
-                              selectedDate: widget.selectedDate,
-                              icon: iconData(itemList[int]),
-                            ))).then((value) => setState(() {}));
-              },
-              child: CategoryDetails(
-                  widget.type,
-                  getTranslated(context, itemList[int].text) ??
-                      itemList[int].text,
-                  transactionsSorted[int].amount!,
-                  transactionsSorted[int].color,
-                  iconData(itemList[int]),
-                  false));
-    }));
+      children: List.generate(itemList.length, (int) {
+        return
+        // SwipeActionCell(
+        // backgroundColor: Colors.transparent,
+        //   key: ObjectKey(transactionsSorted[int]),
+        //   performsFirstActionWithFullSwipe: true,
+        //   trailingActions: <SwipeAction>[
+        //     SwipeAction(
+        //         title: "Delete",
+        //         onTap: (CompletionHandler handler) async {
+        //           Future<void> onDeletion() async {
+        //             await handler(true);
+        //             transactionsSorted.removeAt(int);
+        //             customToast(context, 'Transactions has been deleted');
+        //             setState(() {});
+        //           }
+        //
+        //           Platform.isIOS
+        //               ? await iosDialog(
+        //                   context,
+        //                   'Deleted data can not be recovered. Are you sure you want to Delete All Transactions In This Category?',
+        //                   'Delete',
+        //                   onDeletion)
+        //               : await androidDialog(
+        //                   context,
+        //                   'Deleted data can not be recovered. Are you sure you want to Delete All Transactions In This Category?',
+        //                   'Delete',
+        //                   onDeletion);
+        //         },
+        //         color: red),
+        //   ], child:
+        GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => Report(
+                  type: widget.type,
+                  category: itemList[int].text,
+                  selectedDate: widget.selectedDate,
+                  icon: iconData(itemList[int]),
+                ),
+              ),
+            ).then((value) => setState(() {}));
+          },
+          child: CategoryDetails(
+            widget.type,
+            getTranslated(context, itemList[int].text) ?? itemList[int].text,
+            transactionsSorted[int].amount!,
+            transactionsSorted[int].color,
+            iconData(itemList[int]),
+            false,
+          ),
+        );
+      }),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     late Map<String, double> chartDataMap;
     return FutureBuilder<List<InputModel>>(
-        initialData: [],
-        future: DB.inputModelList(),
-        builder:
-            (BuildContext context, AsyncSnapshot<List<InputModel>> snapshot) {
-          connectionUI(snapshot);
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return ShowNullDetail(0, null, widget.type, false);
-          }
-          if (snapshot.data == null) {
-            return ShowNullDetail(0, chartDataNull, widget.type, true);
-          } else {
-            double income = 0, expense = 0, balance = 0;
+      initialData: [],
+      future: DB.inputModelList(),
+      builder:
+          (BuildContext context, AsyncSnapshot<List<InputModel>> snapshot) {
+            connectionUI(snapshot);
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return ShowNullDetail(0, null, widget.type, false);
+            }
+            if (snapshot.data == null) {
+              return ShowNullDetail(0, chartDataNull, widget.type, true);
+            } else {
+              double income = 0, expense = 0, balance = 0;
 
-            List<InputModel> allTransactions =
-                filterData(context, snapshot.data!, widget.selectedDate);
+              List<InputModel> allTransactions = filterData(
+                context,
+                snapshot.data!,
+                widget.selectedDate,
+              );
 
-            if (allTransactions.isNotEmpty) {
-              //prepare for MoneyFrame
+              if (allTransactions.isNotEmpty) {
+                //prepare for MoneyFrame
 
-              List<double?> incomeList = [], expenseList = [];
-              incomeList = allTransactions
-                  .map((data) {
-                    if (data.type == 'Income') {
-                      return data.amount;
-                    }
-                  })
-                  .where((element) => element != null)
-                  .toList();
-
-              expenseList = allTransactions
-                  .map((data) {
-                    if (data.type == 'Expense') {
-                      return data.amount;
-                    }
-                  })
-                  .where((element) => element != null)
-                  .toList();
-
-              if (incomeList.isNotEmpty) {
-                for (int i = 0; i < incomeList.length; i++) {
-                  income = income + incomeList[i]!;
-                }
-              }
-              if (expenseList.isNotEmpty) {
-                for (int i = 0; i < expenseList.length; i++) {
-                  expense = expense + expenseList[i]!;
-                }
-              }
-              balance = income - expense;
-
-              // prepare for InExDetails
-              if (widget.type == 'Income') {
-                allTransactions = allTransactions
+                List<double?> incomeList = [], expenseList = [];
+                incomeList = allTransactions
                     .map((data) {
                       if (data.type == 'Income') {
-                        return inputModel(data);
+                        return data.amount;
                       }
                     })
                     .where((element) => element != null)
-                    .cast<InputModel>()
                     .toList();
-              } else {
-                allTransactions = allTransactions
+
+                expenseList = allTransactions
                     .map((data) {
                       if (data.type == 'Expense') {
-                        return inputModel(data);
+                        return data.amount;
                       }
                     })
                     .where((element) => element != null)
-                    .cast<InputModel>()
                     .toList();
-              }
-            }
 
-            if (allTransactions.isEmpty) {
-              return ShowNullDetail(
-                  balance, chartDataNull, widget.type, true);
-            } else {
-              List<InputModel> transactionsSorted = [
-                InputModel(
-                  type: widget.type,
-                  amount: allTransactions[0].amount,
-                  category: allTransactions[0].category,
-                )
-              ];
-
-              int i = 1;
-              //cmt: chartDataListDetailed.length must be greater than 2 to execute
-              while (i < allTransactions.length) {
-                allTransactions
-                    .sort((a, b) => a.category!.compareTo(b.category!));
-
-                if (i == 1) {
-                  chartDataMap = {
-                    allTransactions[0].category!: allTransactions[0].amount!
-                  };
+                if (incomeList.isNotEmpty) {
+                  for (int i = 0; i < incomeList.length; i++) {
+                    income = income + incomeList[i]!;
+                  }
                 }
+                if (expenseList.isNotEmpty) {
+                  for (int i = 0; i < expenseList.length; i++) {
+                    expense = expense + expenseList[i]!;
+                  }
+                }
+                balance = income - expense;
 
-                if (allTransactions[i].category ==
-                    allTransactions[i - 1].category) {
-                  chartDataMap.update(allTransactions[i].category!,
-                      (value) => (value + allTransactions[i].amount!),
-                      ifAbsent: () => (allTransactions[i - 1].amount! +
-                          allTransactions[i].amount!));
-                  i++;
+                // prepare for InExDetails
+                if (widget.type == 'Income') {
+                  allTransactions = allTransactions
+                      .map((data) {
+                        if (data.type == 'Income') {
+                          return inputModel(data);
+                        }
+                      })
+                      .where((element) => element != null)
+                      .cast<InputModel>()
+                      .toList();
                 } else {
-                  chartDataMap.addAll({
-                    allTransactions[i].category!: allTransactions[i].amount!
-                  });
-
-                  i++;
+                  allTransactions = allTransactions
+                      .map((data) {
+                        if (data.type == 'Expense') {
+                          return inputModel(data);
+                        }
+                      })
+                      .where((element) => element != null)
+                      .cast<InputModel>()
+                      .toList();
                 }
-                transactionsSorted = chartDataMap.entries
-                    .map((entry) => InputModel(
+              }
+
+              if (allTransactions.isEmpty) {
+                return ShowNullDetail(
+                  balance,
+                  chartDataNull,
+                  widget.type,
+                  true,
+                );
+              } else {
+                List<InputModel> transactionsSorted = [
+                  InputModel(
+                    type: widget.type,
+                    amount: allTransactions[0].amount,
+                    category: allTransactions[0].category,
+                  ),
+                ];
+
+                int i = 1;
+                //cmt: chartDataListDetailed.length must be greater than 2 to execute
+                while (i < allTransactions.length) {
+                  allTransactions.sort(
+                    (a, b) => a.category!.compareTo(b.category!),
+                  );
+
+                  if (i == 1) {
+                    chartDataMap = {
+                      allTransactions[0].category!: allTransactions[0].amount!,
+                    };
+                  }
+
+                  if (allTransactions[i].category ==
+                      allTransactions[i - 1].category) {
+                    chartDataMap.update(
+                      allTransactions[i].category!,
+                      (value) => (value + allTransactions[i].amount!),
+                      ifAbsent: () =>
+                          (allTransactions[i - 1].amount! +
+                          allTransactions[i].amount!),
+                    );
+                    i++;
+                  } else {
+                    chartDataMap.addAll({
+                      allTransactions[i].category!: allTransactions[i].amount!,
+                    });
+
+                    i++;
+                  }
+                  transactionsSorted = chartDataMap.entries
+                      .map(
+                        (entry) => InputModel(
                           type: widget.type,
                           category: entry.key,
                           amount: entry.value,
-                        ))
-                    .toList();
-              }
+                        ),
+                      )
+                      .toList();
+                }
 
-              void recurringFunc({required int i, n}) {
-                if (n > i) {
-                  for (int c = 1; c <= n - i; c++) {
-                    transactionsSorted[i + c - 1].color = chartPieColors[c - 1];
-                    recurringFunc(i: i, n: c);
+                void recurringFunc({required int i, n}) {
+                  if (n > i) {
+                    for (int c = 1; c <= n - i; c++) {
+                      transactionsSorted[i + c - 1].color =
+                          chartPieColors[c - 1];
+                      recurringFunc(i: i, n: c);
+                    }
                   }
                 }
-              }
 
-              for (int n = 1; n <= transactionsSorted.length; n++) {
-                transactionsSorted[n - 1].color = chartPieColors[n - 1];
-                recurringFunc(i: chartPieColors.length, n: n);
+                for (int n = 1; n <= transactionsSorted.length; n++) {
+                  transactionsSorted[n - 1].color = chartPieColors[n - 1];
+                  recurringFunc(i: chartPieColors.length, n: n);
+                }
+                return Column(
+                  children: [
+                    ShowMoneyFrame(
+                      widget.type,
+                      widget.type == 'Income' ? income : expense,
+                      balance,
+                    ),
+                    SizedBox(
+                      height: 360.h,
+                      child: ChartPie(transactionsSorted),
+                    ),
+                    showInExDetails(
+                      context,
+                      // sum value of transactions having a same category to one
+                      transactionsSorted,
+                    ),
+                  ],
+                );
               }
-              return Column(
-                children: [
-                  ShowMoneyFrame(widget.type,
-                      widget.type == 'Income' ? income : expense, balance),
-                  SizedBox(height: 360.h, child: ChartPie(transactionsSorted)),
-                  showInExDetails(
-                    context,
-                    // sum value of transactions having a same category to one
-                    transactionsSorted,
-                  )
-                ],
-              );
             }
-          }
-        });
+          },
+    );
   }
 }
 
@@ -437,22 +461,30 @@ class ShowNullDetail extends StatelessWidget {
   final List<InputModel>? chartData;
   final String type;
   final bool connection;
-  const ShowNullDetail(this.balanceValue, this.chartData, this.type, this.connection, {super.key});
+  const ShowNullDetail(
+    this.balanceValue,
+    this.chartData,
+    this.type,
+    this.connection, {
+    super.key,
+  });
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         ShowMoneyFrame(type, 0, balanceValue),
         SizedBox(
-            height: 360.h,
-            child: connection == false ? null : ChartPie(chartData!)),
+          height: 360.h,
+          child: connection == false ? null : ChartPie(chartData!),
+        ),
         CategoryDetails(
-            type,
-            getTranslated(context, 'Category') ?? 'Category',
-            0,
-            type == 'Income' ? green : red,
-            Icons.category_outlined,
-            true)
+          type,
+          getTranslated(context, 'Category') ?? 'Category',
+          0,
+          type == 'Income' ? green : red,
+          Icons.category_outlined,
+          true,
+        ),
       ],
     );
   }
@@ -464,62 +496,64 @@ class CategoryDetails extends StatelessWidget {
   final Color? color;
   final IconData icon;
   final bool forNullDetail;
-  const CategoryDetails(this.type, this.category, this.amount, this.color, this.icon,
-      this.forNullDetail, {super.key});
+  const CategoryDetails(
+    this.type,
+    this.category,
+    this.amount,
+    this.color,
+    this.icon,
+    this.forNullDetail, {
+    super.key,
+  });
   @override
   Widget build(BuildContext context) {
     return Card(
-        color: white,
-        elevation: 3,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 15.h),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icon(
-                icon,
-                color: forNullDetail
-                    ? type == 'Income'
+      color: white,
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 15.h),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Icon(
+              icon,
+              color: forNullDetail
+                  ? type == 'Income'
                         ? green
                         : red
-                    : color,
-                size: 23.sp,
-              ),
-              Expanded(
+                  : color,
+              size: 23.sp,
+            ),
+            Expanded(
               child: Padding(
                 padding: EdgeInsetsDirectional.only(start: 15.w, end: 10.w),
                 child: Text(
-                    category,
-                    style: TextStyle(fontSize: 20.sp),
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.start,
-                  ),
-                ),
-              ),
-              // attention: This widget will never overflow
-              Flexible(
-                flex: 0,
-                child: Text(
-                  // '${this.color!.red},' + '${this.color!.green},' + '${this.color!.blue},',
-                  '${format(amount)} $currency',
-                  style: GoogleFonts.aBeeZee(fontSize: 20.sp),
+                  category,
+                  style: TextStyle(fontSize: 20.sp),
                   overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
+                  textAlign: TextAlign.start,
                 ),
               ),
-              SizedBox(
-                width: 10.w,
+            ),
+            // attention: This widget will never overflow
+            Flexible(
+              flex: 0,
+              child: Text(
+                // '${this.color!.red},' + '${this.color!.green},' + '${this.color!.blue},',
+                '${format(amount)} $currency',
+                style: GoogleFonts.aBeeZee(fontSize: 20.sp),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
               ),
-              forNullDetail
-                  ? SizedBox()
-                  : Icon(
-                      Icons.arrow_forward_ios,
-                      size: 18.sp,
-                    ),
-            ],
-          ),
-        ));
+            ),
+            SizedBox(width: 10.w),
+            forNullDetail
+                ? SizedBox()
+                : Icon(Icons.arrow_forward_ios, size: 18.sp),
+          ],
+        ),
+      ),
+    );
   }
 }

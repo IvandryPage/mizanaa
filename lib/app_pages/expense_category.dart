@@ -14,7 +14,7 @@ class ExpenseCategory extends StatefulWidget {
   const ExpenseCategory({super.key});
 
   @override
-  _ExpenseCategoryState createState() => _ExpenseCategoryState();
+  State<ExpenseCategory> createState() => _ExpenseCategoryState();
 }
 
 class _ExpenseCategoryState extends State<ExpenseCategory> {
@@ -39,7 +39,7 @@ class ExpenseCategoryBody extends StatefulWidget {
       {super.key, this.contextExEdit, this.contextEx});
 
   @override
-  _ExpenseCategoryBodyState createState() => _ExpenseCategoryBodyState();
+  State<ExpenseCategoryBody> createState() => _ExpenseCategoryBodyState();
 }
 
 class _ExpenseCategoryBodyState extends State<ExpenseCategoryBody> {
@@ -86,7 +86,7 @@ class CategoryContainer extends StatefulWidget {
   const CategoryContainer(
   {super.key,  this.contextEx, this.contextExEdit,  required this.itemsList});
   @override
-  _CategoryContainerState createState() => _CategoryContainerState();
+  State<CategoryContainer> createState() => _CategoryContainerState();
 }
 
 class _CategoryContainerState extends State<CategoryContainer> {
@@ -126,7 +126,7 @@ class CategoryItems extends StatefulWidget {
   const CategoryItems({super.key, this.contextEx, this.contextExEdit,
     required this.categoryItemChildren, required this.parentItem});
   @override
-  _CategoryItemsState createState() => _CategoryItemsState();
+  State<CategoryItems> createState() => _CategoryItemsState();
 }
 
 class _CategoryItemsState extends State<CategoryItems> {
@@ -232,7 +232,7 @@ class ParentCategory extends StatefulWidget {
     required this.parentCategory,}
   );
   @override
-  _ParentCategoryState createState() => _ParentCategoryState();
+  State<ParentCategory> createState() => _ParentCategoryState();
 }
 
 class _ParentCategoryState extends State<ParentCategory> {

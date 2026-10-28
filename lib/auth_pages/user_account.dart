@@ -41,18 +41,31 @@ class _UserAccountState extends State<UserAccount> {
   Future<void> _resetPassword() async {
     final email = _user?.email;
     if (email == null) {
-      _showMessage(getTranslated(context, 'This account does not have an email address.') ?? 'This account does not have an email address.');
+      _showMessage(
+        getTranslated(
+              context,
+              'This account does not have an email address.',
+            ) ??
+            'This account does not have an email address.',
+      );
       return;
     }
 
     setState(() => _busy = true);
     try {
       await AuthService.instance.sendPasswordResetEmail(email);
-      _showMessage((getTranslated(context, 'Password reset email sent to {email}.') ?? 'Password reset email sent to {email}.').replaceAll('{email}', email));
+      _showMessage(
+        (getTranslated(context, 'Password reset email sent to {email}.') ??
+                'Password reset email sent to {email}.')
+            .replaceAll('{email}', email),
+      );
     } on AuthFailure catch (failure) {
       _showMessage(getTranslated(context, failure.message) ?? failure.message);
     } catch (e) {
-      _showMessage(getTranslated(context, 'Could not send the password reset email.') ?? 'Could not send the password reset email.');
+      _showMessage(
+        getTranslated(context, 'Could not send the password reset email.') ??
+            'Could not send the password reset email.',
+      );
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -108,7 +121,10 @@ class _UserAccountState extends State<UserAccount> {
     } catch (error) {
       debugPrint('Sign-out failed: $error');
       if (mounted) {
-        _showMessage(getTranslated(context, 'Sign-out failed. Please try again.') ?? 'Sign-out failed. Please try again.');
+        _showMessage(
+          getTranslated(context, 'Sign-out failed. Please try again.') ??
+              'Sign-out failed. Please try again.',
+        );
       }
       if (mounted) {
         setState(() => _busy = false);
@@ -153,7 +169,10 @@ class _UserAccountState extends State<UserAccount> {
       return;
     } catch (error) {
       debugPrint('Re-authentication failed: $error');
-      _showMessage(getTranslated(context, 'Re-authentication failed. Please try again.') ?? 'Re-authentication failed. Please try again.');
+      _showMessage(
+        getTranslated(context, 'Re-authentication failed. Please try again.') ??
+            'Re-authentication failed. Please try again.',
+      );
       return;
     }
 
@@ -185,7 +204,9 @@ class _UserAccountState extends State<UserAccount> {
         return;
       } catch (error) {
         if (remoteDeleted) {
-          debugPrint('Account deletion failed after cloud data removed: $error');
+          debugPrint(
+            'Account deletion failed after cloud data removed: $error',
+          );
           if (mounted) {
             _showMessage(
               'Data cloud sudah dihapus, tetapi akun belum terhapus. Coba lagi untuk menyelesaikan.',
@@ -193,12 +214,13 @@ class _UserAccountState extends State<UserAccount> {
           }
           return;
         }
-        rethrow;
       }
     } catch (error) {
       debugPrint('Account deletion failed: $error');
       if (error is FirebaseException) {
-        debugPrint('FirebaseException code: ${error.code}, message: ${error.message}');
+        debugPrint(
+          'FirebaseException code: ${error.code}, message: ${error.message}',
+        );
       }
       if (mounted) {
         if (error is FirebaseException) {
@@ -209,7 +231,9 @@ class _UserAccountState extends State<UserAccount> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Penghapusan akun gagal (${error.code}): $message'),
+                content: Text(
+                  'Penghapusan akun gagal (${error.code}): $message',
+                ),
               ),
             );
         } else {

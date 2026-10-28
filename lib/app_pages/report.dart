@@ -38,7 +38,7 @@ class Report extends StatefulWidget {
   });
 
   @override
-  _ReportState createState() => _ReportState();
+  State<Report> createState() => _ReportState();
 }
 
 class _ReportState extends State<Report> {
@@ -97,7 +97,7 @@ class ReportBody extends StatefulWidget {
   const ReportBody(
       this.type, this.category, this.selectedDate, this.color, this.icon, {super.key});
   @override
-  _ReportBodyState createState() => _ReportBodyState();
+  State<ReportBody> createState() => _ReportBodyState();
 }
 
 class _ReportBodyState extends State<ReportBody> {

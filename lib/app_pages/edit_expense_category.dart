@@ -12,7 +12,7 @@ class EditExpenseCategory extends StatefulWidget {
   final BuildContext buildContext;
   const EditExpenseCategory(this.buildContext, {super.key});
   @override
-  _EditExpenseCategoryState createState() => _EditExpenseCategoryState();
+  State<EditExpenseCategory> createState() => _EditExpenseCategoryState();
 }
 
 class _EditExpenseCategoryState extends State<EditExpenseCategory> {
