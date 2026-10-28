@@ -270,7 +270,7 @@ class _ShowDetailsState extends State<ShowDetails> {
             widget.type,
             getTranslated(context, itemList[index].text) ??
                 itemList[index].text,
-            transactionsSorted[index].amount!,
+            transactionsSorted[index].amount ?? 0,
             transactionsSorted[index].color,
             iconData(itemList[index]),
             false,

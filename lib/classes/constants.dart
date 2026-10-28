@@ -129,7 +129,7 @@ List<CategoryItem> createItemList({
   if (forSelectIconPage) {
     return items;
   } else {
-    for (InputModel transaction in transactions!) {
+    for (final transaction in transactions ?? const <InputModel>[]) {
       for (int i = 0; i < items.length; i++) {
         if (transaction.category == items[i].text) {
           itemList.add(items[i]);
@@ -140,7 +140,7 @@ List<CategoryItem> createItemList({
               Icons.category_outlined.codePoint,
               Icons.category_outlined.fontPackage,
               Icons.category_outlined.fontFamily,
-              transaction.category!,
+              transaction.category ?? '',
               transaction.description,
               iconKey: iconKeyFor(Icons.category_outlined));
           itemList.add(itemElse);
@@ -171,14 +171,14 @@ final List<String> timeline = [
   'All'
 ];
 
-InputModel inputModel(dynamic data) => InputModel(
+InputModel inputModel(InputModel data) => InputModel(
     id: data.id,
     uuid: data.uuid,
     type: data.type,
-    amount: data.amount!,
-    category: data.category!,
+  amount: data.amount ?? 0,
+  category: data.category ?? '',
     categoryId: data.categoryId,
-    description: data.description!,
+    description: data.description ?? '',
     date: data.date,
     time: data.time,
     occurredAt: data.occurredAt,
@@ -200,8 +200,12 @@ List<InputModel> filterData(
   // filter data based on user's selected day
   return (data
           .map((data) {
-            DateTime dateSelectedDT =
-                DateFormat('dd/MM/yyyy').parse(data.date!);
+            final dateSelectedDT = DateFormat('dd/MM/yyyy').tryParse(
+              data.date ?? '',
+            );
+            if (dateSelectedDT == null) {
+              return null;
+            }
 
             if (selectedDate == 'Today') {
               if (dateSelectedDT.isAfter(todayDT.subtract(Duration(days: 1))) &&

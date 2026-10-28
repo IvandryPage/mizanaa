@@ -232,10 +232,10 @@ class _CalendarBodyState extends State<CalendarBody> {
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerEnd,
                               child: Text(
-                                '${format(transactions[index].amount!)} $currency',
+                                '${format(transactions[index].amount ?? 0)} $currency',
                                 style: GoogleFonts.aBeeZee(
                                   fontSize:
-                                      format(transactions[index].amount!)
+                                      format(transactions[index].amount ?? 0)
                                               .length >
                                           15
                                       ? 16.sp
@@ -281,7 +281,12 @@ class _CalendarBodyState extends State<CalendarBody> {
         Map<String, List<InputModel>> map = {};
         if (snapshot.data != null) {
           for (int i = 0; i < snapshot.data!.length; i++) {
-            InputModel map1 = inputModel(snapshot.data![i]);
+            final transaction = snapshot.data![i];
+            final date = DateFormat('dd/MM/yyyy').tryParse(
+              transaction.date ?? '',
+            );
+            if (date == null) continue;
+            final map1 = inputModel(transaction);
 
             void updateMapValue<K, V>(Map<K, List<V>> map, K key, V value) =>
                 map.update(
@@ -290,7 +295,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                   ifAbsent: () => [value],
                 );
 
-            updateMapValue(map, '${snapshot.data![i].date}', map1);
+            updateMapValue(map, DateFormat('dd/MM/yyyy').format(date), map1);
           }
           transactions = map.map(
             (key, value) =>
@@ -495,9 +500,9 @@ class _BalanceState extends State<Balance> {
     if (widget.events != null) {
       for (int i = 0; i < widget.events!.length; i++) {
         if (widget.events![i].type == 'Income') {
-          income = income + widget.events![i].amount;
+          income = income + (widget.events![i].amount ?? 0);
         } else {
-          expense = expense + widget.events![i].amount;
+          expense = expense + (widget.events![i].amount ?? 0);
         }
         balance = income - expense;
       }
