@@ -1,11 +1,11 @@
-import 'package:expense_tracker/classes/category_item.dart';
-import 'package:expense_tracker/classes/constants.dart';
+import 'package:mizanaa/classes/category_item.dart';
+import 'package:mizanaa/classes/constants.dart';
 import 'package:flutter/material.dart';
 
 import 'classes/input_model.dart';
 import 'database_management/sqflite_services.dart';
 
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
 
 // input
 class ChangeCategoryA with ChangeNotifier {

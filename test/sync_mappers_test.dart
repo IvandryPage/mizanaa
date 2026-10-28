@@ -1,5 +1,5 @@
-import 'package:expense_tracker/classes/input_model.dart';
-import 'package:expense_tracker/sync/sync_mappers.dart';
+import 'package:mizanaa/classes/input_model.dart';
+import 'package:mizanaa/sync/sync_mappers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,5 +1,5 @@
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

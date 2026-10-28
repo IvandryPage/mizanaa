@@ -1,16 +1,16 @@
 /// Package import
 library;
 
-import 'package:expense_tracker/classes/alert_dialog.dart';
-import 'package:expense_tracker/classes/app_bar.dart';
-import 'package:expense_tracker/classes/constants.dart';
-import 'package:expense_tracker/classes/custom_toast.dart';
-import 'package:expense_tracker/classes/dropdown_box.dart';
-import 'package:expense_tracker/classes/input_model.dart';
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
-import 'package:expense_tracker/database_management/sqflite_services.dart';
-import 'package:expense_tracker/localization/methods.dart';
-import 'package:expense_tracker/provider.dart';
+import 'package:mizanaa/classes/alert_dialog.dart';
+import 'package:mizanaa/classes/app_bar.dart';
+import 'package:mizanaa/classes/constants.dart';
+import 'package:mizanaa/classes/custom_toast.dart';
+import 'package:mizanaa/classes/dropdown_box.dart';
+import 'package:mizanaa/classes/input_model.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/database_management/sqflite_services.dart';
+import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_swipe_action_cell/core/cell.dart';

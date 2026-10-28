@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:expense_tracker/database_management/sqflite_services.dart';
-import 'package:expense_tracker/services/osm_client.dart';
+import 'package:mizanaa/database_management/sqflite_services.dart';
+import 'package:mizanaa/services/osm_client.dart';
 import 'package:sqflite/sqflite.dart';
 
 class PlaceService {

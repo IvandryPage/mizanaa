@@ -1,5 +1,5 @@
-import 'package:expense_tracker/classes/constants.dart';
-import 'package:expense_tracker/localization/methods.dart';
+import 'package:mizanaa/classes/constants.dart';
+import 'package:mizanaa/localization/methods.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

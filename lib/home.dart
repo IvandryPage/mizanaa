@@ -1,5 +1,5 @@
-import 'package:expense_tracker/classes/constants.dart';
-import 'package:expense_tracker/database_management/sqflite_services.dart';
+import 'package:mizanaa/classes/constants.dart';
+import 'package:mizanaa/database_management/sqflite_services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

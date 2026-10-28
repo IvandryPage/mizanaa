@@ -1,6 +1,6 @@
-import 'package:expense_tracker/classes/constants.dart';
-import 'package:expense_tracker/localization/language.dart';
-import 'package:expense_tracker/localization/methods.dart';
+import 'package:mizanaa/classes/constants.dart';
+import 'package:mizanaa/localization/language.dart';
+import 'package:mizanaa/localization/methods.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';

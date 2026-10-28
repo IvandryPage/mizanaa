@@ -1,10 +1,10 @@
 import 'dart:io' show Platform;
 
-import 'package:expense_tracker/app_pages/input.dart';
-import 'package:expense_tracker/classes/alert_dialog.dart';
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
-import 'package:expense_tracker/localization/methods.dart';
-import 'package:expense_tracker/provider.dart';
+import 'package:mizanaa/app_pages/input.dart';
+import 'package:mizanaa/classes/alert_dialog.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';

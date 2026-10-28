@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:expense_tracker/classes/category_item.dart';
-import 'package:expense_tracker/localization/methods.dart';
+import 'package:mizanaa/classes/category_item.dart';
+import 'package:mizanaa/localization/methods.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';

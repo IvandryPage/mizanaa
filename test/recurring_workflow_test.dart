@@ -1,6 +1,6 @@
-import 'package:expense_tracker/classes/recurring_transaction.dart';
-import 'package:expense_tracker/database_management/sqflite_services.dart';
-import 'package:expense_tracker/services/recurring_transaction_service.dart';
+import 'package:mizanaa/classes/recurring_transaction.dart';
+import 'package:mizanaa/database_management/sqflite_services.dart';
+import 'package:mizanaa/services/recurring_transaction_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

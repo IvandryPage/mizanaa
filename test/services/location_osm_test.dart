@@ -1,4 +1,4 @@
-import 'package:expense_tracker/services/nearby_service.dart';
+import 'package:mizanaa/services/nearby_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

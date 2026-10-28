@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:expense_tracker/auth_pages/auth_gate.dart';
-import 'package:expense_tracker/classes/lockscreen.dart';
-import 'package:expense_tracker/firebase_bootstrap.dart';
-import 'package:expense_tracker/notifications/notification_service.dart';
-import 'package:expense_tracker/services/recurring_transaction_service.dart';
-import 'package:expense_tracker/app_pages/recurring_transactions.dart';
+import 'package:mizanaa/auth_pages/auth_gate.dart';
+import 'package:mizanaa/classes/lockscreen.dart';
+import 'package:mizanaa/firebase_bootstrap.dart';
+import 'package:mizanaa/notifications/notification_service.dart';
+import 'package:mizanaa/services/recurring_transaction_service.dart';
+import 'package:mizanaa/app_pages/recurring_transactions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
-import 'package:expense_tracker/database_management/sqflite_services.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/database_management/sqflite_services.dart';
 
 import 'localization/app_localization.dart';
 

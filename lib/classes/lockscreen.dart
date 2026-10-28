@@ -1,5 +1,5 @@
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
-import 'package:expense_tracker/localization/methods.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/localization/methods.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_screen_lock/flutter_screen_lock.dart';

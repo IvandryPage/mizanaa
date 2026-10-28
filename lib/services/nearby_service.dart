@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:expense_tracker/services/osm_client.dart';
+import 'package:mizanaa/services/osm_client.dart';
 
 class PlaceSuggestion {
   String name;

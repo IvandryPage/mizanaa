@@ -1,16 +1,16 @@
 import 'dart:core';
 
-import 'package:expense_tracker/app_pages/select_date_format.dart';
-import 'package:expense_tracker/app_pages/select_language.dart';
-import 'package:expense_tracker/app_pages/reminder_settings.dart';
-import 'package:expense_tracker/auth_pages/user_account.dart';
-import 'package:expense_tracker/classes/alert_dialog.dart';
-import 'package:expense_tracker/classes/constants.dart';
-import 'package:expense_tracker/classes/custom_toast.dart';
-import 'package:expense_tracker/classes/lockscreen.dart';
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
-import 'package:expense_tracker/database_management/sqflite_services.dart';
-import 'package:expense_tracker/localization/methods.dart';
+import 'package:mizanaa/app_pages/select_date_format.dart';
+import 'package:mizanaa/app_pages/select_language.dart';
+import 'package:mizanaa/app_pages/reminder_settings.dart';
+import 'package:mizanaa/auth_pages/user_account.dart';
+import 'package:mizanaa/classes/alert_dialog.dart';
+import 'package:mizanaa/classes/constants.dart';
+import 'package:mizanaa/classes/custom_toast.dart';
+import 'package:mizanaa/classes/lockscreen.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/database_management/sqflite_services.dart';
+import 'package:mizanaa/localization/methods.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:expense_tracker/classes/custom_toast.dart';
+import 'package:mizanaa/classes/custom_toast.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';

@@ -1,5 +1,5 @@
-import 'package:expense_tracker/utils/date_time_utils.dart';
-import 'package:expense_tracker/utils/monthly_recurrence.dart';
+import 'package:mizanaa/utils/date_time_utils.dart';
+import 'package:mizanaa/utils/monthly_recurrence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

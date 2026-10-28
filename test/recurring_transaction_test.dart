@@ -1,4 +1,4 @@
-import 'package:expense_tracker/classes/recurring_transaction.dart';
+import 'package:mizanaa/classes/recurring_transaction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

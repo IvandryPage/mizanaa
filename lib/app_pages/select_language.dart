@@ -1,8 +1,8 @@
-import 'package:expense_tracker/classes/constants.dart';
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
-import 'package:expense_tracker/localization/language.dart';
-import 'package:expense_tracker/localization/methods.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:mizanaa/classes/constants.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/localization/language.dart';
+import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';

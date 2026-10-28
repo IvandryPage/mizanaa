@@ -1,6 +1,6 @@
-import 'package:expense_tracker/classes/category_item.dart';
-import 'package:expense_tracker/database_management/category_repository.dart';
-import 'package:expense_tracker/utils/uuid.dart';
+import 'package:mizanaa/classes/category_item.dart';
+import 'package:mizanaa/database_management/category_repository.dart';
+import 'package:mizanaa/utils/uuid.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

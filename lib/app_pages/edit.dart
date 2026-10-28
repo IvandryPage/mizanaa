@@ -1,7 +1,7 @@
-import 'package:expense_tracker/classes/app_bar.dart';
-import 'package:expense_tracker/classes/constants.dart';
-import 'package:expense_tracker/classes/input_model.dart';
-import 'package:expense_tracker/localization/methods.dart';
+import 'package:mizanaa/classes/app_bar.dart';
+import 'package:mizanaa/classes/constants.dart';
+import 'package:mizanaa/classes/input_model.dart';
+import 'package:mizanaa/localization/methods.dart';
 import 'package:flutter/material.dart';
 import 'input.dart';
 

@@ -1,4 +1,4 @@
-import 'package:expense_tracker/services/exchange_rate_service.dart';
+import 'package:mizanaa/services/exchange_rate_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

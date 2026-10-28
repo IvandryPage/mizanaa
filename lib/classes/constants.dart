@@ -1,4 +1,4 @@
-import 'package:expense_tracker/database_management/shared_preferences_services.dart';
+import 'package:mizanaa/database_management/shared_preferences_services.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'category_item.dart';
