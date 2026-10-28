@@ -33,8 +33,7 @@ class AuthService {
     switch (e.code) {
       case GoogleSignInExceptionCode.clientConfigurationError:
       case GoogleSignInExceptionCode.providerConfigurationError:
-        base +=
-            ' Periksa SHA-1/SHA-256 di Firebase, GOOGLE_SERVER_CLIENT_ID (harus Web client ID), dan provider Google di Authentication.';
+        base += ' Periksa SHA-1/SHA-256 di Firebase, GOOGLE_SERVER_CLIENT_ID (harus Web client ID), dan provider Google di Authentication.';
         break;
       case GoogleSignInExceptionCode.unknownError:
       case GoogleSignInExceptionCode.uiUnavailable:
@@ -96,6 +95,7 @@ class AuthService {
       final credential = GoogleAuthProvider.credential(idToken: idToken);
       await _auth.signInWithCredential(credential);
     } on GoogleSignInException catch (error) {
+      debugPrint('[google] sign-in exception code=${error.code.name}');
       if (error.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthFailure('Google sign-in was canceled.');
       }
@@ -112,7 +112,8 @@ class AuthService {
     final serverClientId = DefaultFirebaseOptions.googleServerClientId;
     if (serverClientId.isEmpty) {
       debugPrint(
-          "[google] GOOGLE_SERVER_CLIENT_ID kosong; ID token mungkin tidak tersedia");
+        "[google] GOOGLE_SERVER_CLIENT_ID kosong; ID token mungkin tidak tersedia",
+      );
     }
     await GoogleSignIn.instance.initialize(
       serverClientId: serverClientId.isEmpty ? null : serverClientId,

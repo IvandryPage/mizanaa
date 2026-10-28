@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_login/flutter_login.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:mizanaa/services/auth/auth_service.dart';
 import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/services/auth/auth_service.dart';
 
 class SignIn extends StatelessWidget {
   const SignIn({
@@ -18,6 +18,8 @@ class SignIn extends StatelessWidget {
   final VoidCallback? onAttemptFinished;
   final VoidCallback? onAnimationCompleted;
 
+  static BuildContext? _lastContext;
+
   Future<String?> _authenticateUser(LoginData data) async {
     onAttempt?.call();
     try {
@@ -28,20 +30,20 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      final ctx = _lastContext;
-      if (ctx == null) return failure.message;
-      return getTranslated(ctx, failure.message) ?? failure.message;
+      final context = _lastContext;
+      return context == null
+          ? failure.message
+          : getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Email sign-in failed: $error');
       onAttemptFinished?.call();
-      final ctx = _lastContext;
-      if (ctx == null) return 'Sign-in failed. Please try again.';
-      return getTranslated(ctx, 'Sign-in failed. Please try again.') ??
-          'Sign-in failed. Please try again.';
+      const message = 'Sign-in failed. Please try again.';
+      final context = _lastContext;
+      return context == null
+          ? message
+          : getTranslated(context, message) ?? message;
     }
   }
-
-  static BuildContext? _lastContext;
 
   Future<String?> _signUpUser(SignupData data) async {
     onAttempt?.call();
@@ -53,16 +55,18 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      final ctx = _lastContext;
-      if (ctx == null) return failure.message;
-      return getTranslated(ctx, failure.message) ?? failure.message;
+      final context = _lastContext;
+      return context == null
+          ? failure.message
+          : getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Email sign-up failed: $error');
       onAttemptFinished?.call();
-      final ctx = _lastContext;
-      if (ctx == null) return 'Registration failed. Please try again.';
-      return getTranslated(ctx, 'Registration failed. Please try again.') ??
-          'Registration failed. Please try again.';
+      const message = 'Registration failed. Please try again.';
+      final context = _lastContext;
+      return context == null
+          ? message
+          : getTranslated(context, message) ?? message;
     }
   }
 
@@ -71,15 +75,17 @@ class SignIn extends StatelessWidget {
       await AuthService.instance.sendPasswordResetEmail(email);
       return null;
     } on AuthFailure catch (failure) {
-      final ctx = _lastContext;
-      if (ctx == null) return failure.message;
-      return getTranslated(ctx, failure.message) ?? failure.message;
+      final context = _lastContext;
+      return context == null
+          ? failure.message
+          : getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Password reset failed: $error');
-      final ctx = _lastContext;
-      if (ctx == null) return 'Could not send the reset email. Please try again.';
-      return getTranslated(ctx, 'Could not send the reset email. Please try again.') ??
-          'Could not send the reset email. Please try again.';
+      const message = 'Could not send the reset email. Please try again.';
+      final context = _lastContext;
+      return context == null
+          ? message
+          : getTranslated(context, message) ?? message;
     }
   }
 
@@ -90,25 +96,27 @@ class SignIn extends StatelessWidget {
       return null;
     } on AuthFailure catch (failure) {
       onAttemptFinished?.call();
-      final ctx = _lastContext;
-      if (ctx == null) return failure.message;
-      return getTranslated(ctx, failure.message) ?? failure.message;
+      final context = _lastContext;
+      return context == null
+          ? failure.message
+          : getTranslated(context, failure.message) ?? failure.message;
     } catch (error) {
       debugPrint('Google sign-in failed: $error');
       onAttemptFinished?.call();
-      final ctx = _lastContext;
-      if (ctx == null) return 'Google sign-in failed.';
-      return getTranslated(ctx, 'Google sign-in failed.') ?? 'Google sign-in failed.';
+      const message = 'Google sign-in failed. Please try again.';
+      final context = _lastContext;
+      return context == null
+          ? message
+          : getTranslated(context, message) ?? message;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     _lastContext = context;
-    final inputBorder = BorderRadius.vertical(
-      bottom: const Radius.circular(10),
-      top: const Radius.circular(20),
-    );
+    final colors = Theme.of(context).colorScheme;
+    final inputRadius = BorderRadius.circular(12);
+    final accent = const Color(0xFF28736B);
 
     return Stack(
       children: [
@@ -123,11 +131,11 @@ class SignIn extends StatelessWidget {
             userHint: 'Email',
             passwordHint: 'Password',
             confirmPasswordHint: 'Confirm password',
-            loginButton: 'LOG IN',
-            signupButton: 'REGISTER',
+            loginButton: 'Sign in',
+            signupButton: 'Create account',
             forgotPasswordButton: 'Forgot password?',
-            recoverPasswordButton: 'SEND RESET EMAIL',
-            goBackButton: 'GO BACK',
+            recoverPasswordButton: 'Send reset link',
+            goBackButton: 'Back',
             confirmPasswordError: 'Passwords do not match.',
             recoverPasswordDescription:
                 'Enter your account email and we will send you a reset link.',
@@ -136,78 +144,73 @@ class SignIn extends StatelessWidget {
           loginProviders: <LoginProvider>[
             LoginProvider(
               icon: FontAwesomeIcons.google,
-              label: 'Google',
+              label: 'Continue with Google',
               callback: _signInWithGoogle,
             ),
           ],
           theme: LoginTheme(
-            logoWidth: 0.6,
-            primaryColor: Colors.teal,
-            accentColor: Colors.yellow,
-            errorColor: Colors.deepOrange,
-            titleStyle: const TextStyle(
-              color: Colors.greenAccent,
-              fontFamily: 'Quicksand',
-              letterSpacing: 4,
+            logoWidth: 0.46,
+            primaryColor: accent,
+            accentColor: const Color(0xFFD5A64A),
+            errorColor: const Color(0xFFB54747),
+            titleStyle: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.w700,
+              fontSize: 24,
             ),
-            bodyStyle: const TextStyle(
-              fontStyle: FontStyle.italic,
-              decoration: TextDecoration.underline,
-            ),
-            textFieldStyle: const TextStyle(
-              color: Colors.orange,
-              shadows: [Shadow(color: Colors.yellow, blurRadius: 2)],
-            ),
+            bodyStyle: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
+            textFieldStyle: TextStyle(color: colors.onSurface, fontSize: 16),
             buttonStyle: const TextStyle(
-              fontWeight: FontWeight.w800,
-              color: Colors.yellow,
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
             ),
             cardTheme: CardTheme(
-              color: Colors.yellow.shade100,
-              elevation: 5,
-              margin: const EdgeInsets.only(top: 15),
-              shape: ContinuousRectangleBorder(
-                borderRadius: BorderRadius.circular(100),
+              color: colors.surface,
+              elevation: 1,
+              margin: const EdgeInsets.only(top: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
             inputTheme: InputDecorationTheme(
               filled: true,
-              fillColor: Colors.purple.withValues(alpha: 0.1),
-              contentPadding: EdgeInsets.zero,
-              errorStyle: const TextStyle(
-                backgroundColor: Colors.orange,
-                color: Colors.white,
+              fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 13,
               ),
-              labelStyle: const TextStyle(fontSize: 12),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.blue.shade700, width: 4),
-                borderRadius: inputBorder,
+              errorStyle: TextStyle(color: colors.error, fontSize: 12),
+              labelStyle: TextStyle(color: colors.onSurfaceVariant),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: inputRadius,
+                borderSide: BorderSide(color: colors.outlineVariant),
               ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.blue.shade400, width: 5),
-                borderRadius: inputBorder,
+              focusedBorder: OutlineInputBorder(
+                borderRadius: inputRadius,
+                borderSide: BorderSide(color: accent, width: 1.5),
               ),
-              errorBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.red.shade700, width: 7),
-                borderRadius: inputBorder,
+              errorBorder: OutlineInputBorder(
+                borderRadius: inputRadius,
+                borderSide: BorderSide(color: colors.error),
               ),
-              focusedErrorBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.red.shade400, width: 8),
-                borderRadius: inputBorder,
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: inputRadius,
+                borderSide: BorderSide(color: colors.error, width: 1.5),
               ),
-              disabledBorder: UnderlineInputBorder(
-                borderSide: const BorderSide(color: Colors.grey, width: 5),
-                borderRadius: inputBorder,
+              disabledBorder: OutlineInputBorder(
+                borderRadius: inputRadius,
+                borderSide: BorderSide(color: colors.outlineVariant),
               ),
             ),
             buttonTheme: LoginButtonTheme(
-              splashColor: Colors.purple,
-              backgroundColor: Colors.pinkAccent,
-              highlightColor: Colors.lightGreen,
-              elevation: 9,
-              highlightElevation: 6,
-              shape: BeveledRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+              backgroundColor: accent,
+              splashColor: Colors.white.withValues(alpha: 0.14),
+              highlightColor: const Color(0xFF1E5D57),
+              elevation: 1,
+              highlightElevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
           ),
@@ -219,14 +222,14 @@ class SignIn extends StatelessWidget {
             bottom: 16,
             child: SafeArea(
               child: Material(
-                color: Colors.red.shade700,
-                borderRadius: BorderRadius.circular(8),
+                color: colors.error,
+                borderRadius: BorderRadius.circular(10),
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    error!,
-                    style: const TextStyle(color: Colors.white),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
                   ),
+                  child: Text(error!, style: TextStyle(color: colors.onError)),
                 ),
               ),
             ),
