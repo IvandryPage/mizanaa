@@ -87,6 +87,10 @@ class _AuthGateState extends State<AuthGate> {
     final generation = ++_generation;
 
     if (user == null) {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true)
+            .popUntil((route) => route.isFirst);
+      }
       final previousUid = _activeUid;
       _activeUid = null;
       if (previousUid != null && mounted) {
@@ -125,6 +129,10 @@ class _AuthGateState extends State<AuthGate> {
     final previousUid = _activeUid ?? sharedPrefs.lastAuthUid;
     var cleanupFailed = false;
     if (previousUid != null && previousUid != user.uid) {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true)
+            .popUntil((route) => route.isFirst);
+      }
       try {
         await SyncService.instance.stop();
         await LocalDataReset.clearForSignOut(previousUid);
