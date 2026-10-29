@@ -6,6 +6,7 @@ import 'package:mizanaa/localization/language.dart';
 import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/utils/icon_options.dart';
 import 'package:mizanaa/models/input_model.dart';
+import 'package:mizanaa/utils/money.dart';
 
 Color green = Color.fromRGBO(57, 157, 3, 1),
     red = Color.fromRGBO(217, 89, 89, 1),
@@ -81,12 +82,17 @@ List<Color> chartPieColors = [
   Color.fromRGBO(225, 123, 66, 1),
 ];
 
-String format(double number) =>
-    NumberFormat("#,###,###,###,###,###.##", "en_US").format(number);
+String format(double number) {
+  final digits = Money.minorUnits(Money.currentCurrencyCode());
+  final decimal = digits == 0 ? '' : '.${List.filled(digits, '#').join()}';
+  final pattern = '#,###,###,###,###,###$decimal';
+  return NumberFormat(pattern, 'en_US').format(number);
+}
 
 String formatCurrency(double number, {String? locale}) =>
     NumberFormat.simpleCurrency(
       locale: locale ?? sharedPrefs.appCurrency,
+      decimalDigits: Money.minorUnits(Money.currentCurrencyCode()),
     ).format(number);
 
 String currencyCodeFromLocale(String appCurrency) {

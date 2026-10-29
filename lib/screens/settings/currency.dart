@@ -31,9 +31,7 @@ class Currency extends StatelessWidget {
                   onPressed: () => Navigator.pop(context)),
             )
           ]),
-      body: ChangeNotifierProvider<OnCurrencySelected>(
-          create: (context) => OnCurrencySelected(),
-          builder: (context, widget) => ListView.builder(
+      body: ListView.builder(
               itemCount: languageList.length + 1,
               itemBuilder: (context, index) {
                 if (index == languageList.length) {
@@ -49,9 +47,13 @@ class Currency extends StatelessWidget {
                 }
                 return GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    context.read<OnCurrencySelected>().onCurrencySelected(
-                        '${languageList[index].languageCode}_${languageList[index].countryCode}');
+                  onTap: () async {
+                    final inputModelList = context.read<InputModelList>();
+                    await context
+                        .read<OnCurrencySelected>()
+                        .onCurrencySelected(
+                            '${languageList[index].languageCode}_${languageList[index].countryCode}');
+                    inputModelList.changeInputModelList();
                   },
                   child: Column(
                     children: [
@@ -100,7 +102,7 @@ class Currency extends StatelessWidget {
                     ],
                   ),
                 );
-              })),
+              }),
     );
   }
 }

@@ -6,9 +6,7 @@ import 'package:mizanaa/utils/money.dart';
 import 'package:mizanaa/widgets/dropdown_box.dart';
 import 'package:mizanaa/models/input_model.dart';
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
-import 'package:mizanaa/data/local/sqflite_services.dart';
 import 'package:mizanaa/localization/methods.dart';
-import 'package:mizanaa/services/exchange_rate_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -143,12 +141,12 @@ class DateDisplay extends StatelessWidget {
 
 class ShowMoneyFrame extends StatelessWidget {
   final String type;
-  final MoneyDisplay typeValue, balance;
+  final double typeValue, balance;
   const ShowMoneyFrame(this.type, this.typeValue, this.balance, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    Widget rowFrame(String typeName, MoneyDisplay display) {
+    Widget rowFrame(String typeName, double value) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -158,11 +156,11 @@ class ShowMoneyFrame extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              display.text,
+              formatCurrency(value),
               style: GoogleFonts.aBeeZee(
-                fontSize: display.text.length > 22
+                fontSize: format(value).length > 22
                     ? 14.sp
-                    : display.text.length > 17
+                    : format(value).length > 17
                     ? 15.sp
                     : 17.sp,
               ),
@@ -284,12 +282,11 @@ class _ShowDetailsState extends State<ShowDetails> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<OnCurrencySelected>();
     late Map<String, double> chartDataMap;
-    return ValueListenableBuilder<int>(
-      valueListenable: ExchangeRateService.instance.ratesVersion,
-      builder: (context, _, __) => FutureBuilder<List<InputModel>>(
+    return FutureBuilder<List<InputModel>>(
       initialData: [],
-      future: DB.inputModelList(),
+      future: Money.loadConvertedTransactions(),
       builder:
           (BuildContext context, AsyncSnapshot<List<InputModel>> snapshot) {
             connectionUI(snapshot);
@@ -299,7 +296,7 @@ class _ShowDetailsState extends State<ShowDetails> {
             if (snapshot.data == null) {
               return ShowNullDetail(0, chartDataNull, widget.type, true);
             } else {
-              double balance = 0;
+              double income = 0, expense = 0, balance = 0;
 
               List<InputModel> allTransactions = filterData(
                 context,
@@ -307,43 +304,40 @@ class _ShowDetailsState extends State<ShowDetails> {
                 widget.selectedDate,
               );
 
-              final targetCode = currencyCodeFromLocale(
-                sharedPrefs.appCurrency,
-              );
-              final incomeDisplays = <MoneyDisplay>[];
-              final expenseDisplays = <MoneyDisplay>[];
-              for (final transaction in allTransactions) {
-                final display = Money.display(
-                  transaction.amount ?? 0,
-                  transaction.currencyCode,
-                );
-                if (transaction.type == 'Income') {
-                  incomeDisplays.add(display);
-                } else {
-                  expenseDisplays.add(display);
-                }
-                transaction.amount = display.amount;
-                transaction.currencyCode = targetCode;
-              }
-              final incomeDisplay = Money.combine(incomeDisplays);
-              final expenseDisplay = Money.combine(expenseDisplays);
-              final balanceDisplay =
-                  incomeDisplay.rateAvailable && expenseDisplay.rateAvailable
-                  ? Money.display(
-                      incomeDisplay.amount - expenseDisplay.amount,
-                      null,
-                    )
-                  : const MoneyDisplay(
-                      amount: 0,
-                      text: '—',
-                      numericText: '—',
-                      converted: false,
-                      rateAvailable: false,
-                      code: '—',
-                    );
-              balance = balanceDisplay.amount;
-
               if (allTransactions.isNotEmpty) {
+                //prepare for MoneyFrame
+
+                List<double?> incomeList = [], expenseList = [];
+                incomeList = allTransactions
+                    .map((data) {
+                      if (data.type == 'Income') {
+                        return data.amount;
+                      }
+                    })
+                    .where((element) => element != null)
+                    .toList();
+
+                expenseList = allTransactions
+                    .map((data) {
+                      if (data.type == 'Expense') {
+                        return data.amount;
+                      }
+                    })
+                    .where((element) => element != null)
+                    .toList();
+
+                if (incomeList.isNotEmpty) {
+                  for (int i = 0; i < incomeList.length; i++) {
+                    income = income + incomeList[i]!;
+                  }
+                }
+                if (expenseList.isNotEmpty) {
+                  for (int i = 0; i < expenseList.length; i++) {
+                    expense = expense + expenseList[i]!;
+                  }
+                }
+                balance = income - expense;
+
                 // prepare for InExDetails
                 if (widget.type == 'Income') {
                   allTransactions = allTransactions
@@ -441,12 +435,12 @@ class _ShowDetailsState extends State<ShowDetails> {
                 }
                 return Column(
                   children: [
-                    const RateNotice(),
                     ShowMoneyFrame(
                       widget.type,
-                      widget.type == 'Income' ? incomeDisplay : expenseDisplay,
-                      balanceDisplay,
+                      widget.type == 'Income' ? income : expense,
+                      balance,
                     ),
+                    const UnconvertedNotice(),
                     SizedBox(
                       height: 290.h,
                       child: ChartPie(transactionsSorted),
@@ -461,7 +455,6 @@ class _ShowDetailsState extends State<ShowDetails> {
               }
             }
           },
-        ),
     );
   }
 }
@@ -482,11 +475,7 @@ class ShowNullDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ShowMoneyFrame(
-          type,
-          Money.display(0, null),
-          Money.display(balanceValue, null),
-        ),
+        ShowMoneyFrame(type, 0, balanceValue),
         SizedBox(
           height: 360.h,
           child: connection == false ? null : ChartPie(chartData!),
@@ -555,7 +544,7 @@ class CategoryDetails extends StatelessWidget {
               flex: 0,
               child: Text(
                 // '${this.color!.red},' + '${this.color!.green},' + '${this.color!.blue},',
-                Money.display(amount, null).text,
+                formatCurrency(amount),
                 style: GoogleFonts.aBeeZee(fontSize: 20.sp),
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,

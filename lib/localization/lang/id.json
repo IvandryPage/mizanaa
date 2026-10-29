@@ -226,5 +226,6 @@
   "No account is signed in.": "Tidak ada akun yang masuk.",
   "Rate unavailable, showing original amount": "Kurs tidak tersedia, menampilkan jumlah asli",
   "Rates as of": "Kurs per",
-  "Exchange rates by ExchangeRate-API": "Kurs mata uang oleh ExchangeRate-API"
+  "Exchange rates by ExchangeRate-API": "Kurs mata uang oleh ExchangeRate-API",
+  "Rate unavailable, some amounts are shown in their original currency": "Kurs tidak tersedia, beberapa jumlah ditampilkan dalam mata uang aslinya"
 }

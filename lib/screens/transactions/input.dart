@@ -38,8 +38,6 @@ InputModel model = InputModel();
 PanelController _pc = PanelController();
 late TextEditingController _amountController;
 FocusNode? amountFocusNode, descriptionFocusNode;
-double? _originalAmount;
-String? _originalCurrencyCode;
 String? _originalAmountText;
 
 class AddInput extends StatefulWidget {
@@ -236,8 +234,6 @@ class AddEditInput extends StatelessWidget {
   Widget build(BuildContext context) {
     if (inputModel != null) {
       model = inputModel!;
-      _originalAmount = inputModel!.amount;
-      _originalCurrencyCode = inputModel!.currencyCode;
       defaultCategory = categoryItem(
         categoryIcon!,
         model.category!,
@@ -255,7 +251,6 @@ class AddEditInput extends StatelessWidget {
       create: (context) => ChangeCategoryA(),
       child: ListView(
         children: [
-          if (inputModel != null) const RateNotice(),
           AmountCard(),
           SizedBox(height: 16.h),
           Container(
@@ -300,11 +295,10 @@ class _AmountCardState extends State<AmountCard> {
   void initState() {
     super.initState();
     amountFocusNode = FocusNode();
-    final display = Money.display(model.amount ?? 0, model.currencyCode);
-    _originalAmountText = display.numericText;
     _amountController = TextEditingController(
-      text: model.id == null ? '' : display.numericText,
+      text: model.id == null ? '' : format(model.amount ?? 0),
     );
+    _originalAmountText = _amountController.text;
   }
   // @override
   // void dispose(){
@@ -642,7 +636,7 @@ class _DateCardState extends State<DateCard> {
 void _applyRateMetadata(InputModel model) {
   final storedCode = model.currencyCode;
   final sourceCode = (storedCode == null || storedCode.trim().isEmpty)
-      ? currencyCodeFromLocale(sharedPrefs.appCurrency)
+      ? Money.currentCurrencyCode()
       : storedCode;
   final rate = ExchangeRateService.instance.rateBetween(sourceCode, 'USD');
   if (rate != null) {
@@ -658,23 +652,17 @@ void _applyRateMetadata(InputModel model) {
   }
 }
 
-void saveInputFunc(BuildContext context, bool saveFunction) {
+Future<void> saveInputFunc(BuildContext context, bool saveFunction) async {
   final enteredAmount = _amountController.text.isEmpty
       ? 0.0
       : double.parse(_amountController.text.replaceAll(',', ''));
-  final appCurrencyCode = currencyCodeFromLocale(sharedPrefs.appCurrency);
+  final appCurrencyCode = Money.currentCurrencyCode();
+  model.description = _DescriptionCardState.descriptionController.text;
 
-  if (model.id != null && _amountController.text == _originalAmountText) {
-    model.amount = _originalAmount ?? model.amount;
-    model.currencyCode = _originalCurrencyCode;
-  } else {
+  if (saveFunction) {
     model.amount = enteredAmount;
     model.currencyCode = appCurrencyCode;
-  }
-
-  _applyRateMetadata(model);
-  model.description = _DescriptionCardState.descriptionController.text;
-  if (saveFunction) {
+    _applyRateMetadata(model);
     DB.insert(model);
     final savedType = model.type;
     model = InputModel(type: savedType);
@@ -684,7 +672,37 @@ void saveInputFunc(BuildContext context, bool saveFunction) {
     }
     customToast(context, 'Data has been saved');
   } else {
-    DB.update(model);
+    InputModel? original;
+    if (model.id != null && _amountController.text == _originalAmountText) {
+      final rows = await DB.inputModelList();
+      for (final row in rows) {
+        if (row.id == model.id) {
+          original = row;
+          break;
+        }
+      }
+    }
+
+    final target = original ?? model;
+    if (original != null) {
+      original.type = model.type;
+      original.category = model.category;
+      original.categoryId = model.categoryId;
+      original.description = model.description;
+      original.date = model.date;
+      original.time = model.time;
+      original.latitude = model.latitude;
+      original.longitude = model.longitude;
+      original.placeName = model.placeName;
+      original.placeId = model.placeId;
+      original.color = model.color;
+    } else {
+      model.amount = enteredAmount;
+      model.currencyCode = appCurrencyCode;
+      _applyRateMetadata(model);
+    }
+
+    await DB.update(target);
     Navigator.pop(context);
     customToast(
       context,

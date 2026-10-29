@@ -11,11 +11,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
 
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:mizanaa/data/local/sqflite_services.dart';
 
 import 'package:mizanaa/localization/app_localization.dart';
+import 'package:mizanaa/state/provider.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -89,7 +91,15 @@ Future<void> main() async {
         return;
       }
 
-      runApp(const MyApp());
+      runApp(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => OnCurrencySelected()),
+            ChangeNotifierProvider(create: (_) => InputModelList()),
+          ],
+          child: const MyApp(),
+        ),
+      );
     },
     (error, stack) {
       debugPrint('[zone] Uncaught: $error\n$stack');

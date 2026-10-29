@@ -5,10 +5,8 @@ import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/utils/constants.dart';
 import 'package:mizanaa/utils/money.dart';
 import 'package:mizanaa/widgets/custom_toast.dart';
-import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:mizanaa/data/local/sqflite_services.dart';
 import 'package:mizanaa/localization/methods.dart';
-import 'package:mizanaa/services/exchange_rate_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_swipe_action_cell/core/cell.dart';
@@ -21,6 +19,8 @@ import 'dart:io' show Platform;
 import 'package:mizanaa/models/input_model.dart';
 import 'package:mizanaa/screens/transactions/edit.dart';
 import 'package:mizanaa/screens/transactions/recurring_transactions.dart';
+import 'package:mizanaa/state/provider.dart';
+import 'package:provider/provider.dart';
 
 class Calendar extends StatelessWidget {
   const Calendar({super.key});
@@ -117,10 +117,7 @@ class _CalendarBodyState extends State<CalendarBody> {
         colorCategory = transactions[index].type == 'Income'
             ? Colors.lightGreen
             : red;
-        final displayedAmount = Money.display(
-          transactions[index].amount ?? 0,
-          transactions[index].currencyCode,
-        );
+        final displayedAmount = formatCurrency(transactions[index].amount ?? 0);
         final isRtl =
             Directionality.of(context) ==
             TextDirection.rtl; // ignore: undefined_getter
@@ -238,9 +235,9 @@ class _CalendarBodyState extends State<CalendarBody> {
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerEnd,
                               child: Text(
-                                displayedAmount.text,
+                                displayedAmount,
                                 style: GoogleFonts.aBeeZee(
-                                  fontSize: displayedAmount.text.length > 15
+                                  fontSize: displayedAmount.length > 15
                                       ? 16.sp
                                       : 17.sp,
                                 ),
@@ -276,9 +273,10 @@ class _CalendarBodyState extends State<CalendarBody> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<OnCurrencySelected>();
     return FutureBuilder<List<InputModel>>(
       initialData: [],
-      future: DB.inputModelList(),
+      future: Money.loadConvertedTransactions(),
       builder: (context, snapshot) {
         connectionUI(snapshot);
         Map<String, List<InputModel>> map = {};
@@ -358,9 +356,7 @@ class _CalendarBodyState extends State<CalendarBody> {
           });
         }
 
-        return ValueListenableBuilder<int>(
-          valueListenable: ExchangeRateService.instance.ratesVersion,
-          builder: (context, _, __) => SingleChildScrollView(
+        return SingleChildScrollView(
           child: Column(
             children: [
               TableCalendar<InputModel>(
@@ -456,17 +452,21 @@ class _CalendarBodyState extends State<CalendarBody> {
                 pageJumpingEnabled: true,
               ),
               SizedBox(height: 4.h),
-              const RateNotice(),
               ValueListenableBuilder<List<InputModel>>(
                 valueListenable: _selectedEvents,
                 builder: (context, value, _) {
-                  return Column(children: [Balance(value), buildEvents(value)]);
+                  return Column(
+                    children: [
+                      Balance(value),
+                      const UnconvertedNotice(),
+                      buildEvents(value),
+                    ],
+                  );
                 },
               ),
               SizedBox(height: 16.h),
             ],
           ),
-        ),
         );
       },
     );
@@ -502,32 +502,18 @@ class Balance extends StatefulWidget {
 class _BalanceState extends State<Balance> {
   @override
   Widget build(BuildContext context) {
-    final incomeItems = <MoneyDisplay>[];
-    final expenseItems = <MoneyDisplay>[];
+    double income = 0, expense = 0, balance = 0;
     if (widget.events != null) {
       for (int i = 0; i < widget.events!.length; i++) {
-        final event = widget.events![i];
-        final display = Money.display(event.amount ?? 0, event.currencyCode);
-        if (event.type == 'Income') {
-          incomeItems.add(display);
+        if (widget.events![i].type == 'Income') {
+          income = income + (widget.events![i].amount ?? 0);
         } else {
-          expenseItems.add(display);
+          expense = expense + (widget.events![i].amount ?? 0);
         }
+        balance = income - expense;
       }
     }
-    final income = Money.combine(incomeItems);
-    final expense = Money.combine(expenseItems);
-    final balance = income.rateAvailable && expense.rateAvailable
-        ? Money.display(income.amount - expense.amount, null)
-        : const MoneyDisplay(
-            amount: 0,
-            text: '—',
-            numericText: '—',
-            converted: false,
-            rateAvailable: false,
-            code: '—',
-          );
-    Widget summaryFrame(String type, MoneyDisplay display, color) => Expanded(
+    Widget summaryFrame(String type, double amount, color) => Expanded(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -548,7 +534,7 @@ class _BalanceState extends State<Balance> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              display.text,
+              formatCurrency(amount.toDouble()),
               style: GoogleFonts.aBeeZee(
                 color: color,
                 fontSize: 16.sp,
@@ -569,9 +555,7 @@ class _BalanceState extends State<Balance> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: summaryFrame('INCOME', income, Colors.lightGreen),
-            ),
+            Expanded(child: summaryFrame('INCOME', income, Colors.lightGreen)),
             SizedBox(width: 6.w),
             Expanded(child: summaryFrame('EXPENSE', expense, red)),
             SizedBox(width: 6.w),

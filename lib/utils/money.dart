@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
+import 'package:mizanaa/data/local/sqflite_services.dart';
+import 'package:mizanaa/localization/language.dart';
 import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/models/input_model.dart';
 import 'package:mizanaa/services/exchange_rate_service.dart';
-import 'package:mizanaa/utils/constants.dart';
 
 class MoneyDisplay {
   final double amount;
@@ -25,6 +27,20 @@ class MoneyDisplay {
 }
 
 class Money {
+  static bool hasUnconverted = false;
+  static Future<void>? _initFuture;
+
+  static String currentCurrencyCode() {
+    final appCurrency = sharedPrefs.appCurrency;
+    for (final language in Language.languageList) {
+      if ('${language.languageCode}_${language.countryCode}' == appCurrency) {
+        return language.currencyCode;
+      }
+    }
+    return NumberFormat.simpleCurrency(locale: appCurrency).currencyName ??
+        appCurrency;
+  }
+
   static int minorUnits(String code) {
     switch (code.toUpperCase()) {
       case 'IDR':
@@ -35,6 +51,50 @@ class Money {
       default:
         return 2;
     }
+  }
+
+  static Future<void> _ensureInitialized() async {
+    _initFuture ??= ExchangeRateService.instance.init();
+    await _initFuture;
+  }
+
+  static double? convertAmount(double amount, String? from, String to) {
+    final fromCode = from?.trim();
+    if (fromCode == null || fromCode.isEmpty) {
+      return amount;
+    }
+    if (fromCode.toUpperCase() == to.toUpperCase()) {
+      return amount;
+    }
+    final rate = ExchangeRateService.instance.rateBetween(fromCode, to);
+    if (rate == null) {
+      return null;
+    }
+    return amount * rate;
+  }
+
+  static Future<List<InputModel>> loadConvertedTransactions() async {
+    hasUnconverted = false;
+    await _ensureInitialized();
+    final rows = await DB.inputModelList();
+    final targetCode = currentCurrencyCode();
+    return rows.map((row) {
+      final converted = convertAmount(
+        row.amount ?? 0,
+        row.currencyCode,
+        targetCode,
+      );
+      final copy = InputModel.fromMap(row.toMap());
+      if (converted == null) {
+        copy.amount = row.amount ?? 0;
+        copy.currencyCode = row.currencyCode;
+        hasUnconverted = true;
+      } else {
+        copy.amount = converted;
+        copy.currencyCode = targetCode;
+      }
+      return copy;
+    }).toList();
   }
 
   static double _round(double value, int digits) {
@@ -62,7 +122,7 @@ class Money {
 
   static MoneyDisplay display(double amount, String? fromCode) {
     final locale = sharedPrefs.appCurrency;
-    final targetCode = currencyCodeFromLocale(locale);
+    final targetCode = currentCurrencyCode();
     final source = (fromCode == null || fromCode.trim().isEmpty)
         ? targetCode
         : fromCode.trim().toUpperCase();
@@ -151,38 +211,22 @@ class Money {
   }
 }
 
-class RateNotice extends StatelessWidget {
-  const RateNotice({super.key});
+class UnconvertedNotice extends StatelessWidget {
+  const UnconvertedNotice({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final service = ExchangeRateService.instance;
-    String? message;
-
-    if (!service.hasCache) {
-      message =
-          getTranslated(
-            context,
-            'Rate unavailable, showing original amount',
-          ) ??
-          'Rate unavailable, showing original amount';
-    } else if (!service.isFresh) {
-      final asOf = service.rateAsOfLabel;
-      if (asOf != null) {
-        final prefix =
-            getTranslated(context, 'Rates as of') ?? 'Rates as of';
-        message = '$prefix $asOf';
-      }
-    }
-
-    if (message == null) {
+    if (!Money.hasUnconverted) {
       return const SizedBox.shrink();
     }
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Text(
-        message,
+        getTranslated(
+              context,
+              'Rate unavailable, some amounts are shown in their original currency',
+            ) ??
+            'Rate unavailable, some amounts are shown in their original currency',
         textAlign: TextAlign.center,
         style: const TextStyle(
           fontSize: 11,

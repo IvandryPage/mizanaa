@@ -204,5 +204,6 @@
   "No account is signed in.": "لا يوجد حساب مسجّل الدخول.",
   "Rate unavailable, showing original amount": "سعر الصرف غير متاح، يتم عرض المبلغ الأصلي",
   "Rates as of": "أسعار الصرف اعتبارًا من",
-  "Exchange rates by ExchangeRate-API": "أسعار الصرف بواسطة ExchangeRate-API"
+  "Exchange rates by ExchangeRate-API": "أسعار الصرف بواسطة ExchangeRate-API",
+  "Rate unavailable, some amounts are shown in their original currency": "سعر الصرف غير متاح، يتم عرض بعض المبالغ بعملتها الأصلية"
 }
