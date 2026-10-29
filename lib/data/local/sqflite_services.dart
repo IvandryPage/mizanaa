@@ -375,7 +375,6 @@ abstract class DB {
     data['created_at'] = model.createdAt ?? now;
     data['updated_at'] = now;
     data['dirty'] = 1;
-    data['base_amount'] = model.baseAmount ?? model.amount;
 
     final id = await _db!.insert(
       'input',
@@ -409,9 +408,6 @@ abstract class DB {
       } else {
         data['occurred_at'] = occurredAt;
       }
-    }
-    if (data['base_amount'] == null && model.amount != null) {
-      data['base_amount'] = model.amount;
     }
     data['updated_at'] = isoNowUtc();
     data['dirty'] = 1;

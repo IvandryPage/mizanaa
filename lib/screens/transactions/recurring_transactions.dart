@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/utils/constants.dart';
+import 'package:mizanaa/utils/money.dart';
 import 'package:mizanaa/models/recurring_transaction.dart';
 import 'package:mizanaa/data/local/category_repository.dart';
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
@@ -353,7 +354,7 @@ class _RecurringTransactionsPageState extends State<RecurringTransactionsPage> {
                         return ListTile(
                           title: Text(schedule.category),
                           subtitle: Text(
-                            '${_dueLabel(occurrence)} · ${formatCurrency(schedule.amount)}',
+                            '${_dueLabel(occurrence)} · ${Money.display(schedule.amount, null).text}',
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -403,7 +404,7 @@ class _RecurringTransactionsPageState extends State<RecurringTransactionsPage> {
                     ),
                     title: Text(schedule.category),
                     subtitle: Text(
-                      '${formatCurrency(schedule.amount)} · ${getTranslated(context, 'Day of month') ?? 'Day of month'} ${schedule.dayOfMonth} · ${TimeOfDay(hour: schedule.reminderHour, minute: schedule.reminderMinute).format(context)}',
+                      '${Money.display(schedule.amount, null).text} · ${getTranslated(context, 'Day of month') ?? 'Day of month'} ${schedule.dayOfMonth} · ${TimeOfDay(hour: schedule.reminderHour, minute: schedule.reminderMinute).format(context)}',
                     ),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) {

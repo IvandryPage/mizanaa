@@ -223,5 +223,8 @@
   "Google sign-in did not return a valid ID token.": "Google sign-in did not return a valid ID token.",
   "Google re-authentication did not return a valid ID token.": "Google re-authentication did not return a valid ID token.",
   "No email account is signed in.": "No email account is signed in.",
-  "No account is signed in.": "No account is signed in."
+  "No account is signed in.": "No account is signed in.",
+  "Rate unavailable, showing original amount": "Rate unavailable, showing original amount",
+  "Rates as of": "Rates as of",
+  "Exchange rates by ExchangeRate-API": "Exchange rates by ExchangeRate-API"
 }

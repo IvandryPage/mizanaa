@@ -8,11 +8,13 @@ import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/utils/constants.dart';
 import 'package:mizanaa/widgets/custom_toast.dart';
 import 'package:mizanaa/models/input_model.dart';
+import 'package:mizanaa/utils/money.dart';
 import 'package:mizanaa/widgets/keyboard.dart';
 import 'package:mizanaa/widgets/transaction_form_actions.dart';
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:mizanaa/data/local/sqflite_services.dart';
 import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/services/exchange_rate_service.dart';
 import 'package:mizanaa/services/location_service.dart';
 import 'package:mizanaa/services/place_service.dart';
 import 'package:mizanaa/services/nearby_service.dart';
@@ -36,6 +38,9 @@ InputModel model = InputModel();
 PanelController _pc = PanelController();
 late TextEditingController _amountController;
 FocusNode? amountFocusNode, descriptionFocusNode;
+double? _originalAmount;
+String? _originalCurrencyCode;
+String? _originalAmountText;
 
 class AddInput extends StatefulWidget {
   const AddInput({super.key});
@@ -231,6 +236,8 @@ class AddEditInput extends StatelessWidget {
   Widget build(BuildContext context) {
     if (inputModel != null) {
       model = inputModel!;
+      _originalAmount = inputModel!.amount;
+      _originalCurrencyCode = inputModel!.currencyCode;
       defaultCategory = categoryItem(
         categoryIcon!,
         model.category!,
@@ -248,6 +255,7 @@ class AddEditInput extends StatelessWidget {
       create: (context) => ChangeCategoryA(),
       child: ListView(
         children: [
+          if (inputModel != null) const RateNotice(),
           AmountCard(),
           SizedBox(height: 16.h),
           Container(
@@ -292,8 +300,10 @@ class _AmountCardState extends State<AmountCard> {
   void initState() {
     super.initState();
     amountFocusNode = FocusNode();
+    final display = Money.display(model.amount ?? 0, model.currencyCode);
+    _originalAmountText = display.numericText;
     _amountController = TextEditingController(
-      text: model.id == null ? '' : format(model.amount!),
+      text: model.id == null ? '' : display.numericText,
     );
   }
   // @override
@@ -629,10 +639,40 @@ class _DateCardState extends State<DateCard> {
   }
 }
 
+void _applyRateMetadata(InputModel model) {
+  final storedCode = model.currencyCode;
+  final sourceCode = (storedCode == null || storedCode.trim().isEmpty)
+      ? currencyCodeFromLocale(sharedPrefs.appCurrency)
+      : storedCode;
+  final rate = ExchangeRateService.instance.rateBetween(sourceCode, 'USD');
+  if (rate != null) {
+    model.exchangeRate = rate;
+    model.baseAmount = (model.amount ?? 0) * rate;
+    model.rateDate = ExchangeRateService.instance.rateAsOfLabel;
+    model.rateSource = 'open.er-api.com';
+  } else {
+    model.exchangeRate = null;
+    model.baseAmount = null;
+    model.rateDate = null;
+    model.rateSource = null;
+  }
+}
+
 void saveInputFunc(BuildContext context, bool saveFunction) {
-  model.amount = _amountController.text.isEmpty
-      ? 0
+  final enteredAmount = _amountController.text.isEmpty
+      ? 0.0
       : double.parse(_amountController.text.replaceAll(',', ''));
+  final appCurrencyCode = currencyCodeFromLocale(sharedPrefs.appCurrency);
+
+  if (model.id != null && _amountController.text == _originalAmountText) {
+    model.amount = _originalAmount ?? model.amount;
+    model.currencyCode = _originalCurrencyCode;
+  } else {
+    model.amount = enteredAmount;
+    model.currencyCode = appCurrencyCode;
+  }
+
+  _applyRateMetadata(model);
   model.description = _DescriptionCardState.descriptionController.text;
   if (saveFunction) {
     DB.insert(model);

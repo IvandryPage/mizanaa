@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:mizanaa/screens/auth/auth_gate.dart';
 import 'package:mizanaa/widgets/lockscreen.dart';
 import 'package:mizanaa/config/firebase_bootstrap.dart';
+import 'package:mizanaa/services/exchange_rate_service.dart';
 import 'package:mizanaa/services/notifications/notification_service.dart';
 import 'package:mizanaa/services/recurring_transaction_service.dart';
 import 'package:mizanaa/screens/transactions/recurring_transactions.dart';
@@ -49,6 +50,9 @@ Future<void> main() async {
         debugPrint('[init] Categories...');
         await categoryRepository.init();
         sharedPrefs.getCurrency();
+        debugPrint('[init] Exchange rates...');
+        await ExchangeRateService.instance.init();
+        unawaited(ExchangeRateService.instance.maybeRefreshOnStart());
         debugPrint('[init] Notifications...');
         NotificationService.onRecurringNotificationTap = () {
           rootNavigatorKey.currentState?.push(

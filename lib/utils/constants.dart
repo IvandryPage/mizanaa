@@ -2,6 +2,7 @@ import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:mizanaa/localization/language.dart';
 import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/utils/icon_options.dart';
 import 'package:mizanaa/models/input_model.dart';
@@ -87,6 +88,16 @@ String formatCurrency(double number, {String? locale}) =>
     NumberFormat.simpleCurrency(
       locale: locale ?? sharedPrefs.appCurrency,
     ).format(number);
+
+String currencyCodeFromLocale(String appCurrency) {
+  for (final language in Language.languageList) {
+    if ('${language.languageCode}_${language.countryCode}' == appCurrency) {
+      return language.currencyCode;
+    }
+  }
+  return NumberFormat.simpleCurrency(locale: appCurrency).currencyName ??
+      appCurrency;
+}
 
 IconData iconData(CategoryItem item) =>
     iconForKey(item.iconKey) ?? Icons.category_outlined;

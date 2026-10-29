@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RateTable {
@@ -90,8 +91,11 @@ class ExchangeRateService {
   RateTable? _cached;
   DateTime? _lastRefreshAttempt;
 
+  final ValueNotifier<int> ratesVersion = ValueNotifier<int>(0);
+
   Future<void> init() async {
     await _loadCache();
+    ratesVersion.value++;
   }
 
   Future<void> _loadCache() async {
@@ -113,6 +117,7 @@ class ExchangeRateService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_cacheKey, jsonEncode(table.toJson()));
     _cached = table;
+    ratesVersion.value++;
   }
 
   set cachedTable(RateTable? table) => _cached = table;
@@ -168,6 +173,23 @@ class ExchangeRateService {
     if (rateFrom == null || rateBase == null || rateBase == 0) return null;
     // rate(from to base) = rates[base] / rates[from]
     return rateBase / rateFrom;
+  }
+
+  double? rateBetween(String fromCode, String toCode) {
+    if (_cached == null) return null;
+    final from = fromCode.toUpperCase();
+    final to = toCode.toUpperCase();
+    if (from == to) return 1.0;
+    final rates = _cached!.rates;
+    final rateFrom = rates[from];
+    final rateTo = rates[to];
+    if (rateFrom == null || rateTo == null || rateFrom == 0) return null;
+    return rateTo / rateFrom;
+  }
+
+  void notifyCurrencyChanged() {
+    ratesVersion.value++;
+    unawaited(maybeRefreshOnStart());
   }
 
   double convertAmount(double originalAmount, String fromCode, String baseCode, {int? decimalDigits}) {

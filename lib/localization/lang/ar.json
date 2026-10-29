@@ -201,5 +201,8 @@
   "Google sign-in did not return a valid ID token.": "لم يُرجع تسجيل الدخول عبر Google رمز ID صالحًا.",
   "Google re-authentication did not return a valid ID token.": "لم تُرجع إعادة المصادقة عبر Google رمز ID صالحًا.",
   "No email account is signed in.": "لا يوجد حساب بريد إلكتروني مسجّل الدخول.",
-  "No account is signed in.": "لا يوجد حساب مسجّل الدخول."
+  "No account is signed in.": "لا يوجد حساب مسجّل الدخول.",
+  "Rate unavailable, showing original amount": "سعر الصرف غير متاح، يتم عرض المبلغ الأصلي",
+  "Rates as of": "أسعار الصرف اعتبارًا من",
+  "Exchange rates by ExchangeRate-API": "أسعار الصرف بواسطة ExchangeRate-API"
 }

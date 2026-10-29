@@ -223,5 +223,8 @@
   "Google sign-in did not return a valid ID token.": "Masuk dengan Google tidak mengembalikan ID token yang valid.",
   "Google re-authentication did not return a valid ID token.": "Autentikasi ulang Google tidak mengembalikan ID token yang valid.",
   "No email account is signed in.": "Tidak ada akun email yang masuk.",
-  "No account is signed in.": "Tidak ada akun yang masuk."
+  "No account is signed in.": "Tidak ada akun yang masuk.",
+  "Rate unavailable, showing original amount": "Kurs tidak tersedia, menampilkan jumlah asli",
+  "Rates as of": "Kurs per",
+  "Exchange rates by ExchangeRate-API": "Kurs mata uang oleh ExchangeRate-API"
 }

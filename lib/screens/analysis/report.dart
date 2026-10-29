@@ -4,12 +4,14 @@ library;
 import 'package:mizanaa/widgets/alert_dialog.dart';
 import 'package:mizanaa/widgets/app_bar.dart';
 import 'package:mizanaa/utils/constants.dart';
+import 'package:mizanaa/utils/money.dart';
 import 'package:mizanaa/widgets/custom_toast.dart';
 import 'package:mizanaa/widgets/dropdown_box.dart';
 import 'package:mizanaa/models/input_model.dart';
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:mizanaa/data/local/sqflite_services.dart';
 import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/services/exchange_rate_service.dart';
 import 'package:mizanaa/state/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -121,7 +123,9 @@ class _ReportBodyState extends State<ReportBody> {
     return ChangeNotifierProvider(
       create: (context) => InputModelList(),
       builder: (context, child) {
-        return FutureBuilder<List<InputModel>>(
+        return ValueListenableBuilder<int>(
+          valueListenable: ExchangeRateService.instance.ratesVersion,
+          builder: (context, _, __) => FutureBuilder<List<InputModel>>(
           initialData: [],
           future: Provider.of<InputModelList>(context).inputModelList,
           builder: (BuildContext context, AsyncSnapshot<List<InputModel>> snapshot) {
@@ -130,7 +134,7 @@ class _ReportBodyState extends State<ReportBody> {
                 snapshot.connectionState == ConnectionState.waiting) {
               return SizedBox();
             } else {
-              double yearAmount = 0;
+              final yearDisplays = <MoneyDisplay>[];
 
               // widget.transactions.sort((a, b) => a.date!.compareTo(b.date!));
               List<InputModel> sortByCategory(
@@ -172,9 +176,15 @@ class _ReportBodyState extends State<ReportBody> {
 
               if (transactionsYearly.isNotEmpty) {
                 for (InputModel? transaction in transactionsYearly) {
-                  yearAmount = yearAmount + transaction!.amount!;
+                  yearDisplays.add(
+                    Money.display(
+                      transaction!.amount ?? 0,
+                      transaction.currencyCode,
+                    ),
+                  );
                 }
               }
+              final yearDisplay = Money.combine(yearDisplays);
 
               const monthNames = [
                 'Jan',
@@ -201,7 +211,11 @@ class _ReportBodyState extends State<ReportBody> {
                       .parse(transaction.date!);
                   if (!transactionDate.isBefore(monthStart) &&
                       transactionDate.isBefore(nextMonthStart)) {
-                    return total + (transaction.amount ?? 0);
+                    return total +
+                        Money.display(
+                          transaction.amount ?? 0,
+                          transaction.currencyCode,
+                        ).amount;
                   }
                   return total;
                 });
@@ -384,8 +398,9 @@ class _ReportBodyState extends State<ReportBody> {
                       ),
                     ),
                   ),
+                  const RateNotice(),
                   Text(
-                    '${getTranslated(context, 'This year')}: ${formatCurrency(yearAmount)}',
+                    '${getTranslated(context, 'This year')}: ${yearDisplay.text}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 17.5.sp,
@@ -406,23 +421,29 @@ class _ReportBodyState extends State<ReportBody> {
                           transactions,
                           selectedAnalysisDate,
                         );
-                        double totalAmount = 0;
+                        final totalDisplays = <MoneyDisplay>[];
                         if (selectedTransactions.isNotEmpty) {
                           for (InputModel? transaction
                               in selectedTransactions) {
-                            totalAmount = totalAmount + transaction!.amount!;
+                            totalDisplays.add(
+                              Money.display(
+                                transaction!.amount ?? 0,
+                                transaction.currencyCode,
+                              ),
+                            );
                           }
                         }
+                        final totalDisplay = Money.combine(totalDisplays);
                         return Expanded(
                           child: Column(
                             children: [
                               // selectedTransactions = selectedTransactions.reversed.toList();
                               Padding(
                                 padding: EdgeInsets.only(
-                                  left: totalAmount.toString().length < 16
+                                  left: totalDisplay.text.length < 16
                                       ? 10.w
                                       : 6.w,
-                                  right: totalAmount.toString().length < 15
+                                  right: totalDisplay.text.length < 15
                                       ? 20.h
                                       : 10.h,
                                   top: 25.h,
@@ -432,18 +453,12 @@ class _ReportBodyState extends State<ReportBody> {
                                     DropDownBox(false, selectedAnalysisDate),
                                     Spacer(),
                                     Text(
-                                      formatCurrency(totalAmount),
+                                      totalDisplay.text,
                                       style: GoogleFonts.aBeeZee(
                                         fontSize:
-                                            format(totalAmount.toDouble())
-                                                    .toString()
-                                                    .length >
-                                                18
+                                            totalDisplay.text.length > 18
                                             ? 14.sp
-                                            : format(totalAmount.toDouble())
-                                                      .toString()
-                                                      .length >
-                                                  14
+                                            : totalDisplay.text.length > 14
                                             ? 17.sp
                                             : 20.sp,
                                         fontStyle: FontStyle.italic,
@@ -586,7 +601,13 @@ class _ReportBodyState extends State<ReportBody> {
                                               ),
                                               Spacer(),
                                               Text(
-                                                formatCurrency(selectedTransactions[index].amount!),
+                                                Money.display(
+                                                  selectedTransactions[index]
+                                                          .amount ??
+                                                      0,
+                                                  selectedTransactions[index]
+                                                      .currencyCode,
+                                                ).text,
                                                 style: GoogleFonts.aBeeZee(
                                                   fontSize: 18.5.sp,
                                                 ),
@@ -614,6 +635,7 @@ class _ReportBodyState extends State<ReportBody> {
               );
             }
           },
+        ),
         );
       },
     );

@@ -6,6 +6,7 @@ import 'package:mizanaa/models/input_model.dart';
 import 'package:mizanaa/data/local/sqflite_services.dart';
 
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
+import 'package:mizanaa/services/exchange_rate_service.dart';
 
 // input
 class ChangeCategoryA with ChangeNotifier {
@@ -135,6 +136,7 @@ class OnCurrencySelected with ChangeNotifier {
     appCurrency = newCurrency;
     sharedPrefs.appCurrency = newCurrency;
     sharedPrefs.getCurrency();
+    ExchangeRateService.instance.notifyCurrencyChanged();
     notifyListeners();
   }
 }

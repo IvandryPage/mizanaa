@@ -34,8 +34,19 @@ class Currency extends StatelessWidget {
       body: ChangeNotifierProvider<OnCurrencySelected>(
           create: (context) => OnCurrencySelected(),
           builder: (context, widget) => ListView.builder(
-              itemCount: languageList.length,
+              itemCount: languageList.length + 1,
               itemBuilder: (context, index) {
+                if (index == languageList.length) {
+                  return Padding(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: 16.w, vertical: 20.h),
+                    child: Text(
+                      '${getTranslated(context, 'Exchange rates by ExchangeRate-API') ?? 'Exchange rates by ExchangeRate-API'}\nhttps://www.exchangerate-api.com',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11.sp, color: grey),
+                    ),
+                  );
+                }
                 return GestureDetector(
                   behavior: HitTestBehavior.translucent,
                   onTap: () {
