@@ -206,7 +206,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                             child: Text(
                               getTranslated(context, itemList[index].text) ??
                                   itemList[index].text,
-                              style: TextStyle(fontSize: 15.sp),
+                              style: TextStyle(fontSize: AppTextSize.body),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -217,7 +217,7 @@ class _CalendarBodyState extends State<CalendarBody> {
                           child: Text(
                             '(${transactions[index].description})',
                             style: TextStyle(
-                              fontSize: 12.sp,
+                              fontSize: AppTextSize.caption,
                               fontStyle: FontStyle.italic,
                             ),
                             maxLines: 1,
@@ -237,9 +237,12 @@ class _CalendarBodyState extends State<CalendarBody> {
                               child: Text(
                                 displayedAmount,
                                 style: GoogleFonts.aBeeZee(
-                                  fontSize: displayedAmount.length > 15
-                                      ? 16.sp
-                                      : 17.sp,
+                                  fontSize:
+                                      format(transactions[index].amount ?? 0)
+                                              .length >
+                                          15
+                                      ? AppTextSize.body
+                                      : AppTextSize.bodyLarge,
                                 ),
                                 maxLines: 1,
                               ),
@@ -386,12 +389,14 @@ class _CalendarBodyState extends State<CalendarBody> {
                 ),
 
                 headerStyle: HeaderStyle(
-                  formatButtonTextStyle: TextStyle(fontSize: 12.sp),
+                  formatButtonTextStyle: TextStyle(
+                    fontSize: AppTextSize.caption,
+                  ),
                   formatButtonPadding: EdgeInsets.symmetric(
                     horizontal: 7.w,
                     vertical: 3.h,
                   ),
-                  titleTextStyle: TextStyle(fontSize: 14.sp),
+                  titleTextStyle: TextStyle(fontSize: AppTextSize.small),
                   formatButtonDecoration: BoxDecoration(
                     boxShadow: const [BoxShadow()],
                     color: blue2,
@@ -408,7 +413,9 @@ class _CalendarBodyState extends State<CalendarBody> {
                       height: size,
                       child: Text(
                         '${date.day}',
-                        style: TextStyle().copyWith(fontSize: 14.sp),
+                        style: TextStyle().copyWith(
+                          fontSize: AppTextSize.small,
+                        ),
                       ),
                     );
                   },
@@ -421,7 +428,9 @@ class _CalendarBodyState extends State<CalendarBody> {
                       height: size,
                       child: Text(
                         '${date.day}',
-                        style: TextStyle().copyWith(fontSize: 14.sp),
+                        style: TextStyle().copyWith(
+                          fontSize: AppTextSize.small,
+                        ),
                       ),
                     );
                   },
@@ -486,7 +495,10 @@ Widget _buildEventsMarker(DateTime date, List events) {
     child: Center(
       child: Text(
         '${events.length}',
-        style: TextStyle().copyWith(color: white, fontSize: 13.0.sp),
+        style: TextStyle().copyWith(
+          color: white,
+          fontSize: AppTextSize.caption,
+        ),
       ),
     ),
   );
@@ -524,7 +536,7 @@ class _BalanceState extends State<Balance> {
               getTranslated(context, type) ?? type,
               style: TextStyle(
                 color: color,
-                fontSize: 15.sp,
+                fontSize: AppTextSize.body,
                 fontStyle: FontStyle.italic,
                 fontWeight: FontWeight.bold,
               ),
@@ -537,7 +549,7 @@ class _BalanceState extends State<Balance> {
               formatCurrency(amount.toDouble()),
               style: GoogleFonts.aBeeZee(
                 color: color,
-                fontSize: 16.sp,
+                fontSize: AppTextSize.body,
                 fontStyle: FontStyle.italic,
                 fontWeight: FontWeight.bold,
               ),

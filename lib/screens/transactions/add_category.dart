@@ -143,7 +143,10 @@ class _CategoryNameState extends State<CategoryName> {
           maxLines: null,
           cursorColor: blue1,
           textCapitalization: TextCapitalization.sentences,
-          style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: AppTextSize.title,
+            fontWeight: FontWeight.bold,
+          ),
           validator: (categoryNameInput) {
             categoryNameInput = categoryNameInput!.trim();
             if (categoryNameInput.isEmpty) {
@@ -187,7 +190,7 @@ class _CategoryNameState extends State<CategoryName> {
             border: InputBorder.none,
             hintText: getTranslated(context, 'Category name'),
             hintStyle: TextStyle(
-              fontSize: 22.sp,
+              fontSize: AppTextSize.title,
               color: grey,
               fontStyle: FontStyle.italic,
               fontWeight: FontWeight.normal,
@@ -234,7 +237,10 @@ class _CategoryNameState extends State<CategoryName> {
                       SizedBox(height: 2),
                       Text(
                         'select icon',
-                        style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                        style: TextStyle(
+                          fontSize: AppTextSize.micro,
+                          color: Colors.blueGrey,
+                        ),
                       ),
                     ],
                   ),
@@ -299,12 +305,12 @@ class _ParentCategoryCardState extends State<ParentCategoryCard> {
                         selectedParentItem.text ==
                             getTranslated(context, 'Parent category')!
                         ? TextStyle(
-                            fontSize: 22.sp,
+                            fontSize: AppTextSize.title,
                             color: grey,
                             fontStyle: FontStyle.italic,
                           )
                         : TextStyle(
-                            fontSize: 22.sp,
+                            fontSize: AppTextSize.title,
                             color: red,
                             fontWeight: FontWeight.bold,
                           ),
@@ -355,12 +361,12 @@ class _DescriptionState extends State<Description> {
             minLines: 1,
             cursorColor: blue1,
             textCapitalization: TextCapitalization.sentences,
-            style: TextStyle(fontSize: 22.sp),
+            style: TextStyle(fontSize: AppTextSize.title),
             decoration: InputDecoration(
               border: InputBorder.none,
               hintText: getTranslated(context, 'Description') ?? 'Description',
               hintStyle: GoogleFonts.cousine(
-                fontSize: 21.5.sp,
+                fontSize: AppTextSize.title,
                 fontStyle: FontStyle.italic,
               ),
               suffixIcon: descriptionController.text.isNotEmpty

@@ -128,7 +128,7 @@ class _IncomeCategoryBodyState extends State<IncomeCategoryBody> {
                         getTranslated(context, incomeList[index].text) ??
                             incomeList[index].text,
                         style: TextStyle(
-                          fontSize: 20.sp,
+                          fontSize: AppTextSize.subtitle,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

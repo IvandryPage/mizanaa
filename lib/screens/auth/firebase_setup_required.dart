@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:mizanaa/config/firebase_bootstrap.dart';
+import 'package:mizanaa/utils/constants.dart';
 
 class FirebaseSetupRequired extends StatelessWidget {
   const FirebaseSetupRequired({super.key});
@@ -33,19 +34,25 @@ class FirebaseSetupRequired extends StatelessWidget {
                   'the app with the following dart-defines:',
                 ),
                 const SizedBox(height: 8),
-                const SelectableText(
+                SelectableText(
                   '--dart-define=FIREBASE_API_KEY=...\n'
                   '--dart-define=FIREBASE_APP_ID=...\n'
                   '--dart-define=FIREBASE_MESSAGING_SENDER_ID=...\n'
                   '--dart-define=FIREBASE_PROJECT_ID=...\n'
                   '--dart-define=GOOGLE_SERVER_CLIENT_ID=...',
-                  style: TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: AppTextSize.caption,
+                  ),
                 ),
                 if (error != null) ...[
                   const SizedBox(height: 16),
                   Text(
                     error,
-                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontSize: AppTextSize.caption,
+                    ),
                   ),
                 ],
               ],

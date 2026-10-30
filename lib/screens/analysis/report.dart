@@ -73,7 +73,7 @@ class _ReportState extends State<Report> {
                   child: Text(
                     '${getTranslated(context, widget.category) ?? widget.category} ($year)',
                     style: TextStyle(
-                      fontSize: 24.sp,
+                      fontSize: AppTextSize.titleLarge,
                       fontWeight: FontWeight.bold,
                       color: color,
                     ),
@@ -142,7 +142,8 @@ class _ReportBodyState extends State<ReportBody> {
                 return data
                     .map((data) {
                       if (data.type == type &&
-                          data.category == widget.category) {
+                          categoryKey(data.category) ==
+                              categoryKey(widget.category)) {
                         return inputModel(data);
                       }
                     })
@@ -390,7 +391,7 @@ class _ReportBodyState extends State<ReportBody> {
                     '${getTranslated(context, 'This year')}: ${formatCurrency(yearAmount)}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 17.5.sp,
+                      fontSize: AppTextSize.bodyLarge,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -434,11 +435,18 @@ class _ReportBodyState extends State<ReportBody> {
                                     Text(
                                       totalText,
                                       style: GoogleFonts.aBeeZee(
-                                        fontSize: totalText.length > 18
-                                            ? 14.sp
-                                            : totalText.length > 14
-                                            ? 17.sp
-                                            : 20.sp,
+                                        fontSize:
+                                            format(totalAmount.toDouble())
+                                                    .toString()
+                                                    .length >
+                                                18
+                                            ? AppTextSize.small
+                                            : format(totalAmount.toDouble())
+                                                      .toString()
+                                                      .length >
+                                                  14
+                                            ? AppTextSize.bodyLarge
+                                            : AppTextSize.subtitle,
                                         fontStyle: FontStyle.italic,
                                         fontWeight: FontWeight.bold,
                                         color: widget.color,
@@ -574,18 +582,19 @@ class _ReportBodyState extends State<ReportBody> {
                                                   ),
                                                 ),
                                                 style: GoogleFonts.aBeeZee(
-                                                  fontSize: 17.sp,
+                                                  fontSize:
+                                                      AppTextSize.bodyLarge,
                                                 ),
                                               ),
                                               Spacer(),
                                               Text(
                                                 formatCurrency(
                                                   selectedTransactions[index]
-                                                          .amount ??
-                                                      0,
+                                                      .amount!,
                                                 ),
                                                 style: GoogleFonts.aBeeZee(
-                                                  fontSize: 18.5.sp,
+                                                  fontSize:
+                                                      AppTextSize.bodyLarge,
                                                 ),
                                               ),
                                               SizedBox(width: 15.w),

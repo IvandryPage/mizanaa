@@ -238,7 +238,7 @@ class _CategoryItemsState extends State<CategoryItems> {
                         widget.categoryItemChildren[index].text,
                       ) ??
                       widget.categoryItemChildren[index].text,
-                  style: TextStyle(fontSize: 16.sp),
+                  style: TextStyle(fontSize: AppTextSize.body),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -341,7 +341,7 @@ class _ParentCategoryState extends State<ParentCategory> {
                   getTranslated(context, widget.parentCategory.text) ??
                       widget.parentCategory.text,
                   style: TextStyle(
-                    fontSize: 22.sp,
+                    fontSize: AppTextSize.title,
                     fontWeight: FontWeight.bold,
                   ),
                   overflow: TextOverflow.ellipsis,

@@ -48,8 +48,8 @@ class _HomeState extends State<Home> {
     return Scaffold(
       bottomNavigationBar: BottomNavigationBar(
         iconSize: 22.sp,
-        selectedFontSize: 12.sp,
-        unselectedFontSize: 11.sp,
+        selectedFontSize: AppTextSize.caption,
+        unselectedFontSize: AppTextSize.micro,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
         backgroundColor: white,
         selectedItemColor: Colors.amber[800],

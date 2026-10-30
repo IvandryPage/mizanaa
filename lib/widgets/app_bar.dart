@@ -16,7 +16,7 @@ class BasicAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       backgroundColor: blue3,
-      title: Text(title, style: TextStyle(fontSize: 18.sp)),
+      title: Text(title, style: TextStyle(fontSize: AppTextSize.bodyLarge)),
     );
   }
 }
@@ -37,7 +37,7 @@ class InExAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Align(
           child: Text(
             getTranslated(context, title)!,
-            style: TextStyle(fontSize: 16.sp),
+            style: TextStyle(fontSize: AppTextSize.body),
           ),
         ),
       ),
@@ -96,7 +96,7 @@ class CategoryAppBar extends StatelessWidget implements PreferredSizeWidget {
                 SizedBox(width: 3.w),
                 Text(
                   getTranslated(context, 'Edit')!,
-                  style: TextStyle(fontSize: 19.sp),
+                  style: TextStyle(fontSize: AppTextSize.subtitle),
                 ),
               ],
             ),
@@ -106,7 +106,7 @@ class CategoryAppBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       title: Text(
         getTranslated(context, 'Category')!,
-        style: TextStyle(fontSize: 21.sp),
+        style: TextStyle(fontSize: AppTextSize.title),
       ),
     );
   }
@@ -134,7 +134,7 @@ class EditCategoryAppBar extends StatelessWidget
             ),
             child: Text(
               getTranslated(context, 'Add')!,
-              style: TextStyle(fontSize: 18.5.sp, color: white),
+              style: TextStyle(fontSize: AppTextSize.bodyLarge, color: white),
             ),
           ),
           // child: Icon(Icons.edit),
@@ -142,7 +142,7 @@ class EditCategoryAppBar extends StatelessWidget
       ],
       title: Text(
         getTranslated(context, 'Edit Category')!,
-        style: TextStyle(fontSize: 21.sp),
+        style: TextStyle(fontSize: AppTextSize.title),
       ),
     );
   }

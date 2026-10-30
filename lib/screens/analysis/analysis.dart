@@ -103,7 +103,7 @@ class DateDisplay extends StatelessWidget {
     final String today = DateFormat(sharedPrefs.dateFormat).format(todayDT);
     String since = getTranslated(context, 'Since')!;
     TextStyle style = GoogleFonts.aBeeZee(
-      fontSize: 16.sp,
+      fontSize: AppTextSize.body,
       fontWeight: FontWeight.bold,
     );
 
@@ -152,17 +152,17 @@ class ShowMoneyFrame extends StatelessWidget {
         children: [
           Text(
             getTranslated(context, typeName)!,
-            style: TextStyle(fontSize: 16.sp),
+            style: TextStyle(fontSize: AppTextSize.body),
           ),
           Expanded(
             child: Text(
               formatCurrency(value),
               style: GoogleFonts.aBeeZee(
-                fontSize: format(value).length > 22
-                    ? 14.sp
-                    : format(value).length > 17
-                    ? 15.sp
-                    : 17.sp,
+                fontSize: format(value.toDouble()).length > 22
+                    ? AppTextSize.small
+                    : format(value.toDouble()).length > 17
+                    ? AppTextSize.body
+                    : AppTextSize.bodyLarge,
               ),
               // fix here: Overflow is a temporary parameter, fix whatever it is so that the money value will never overflow
               overflow: TextOverflow.ellipsis,
@@ -533,7 +533,7 @@ class CategoryDetails extends StatelessWidget {
                 padding: EdgeInsetsDirectional.only(start: 15.w, end: 10.w),
                 child: Text(
                   category,
-                  style: TextStyle(fontSize: 20.sp),
+                  style: TextStyle(fontSize: AppTextSize.subtitle),
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.start,
                 ),
@@ -545,7 +545,7 @@ class CategoryDetails extends StatelessWidget {
               child: Text(
                 // '${this.color!.red},' + '${this.color!.green},' + '${this.color!.blue},',
                 formatCurrency(amount),
-                style: GoogleFonts.aBeeZee(fontSize: 20.sp),
+                style: GoogleFonts.aBeeZee(fontSize: AppTextSize.subtitle),
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
               ),

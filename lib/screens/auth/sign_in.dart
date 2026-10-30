@@ -3,6 +3,7 @@ import 'package:flutter_login/flutter_login.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mizanaa/localization/methods.dart';
 import 'package:mizanaa/services/auth/auth_service.dart';
+import 'package:mizanaa/utils/constants.dart';
 
 class SignIn extends StatelessWidget {
   const SignIn({
@@ -117,6 +118,7 @@ class SignIn extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final inputRadius = BorderRadius.circular(12);
     final accent = const Color(0xFF28736B);
+    String tr(String key) => getTranslated(context, key) ?? key;
 
     return Stack(
       children: [
@@ -128,23 +130,53 @@ class SignIn extends StatelessWidget {
           onSubmitAnimationCompleted: () => onAnimationCompleted?.call(),
           userType: LoginUserType.email,
           messages: LoginMessages(
-            userHint: 'Email',
-            passwordHint: 'Password',
-            confirmPasswordHint: 'Confirm password',
-            loginButton: 'Sign in',
-            signupButton: 'Create account',
-            forgotPasswordButton: 'Forgot password?',
-            recoverPasswordButton: 'Send reset link',
-            goBackButton: 'Back',
-            confirmPasswordError: 'Passwords do not match.',
-            recoverPasswordDescription:
-                'Enter your account email and we will send you a reset link.',
-            recoverPasswordSuccess: 'Password reset email sent.',
+            userHint: tr('Email'),
+            passwordHint: tr('Password'),
+            confirmPasswordHint: tr('Confirm password'),
+            loginButton: tr('Sign in'),
+            signupButton: tr('Create account'),
+            forgotPasswordButton: tr('Forgot password?'),
+            recoverPasswordButton: tr('Send reset link'),
+            recoverPasswordIntro: tr('Reset your password here'),
+            recoverPasswordDescription: tr(
+              'Enter your account email and we will send you a reset link.',
+            ),
+            goBackButton: tr('Back'),
+            confirmPasswordError: tr('Passwords do not match.'),
+            recoverPasswordSuccess: tr('Password reset email sent.'),
+            flushbarTitleError: tr('Error'),
+            flushbarTitleSuccess: tr('Success'),
+            signUpSuccess: tr('An activation link has been sent'),
+            providersTitleFirst: tr('or login with'),
+            providersTitleSecond: tr('or'),
+            additionalSignUpSubmitButton: tr('Submit'),
+            additionalSignUpFormDescription: tr(
+              'Please fill in this form to complete the signup',
+            ),
+            confirmSignupIntro: tr(
+              'A confirmation code was sent to your email. Please enter the code to confirm your account.',
+            ),
+            confirmationCodeHint: tr('Confirmation Code'),
+            confirmationCodeValidationError: tr('Confirmation code is empty'),
+            resendCodeButton: tr('Resend Code'),
+            resendCodeSuccess: tr('A new email has been sent.'),
+            confirmSignupButton: tr('Confirm'),
+            confirmSignupSuccess: tr('Account confirmed.'),
+            confirmRecoverIntro: tr(
+              'The recovery code to set a new password was sent to your email.',
+            ),
+            recoveryCodeHint: tr('Recovery Code'),
+            recoveryCodeValidationError: tr('Recovery code is empty'),
+            setPasswordButton: tr('Set password'),
+            confirmRecoverSuccess: tr('Password recovered.'),
+            recoverCodePasswordDescription: tr(
+              'We will send a password recovery code to your email.',
+            ),
           ),
           loginProviders: <LoginProvider>[
             LoginProvider(
               icon: FontAwesomeIcons.google,
-              label: 'Continue with Google',
+              label: tr('Continue with Google'),
               callback: _signInWithGoogle,
             ),
           ],
@@ -156,14 +188,20 @@ class SignIn extends StatelessWidget {
             titleStyle: TextStyle(
               color: colors.onSurface,
               fontWeight: FontWeight.w700,
-              fontSize: 24,
+              fontSize: AppTextSize.titleLarge,
             ),
-            bodyStyle: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
-            textFieldStyle: TextStyle(color: colors.onSurface, fontSize: 16),
-            buttonStyle: const TextStyle(
+            bodyStyle: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: AppTextSize.small,
+            ),
+            textFieldStyle: TextStyle(
+              color: colors.onSurface,
+              fontSize: AppTextSize.body,
+            ),
+            buttonStyle: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontSize: 15,
+              fontSize: AppTextSize.body,
             ),
             cardTheme: CardTheme(
               color: colors.surface,
@@ -180,7 +218,10 @@ class SignIn extends StatelessWidget {
                 horizontal: 14,
                 vertical: 13,
               ),
-              errorStyle: TextStyle(color: colors.error, fontSize: 12),
+              errorStyle: TextStyle(
+                color: colors.error,
+                fontSize: AppTextSize.caption,
+              ),
               labelStyle: TextStyle(color: colors.onSurfaceVariant),
               enabledBorder: OutlineInputBorder(
                 borderRadius: inputRadius,
@@ -229,7 +270,13 @@ class SignIn extends StatelessWidget {
                     horizontal: 14,
                     vertical: 11,
                   ),
-                  child: Text(error!, style: TextStyle(color: colors.onError)),
+                  child: Text(
+                    getTranslated(context, error!) ?? error!,
+                    style: TextStyle(
+                      color: colors.onError,
+                      fontSize: AppTextSize.small,
+                    ),
+                  ),
                 ),
               ),
             ),

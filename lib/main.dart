@@ -18,6 +18,7 @@ import 'package:mizanaa/data/local/sqflite_services.dart';
 
 import 'package:mizanaa/localization/app_localization.dart';
 import 'package:mizanaa/state/provider.dart';
+import 'package:mizanaa/utils/constants.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -38,7 +39,7 @@ Future<void> main() async {
           padding: const EdgeInsets.all(16),
           child: Text(
             'Widget error:\n${details.exceptionAsString()}\n\n${details.stack}',
-            style: const TextStyle(color: Colors.red, fontSize: 12),
+            style: TextStyle(color: Colors.red, fontSize: AppTextSize.caption),
           ),
         ),
       );
@@ -81,7 +82,10 @@ Future<void> main() async {
                   padding: const EdgeInsets.all(16),
                   child: Text(
                     'Init error:\n$e\n\n$st',
-                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontSize: AppTextSize.caption,
+                    ),
                   ),
                 ),
               ),
@@ -184,10 +188,10 @@ class _MyAppState extends State<MyApp> {
           ),
           theme: ThemeData(
             visualDensity: VisualDensity.compact,
-            textTheme: const TextTheme(
+            textTheme: TextTheme(
               headlineSmall: TextStyle(
                 fontFamily: 'OpenSans',
-                fontSize: 45,
+                fontSize: AppTextSize.hero,
                 color: Colors.deepOrangeAccent,
               ),
               labelLarge: TextStyle(fontFamily: 'OpenSans'),

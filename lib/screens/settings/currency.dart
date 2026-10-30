@@ -61,48 +61,95 @@ class Currency extends StatelessWidget {
                         padding: EdgeInsets.symmetric(
                             horizontal: 15.w, vertical: 10.h),
                         child: Row(
+        backgroundColor: blue3,
+        title: Text(
+          getTranslated(context, 'Select a currency') ?? 'Select a currency',
+          style: TextStyle(fontSize: AppTextSize.title),
+        ),
+        actions: [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 5.w),
+            child: TextButton(
+              child: Text(
+                getTranslated(context, 'Save') ?? 'Save',
+                style: TextStyle(fontSize: AppTextSize.bodyLarge, color: white),
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      ),
+      body: ChangeNotifierProvider<OnCurrencySelected>(
+        create: (context) => OnCurrencySelected(),
+        builder: (context, widget) => ListView.builder(
+          itemCount: languageList.length,
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                context.read<OnCurrencySelected>().onCurrencySelected(
+                  '${languageList[index].languageCode}_${languageList[index].countryCode}',
+                );
+              },
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 15.w,
+                      vertical: 10.h,
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          Language.languageList[index].flag,
+                          style: TextStyle(fontSize: AppTextSize.hero),
+                        ),
+                        SizedBox(width: 30.w),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              Language.languageList[index].flag,
-                              style: TextStyle(fontSize: 45.sp),
+                              Language.languageList[index].currencyName,
+                              style: TextStyle(fontSize: AppTextSize.subtitle),
                             ),
-                            SizedBox(width: 30.w),
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(Language.languageList[index].currencyName,
-                                    style: TextStyle(fontSize: 20.sp)),
-                                SizedBox(height: 2.5.h),
-                                Text(Language.languageList[index].currencyCode,
-                                    style: TextStyle(fontSize: 15.sp))
-                              ],
-                            ),
-                            Spacer(),
-                            context.watch<OnCurrencySelected>().appCurrency ==
-                                    '${languageList[index].languageCode}_${languageList[index].countryCode}'
-                                ? Icon(Icons.check_circle,
-                                    size: 25.sp, color: blue3)
-                                : SizedBox(),
-                            SizedBox(width: 25.w),
+                            SizedBox(height: 2.5.h),
                             Text(
-                              Language.languageList[index].currencySymbol,
-                              style: TextStyle(fontSize: 23.sp),
+                              Language.languageList[index].currencyCode,
+                              style: TextStyle(fontSize: AppTextSize.body),
                             ),
-                            SizedBox(width: 15.w)
                           ],
                         ),
-                      ),
-                      Divider(
-                        indent: 75.w,
-                        height: 0,
-                        thickness: 0.25.h,
-                        color: grey,
-                      ),
-                    ],
+                        Spacer(),
+                        context.watch<OnCurrencySelected>().appCurrency ==
+                                '${languageList[index].languageCode}_${languageList[index].countryCode}'
+                            ? Icon(
+                                Icons.check_circle,
+                                size: 25.sp,
+                                color: blue3,
+                              )
+                            : SizedBox(),
+                        SizedBox(width: 25.w),
+                        Text(
+                          Language.languageList[index].currencySymbol,
+                          style: TextStyle(fontSize: AppTextSize.titleLarge),
+                        ),
+                        SizedBox(width: 15.w),
+                      ],
+                    ),
                   ),
-                );
-              }),
+                  Divider(
+                    indent: 75.w,
+                    height: 0,
+                    thickness: 0.25.h,
+                    color: grey,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

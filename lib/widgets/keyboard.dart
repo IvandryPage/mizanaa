@@ -5,13 +5,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 class CustomKeyboard extends StatelessWidget {
-  const CustomKeyboard(
-      {super.key, required this.panelController,
-       this.mainFocus,
-       this.nextFocus,
-      required this.onTextInput,
-      required this.onBackspace,
-      required this.page});
+  const CustomKeyboard({
+    super.key,
+    required this.panelController,
+    this.mainFocus,
+    this.nextFocus,
+    required this.onTextInput,
+    required this.onBackspace,
+    required this.page,
+  });
   final PanelController panelController;
   final FocusNode? mainFocus;
   final FocusNode? nextFocus;
@@ -32,14 +34,10 @@ class CustomKeyboard extends StatelessWidget {
       '9',
       '.',
       '0',
-      ''
+      '',
     ]) {
       keys.add(
-        TextKey(
-          text: i,
-          onTextInput: onTextInput,
-          onBackspace: onBackspace,
-        ),
+        TextKey(text: i, onTextInput: onTextInput, onBackspace: onBackspace),
       );
     }
     return keys;
@@ -50,8 +48,9 @@ class CustomKeyboard extends StatelessWidget {
     return Container(
       color: white,
       child: Padding(
-          padding: EdgeInsets.only(bottom: 25.h),
-          child: Column(children: [
+        padding: EdgeInsets.only(bottom: 25.h),
+        child: Column(
+          children: [
             SizedBox(
               height: 52.h,
               child: Padding(
@@ -66,9 +65,12 @@ class CustomKeyboard extends StatelessWidget {
                       },
                       child: SizedBox(
                         height: 35.h,
-                        width:60.w,
-                        child: Icon(Icons.keyboard_arrow_down,
-                            size: 25.sp, color: Colors.blueGrey),
+                        width: 60.w,
+                        child: Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 25.sp,
+                          color: Colors.blueGrey,
+                        ),
                       ),
                     ),
                     // GestureDetector(
@@ -83,7 +85,7 @@ class CustomKeyboard extends StatelessWidget {
                     //   child: Text(
                     //     'Choose Category',
                     //     style: TextStyle(
-                    //         fontSize: 16.sp,
+                    //         fontSize: AppTextSize.body,
                     //         fontWeight: FontWeight.bold,
                     //         color: Colors.blueGrey),
                     //   ),
@@ -96,25 +98,27 @@ class CustomKeyboard extends StatelessWidget {
                       child: Text(
                         getTranslated(context, "Done")!,
                         style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.blue),
+                          fontSize: AppTextSize.body,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
+                        ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
             ),
-            Wrap(
-              children: generatedKeys(),
-            ),
-          ])),
+            Wrap(children: generatedKeys()),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class TextKey extends StatelessWidget {
-  const TextKey({super.key, 
+  const TextKey({
+    super.key,
     required this.text,
     this.onBackspace,
     this.onTextInput,
@@ -132,21 +136,19 @@ class TextKey extends StatelessWidget {
       child: Material(
         child: InkWell(
           onTap: () {
-            text.isEmpty
-                ? onBackspace?.call()
-                : onTextInput?.call(text);
+            text.isEmpty ? onBackspace?.call() : onTextInput?.call(text);
           },
           child: Center(
-              child: text.isEmpty
-                  ? Icon(
-                      Icons.backspace_outlined,
-                      color: red,
-                    )
-                  : Text(
-                      text,
-                      style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                    )),
+            child: text.isEmpty
+                ? Icon(Icons.backspace_outlined, color: red)
+                : Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: AppTextSize.subtitle,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+          ),
         ),
       ),
     );

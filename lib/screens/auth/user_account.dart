@@ -10,6 +10,7 @@ import 'package:mizanaa/services/auth/auth_service.dart';
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:mizanaa/localization/methods.dart';
 import 'package:mizanaa/main.dart';
+import 'package:mizanaa/utils/constants.dart';
 import 'package:mizanaa/data/sync/sync_service.dart';
 
 class UserAccount extends StatefulWidget {
@@ -347,7 +348,9 @@ class _UserAccountState extends State<UserAccount> {
         : initialSource.substring(0, 1).toUpperCase();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Account')),
+      appBar: AppBar(
+        title: Text(getTranslated(context, "My Account") ?? "My Account"),
+      ),
       body: Stack(
         children: [
           ListView(
@@ -374,7 +377,7 @@ class _UserAccountState extends State<UserAccount> {
                           ? Text(
                               initial,
                               style: TextStyle(
-                                fontSize: 30.sp,
+                                fontSize: AppTextSize.amount,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.indigo.shade800,
                               ),
@@ -383,18 +386,19 @@ class _UserAccountState extends State<UserAccount> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      displayName?.isNotEmpty == true
-                          ? displayName!
-                          : 'Mizanaa user',
+                      getTranslated(context, "Mizanaa User") ?? "Mizanaa User",
                       style: TextStyle(
-                        fontSize: 22.sp,
+                        fontSize: AppTextSize.title,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       email,
-                      style: TextStyle(fontSize: 14.sp, color: Colors.black54),
+                      style: TextStyle(
+                        fontSize: AppTextSize.small,
+                        color: Colors.black54,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Chip(
@@ -415,6 +419,7 @@ class _UserAccountState extends State<UserAccount> {
                   initialData: SyncService.instance.snapshot,
                   builder: (context, snapshot) {
                     final sync = snapshot.data ?? SyncService.instance.snapshot;
+
                     return _SyncCard(
                       snapshot: sync,
                       onSyncNow: _busy ? null : _syncNow,
@@ -426,19 +431,29 @@ class _UserAccountState extends State<UserAccount> {
               if (AuthService.instance.currentUserUsesPassword)
                 _AccountTile(
                   icon: Icons.lock_reset,
-                  title: 'Change password',
-                  subtitle: 'Send a password reset email',
+                  title:
+                      getTranslated(context, "Change password") ??
+                      "Change password",
+                  subtitle: getTranslated(
+                    context,
+                    "Send a password reset email",
+                  ),
                   onTap: _busy ? null : _resetPassword,
                 ),
               _AccountTile(
                 icon: Icons.logout,
-                title: 'Sign out',
+                title: getTranslated(context, "Sign out") ?? "Sign out",
                 onTap: _busy ? null : _signOut,
               ),
               _AccountTile(
                 icon: Icons.delete_forever,
-                title: 'Delete account',
-                subtitle: 'Remove your account and cloud data',
+                title:
+                    getTranslated(context, "Delete account") ??
+                    "Delete account",
+                subtitle: getTranslated(
+                  context,
+                  "Remove your account and cloud data",
+                ),
                 color: Colors.red,
                 onTap: _busy ? null : _deleteAccount,
               ),
@@ -494,7 +509,10 @@ class _SyncCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'Cloud sync',
-                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontSize: AppTextSize.bodyLarge,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const Spacer(),
               if (snapshot.isSyncing)
@@ -511,7 +529,7 @@ class _SyncCard extends StatelessWidget {
           Text(
             statusText,
             style: TextStyle(
-              fontSize: 13.sp,
+              fontSize: AppTextSize.caption,
               color: snapshot.error != null ? Colors.red : Colors.black54,
             ),
           ),
@@ -520,7 +538,10 @@ class _SyncCard extends StatelessWidget {
             snapshot.pendingChanges == 0
                 ? 'Everything is up to date.'
                 : '${snapshot.pendingChanges} change(s) waiting to sync.',
-            style: TextStyle(fontSize: 13.sp, color: Colors.black54),
+            style: TextStyle(
+              fontSize: AppTextSize.caption,
+              color: Colors.black54,
+            ),
           ),
           const SizedBox(height: 12),
           Align(

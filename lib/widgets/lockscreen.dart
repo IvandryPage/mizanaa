@@ -1,5 +1,6 @@
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
 import 'package:mizanaa/localization/methods.dart';
+import 'package:mizanaa/utils/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_lock/flutter_app_lock.dart';
 import 'package:flutter_screen_lock/flutter_screen_lock.dart';
@@ -24,10 +25,10 @@ class MainLockScreen extends StatelessWidget {
         child: Text(
           getTranslated(context, 'Please Enter Passcode') ??
               'Please Enter Passcode',
-          style: const TextStyle(
+          style: TextStyle(
             color: Color.fromRGBO(71, 131, 192, 1),
             fontWeight: FontWeight.w500,
-            fontSize: 20,
+            fontSize: AppTextSize.subtitle,
           ),
         ),
       ),
@@ -64,7 +65,7 @@ class OtherLockScreen extends StatelessWidget {
           style: TextStyle(
             color: const Color.fromRGBO(71, 131, 192, 1),
             fontWeight: FontWeight.w500,
-            fontSize: 20.sp,
+            fontSize: AppTextSize.subtitle,
           ),
         ),
       ),
@@ -74,7 +75,7 @@ class OtherLockScreen extends StatelessWidget {
         style: TextStyle(
           color: const Color.fromRGBO(71, 131, 192, 1),
           fontWeight: FontWeight.w500,
-          fontSize: 20.sp,
+          fontSize: AppTextSize.subtitle,
         ),
       ),
       deleteButton: const Icon(
@@ -101,7 +102,7 @@ class OtherLockScreen extends StatelessWidget {
         child: Text(
           getTranslated(context, 'Cancel') ?? 'Cancel',
           style: TextStyle(
-            fontSize: 16.sp,
+            fontSize: AppTextSize.body,
             fontWeight: FontWeight.w500,
             color: const Color.fromRGBO(71, 131, 192, 1),
           ),

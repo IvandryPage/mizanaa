@@ -236,14 +236,17 @@ class AddEditInput extends StatelessWidget {
       model = inputModel!;
       defaultCategory = categoryItem(
         categoryIcon!,
-        model.category!,
+        categoryKey(model.category),
         id: model.categoryId,
       );
       // Provider.of<ChangeModelType>(context, listen: false)
       //     .changeModelType(this.inputModel!.type!);
     } else {
       model = InputModel(type: type);
-      defaultCategory = categoryItem(Icons.category_outlined, 'Category');
+      defaultCategory = categoryItem(
+        Icons.category_outlined,
+        uncategorizedCategoryKey,
+      );
       // Provider.of<ChangeModelType>(context, listen: false)
       //     .changeModelType(this.type!);
     }
@@ -328,7 +331,7 @@ class _AmountCardState extends State<AmountCard> {
           children: [
             Text(
               '${getTranslated(context, 'Amount')}',
-              style: TextStyle(fontSize: 16.sp),
+              style: TextStyle(fontSize: AppTextSize.body),
             ),
             TextFormField(
               controller: _amountController,
@@ -345,7 +348,7 @@ class _AmountCardState extends State<AmountCard> {
               cursorColor: colorMain,
               style: GoogleFonts.aBeeZee(
                 color: colorMain,
-                fontSize: 29.sp,
+                fontSize: AppTextSize.amount,
                 fontWeight: FontWeight.bold,
               ),
               focusNode: amountFocusNode,
@@ -353,7 +356,7 @@ class _AmountCardState extends State<AmountCard> {
                 hintText: '0',
                 hintStyle: GoogleFonts.aBeeZee(
                   color: colorMain,
-                  fontSize: 29.sp,
+                  fontSize: AppTextSize.amount,
                   fontWeight: FontWeight.bold,
                 ),
                 icon: Padding(
@@ -435,7 +438,7 @@ class _CategoryCardState extends State<CategoryCard> {
                           getTranslated(context, categoryItem.text) ??
                               categoryItem.text,
                           style: TextStyle(
-                            fontSize: 18.sp,
+                            fontSize: AppTextSize.bodyLarge,
                             fontWeight: FontWeight.bold,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -503,14 +506,14 @@ class _DescriptionCardState extends State<DescriptionCard> {
               },
               cursorColor: blue1,
               textCapitalization: TextCapitalization.sentences,
-              style: TextStyle(fontSize: 20.sp),
+              style: TextStyle(fontSize: AppTextSize.subtitle),
               focusNode: descriptionFocusNode,
               textInputAction: TextInputAction.newline,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: getTranslated(context, 'Description'),
                 hintStyle: GoogleFonts.cousine(
-                  fontSize: 22.sp,
+                  fontSize: AppTextSize.title,
                   fontStyle: FontStyle.italic,
                 ),
                 suffixIcon: descriptionController.text.isNotEmpty
@@ -590,7 +593,7 @@ class _DateCardState extends State<DateCard> {
                 Text(
                   DateFormat(sharedPrefs.dateFormat)
                       .format(DateFormat('dd/MM/yyyy').parse(model.date!)),
-                  style: GoogleFonts.aBeeZee(fontSize: 21.5.sp),
+                  style: GoogleFonts.aBeeZee(fontSize: AppTextSize.title),
                 ),
               ],
             ),
@@ -624,7 +627,7 @@ class _DateCardState extends State<DateCard> {
             },
             child: Text(
               model.time!,
-              style: GoogleFonts.aBeeZee(fontSize: 21.5.sp),
+              style: GoogleFonts.aBeeZee(fontSize: AppTextSize.title),
             ),
           ),
         ],
@@ -987,7 +990,7 @@ class _LocationCardState extends State<LocationCard> {
                 child: Text(
                   getTranslated(context, 'Location') ?? 'Location',
                   style: TextStyle(
-                    fontSize: 22.sp,
+                    fontSize: AppTextSize.title,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1083,7 +1086,7 @@ class _LocationCardState extends State<LocationCard> {
             child: Text(
               getTranslated(context, '© OpenStreetMap contributors') ??
                   '© OpenStreetMap contributors',
-              style: TextStyle(fontSize: 10.sp, color: Colors.grey),
+              style: TextStyle(fontSize: AppTextSize.micro, color: Colors.grey),
             ),
           ),
         SizedBox(height: 10.h),

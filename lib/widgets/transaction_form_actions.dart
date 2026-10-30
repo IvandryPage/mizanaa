@@ -53,7 +53,7 @@ class _SaveButtonState extends State<SaveButton> {
         ),
         label: Text(
           getTranslated(context, 'Save')!,
-          style: TextStyle(fontSize: 25.sp),
+          style: TextStyle(fontSize: AppTextSize.display),
         ),
         icon: Icon(Icons.save, size: 25.sp),
       ),
@@ -118,7 +118,7 @@ class SaveAndDeleteButton extends StatelessWidget {
           icon: Icon(Icons.delete, size: 25.sp),
           label: Text(
             getTranslated(context, 'Delete')!,
-            style: TextStyle(fontSize: 25.sp),
+            style: TextStyle(fontSize: AppTextSize.display),
           ),
         ),
         SaveButton(saveAndDeleteInput, saveCategory, false),

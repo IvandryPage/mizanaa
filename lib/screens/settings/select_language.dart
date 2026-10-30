@@ -26,7 +26,7 @@ class _SelectLanguageState extends State<SelectLanguage> {
         backgroundColor: blue3,
         title: Text(
           getTranslated(context, 'Select a language')!,
-          style: TextStyle(fontSize: 21.sp),
+          style: TextStyle(fontSize: AppTextSize.title),
         ),
         actions: [
           Padding(
@@ -34,7 +34,7 @@ class _SelectLanguageState extends State<SelectLanguage> {
             child: TextButton(
               child: Text(
                 getTranslated(context, 'Save') ?? 'Save',
-                style: TextStyle(fontSize: 18.5.sp, color: white),
+                style: TextStyle(fontSize: AppTextSize.bodyLarge, color: white),
               ),
               onPressed: () => Navigator.pop(context),
             ),
@@ -69,12 +69,12 @@ class _SelectLanguageState extends State<SelectLanguage> {
                       children: [
                         Text(
                           languageList[index].flag,
-                          style: TextStyle(fontSize: 45.sp),
+                          style: TextStyle(fontSize: AppTextSize.hero),
                         ),
                         SizedBox(width: 35.w),
                         Text(
                           languageList[index].name,
-                          style: TextStyle(fontSize: 20.sp),
+                          style: TextStyle(fontSize: AppTextSize.subtitle),
                         ),
                         Spacer(),
                         context.watch<OnLanguageSelected>().languageCode ==
