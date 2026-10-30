@@ -32,10 +32,9 @@ class Money {
 
   static String currentCurrencyCode() {
     final appCurrency = sharedPrefs.appCurrency;
-    for (final language in Language.languageList) {
-      if ('${language.languageCode}_${language.countryCode}' == appCurrency) {
-        return language.currencyCode;
-      }
+    final language = Language.byLocale(appCurrency);
+    if (language != null) {
+      return language.currencyCode;
     }
     return NumberFormat.simpleCurrency(locale: appCurrency).currencyName ??
         appCurrency;
@@ -113,10 +112,19 @@ class Money {
   }
 
   static String _currencyText(double value, String locale, String code) {
+    final digits = minorUnits(code);
+    final language = Language.byLocale(locale);
+    if (language != null && language.currencyCode == code) {
+      return NumberFormat.currency(
+        locale: locale,
+        symbol: language.currencySymbol,
+        decimalDigits: digits,
+      ).format(value);
+    }
     return NumberFormat.simpleCurrency(
       locale: locale,
       name: code,
-      decimalDigits: minorUnits(code),
+      decimalDigits: digits,
     ).format(value);
   }
 

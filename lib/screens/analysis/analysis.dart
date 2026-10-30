@@ -1,6 +1,7 @@
 import 'package:mizanaa/widgets/app_bar.dart';
 import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/widgets/chart_pie.dart';
+import 'package:mizanaa/widgets/currency_amount.dart';
 import 'package:mizanaa/utils/constants.dart';
 import 'package:mizanaa/utils/money.dart';
 import 'package:mizanaa/widgets/dropdown_box.dart';
@@ -155,8 +156,8 @@ class ShowMoneyFrame extends StatelessWidget {
             style: TextStyle(fontSize: AppTextSize.body),
           ),
           Expanded(
-            child: Text(
-              formatCurrency(value),
+            child: CurrencyAmount(
+              amount: value,
               style: GoogleFonts.aBeeZee(
                 fontSize: format(value.toDouble()).length > 22
                     ? AppTextSize.small
@@ -542,9 +543,8 @@ class CategoryDetails extends StatelessWidget {
             // attention: This widget will never overflow
             Flexible(
               flex: 0,
-              child: Text(
-                // '${this.color!.red},' + '${this.color!.green},' + '${this.color!.blue},',
-                formatCurrency(amount),
+              child: CurrencyAmount(
+                amount: amount,
                 style: GoogleFonts.aBeeZee(fontSize: AppTextSize.subtitle),
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,

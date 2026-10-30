@@ -75,3 +75,5 @@ flutter:
   assets:
     - lib/localization/lang/
     - asset/logo.png
+    - asset/riyal.jpg
+    - asset/riyal.png

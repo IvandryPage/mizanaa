@@ -4,6 +4,7 @@ library;
 import 'package:mizanaa/widgets/alert_dialog.dart';
 import 'package:mizanaa/widgets/app_bar.dart';
 import 'package:mizanaa/utils/constants.dart';
+import 'package:mizanaa/widgets/currency_amount.dart';
 import 'package:mizanaa/widgets/custom_toast.dart';
 import 'package:mizanaa/widgets/dropdown_box.dart';
 import 'package:mizanaa/models/input_model.dart';
@@ -123,504 +124,427 @@ class _ReportBodyState extends State<ReportBody> {
     final inputModelList = context.watch<InputModelList>();
     return ValueListenableBuilder<int>(
       valueListenable: ExchangeRateService.instance.ratesVersion,
-      builder: (context, _, __) => FutureBuilder<List<InputModel>>(
+      builder: (context, _, _) => FutureBuilder<List<InputModel>>(
         initialData: [],
         future: inputModelList.inputModelList,
         builder: (BuildContext context, AsyncSnapshot<List<InputModel>> snapshot) {
-            connectionUI(snapshot);
-            if (snapshot.data == null ||
-                snapshot.connectionState == ConnectionState.waiting) {
-              return SizedBox();
-            } else {
-              double yearAmount = 0;
+          connectionUI(snapshot);
+          if (snapshot.data == null ||
+              snapshot.connectionState == ConnectionState.waiting) {
+            return SizedBox();
+          } else {
+            double yearAmount = 0;
 
-              // widget.transactions.sort((a, b) => a.date!.compareTo(b.date!));
-              List<InputModel> sortByCategory(
-                List<InputModel> data,
-                String type,
-              ) {
-                return data
-                    .map((data) {
-                      if (data.type == type &&
-                          categoryKey(data.category) ==
-                              categoryKey(widget.category)) {
-                        return inputModel(data);
-                      }
-                    })
-                    .where((element) => element != null)
-                    .toList()
-                    .cast<InputModel>();
-              }
+            // widget.transactions.sort((a, b) => a.date!.compareTo(b.date!));
+            List<InputModel> sortByCategory(
+              List<InputModel> data,
+              String type,
+            ) {
+              return data
+                  .map((data) {
+                    if (data.type == type &&
+                        categoryKey(data.category) ==
+                            categoryKey(widget.category)) {
+                      return inputModel(data);
+                    }
+                  })
+                  .where((element) => element != null)
+                  .toList()
+                  .cast<InputModel>();
+            }
 
-              List<InputModel> transactions = widget.type == 'Income'
-                  ? sortByCategory(snapshot.data!, 'Income')
-                  : sortByCategory(snapshot.data!, 'Expense');
+            List<InputModel> transactions = widget.type == 'Income'
+                ? sortByCategory(snapshot.data!, 'Income')
+                : sortByCategory(snapshot.data!, 'Expense');
 
-              final yearStart = DateTime(year, 1, 1);
-              final nextYearStart = DateTime(year + 1, 1, 1);
-              List<InputModel> transactionsYearly =
-                  (transactions
-                          .map((data) {
-                            DateTime dateSelectedDT = DateFormat('dd/MM/yyyy')
-                                .parse(data.date!);
+            final yearStart = DateTime(year, 1, 1);
+            final nextYearStart = DateTime(year + 1, 1, 1);
+            List<InputModel> transactionsYearly =
+                (transactions
+                        .map((data) {
+                          DateTime dateSelectedDT = DateFormat('dd/MM/yyyy')
+                              .parse(data.date!);
 
-                            if (!dateSelectedDT.isBefore(yearStart) &&
-                                dateSelectedDT.isBefore(nextYearStart)) {
-                              return inputModel(data);
-                            }
-                          })
-                          .where((element) => element != null)
-                          .toList())
-                      .cast<InputModel>();
-
-              if (transactionsYearly.isNotEmpty) {
-                for (InputModel? transaction in transactionsYearly) {
-                  yearAmount = yearAmount + (transaction!.amount ?? 0);
-                }
-              }
-
-              const monthNames = [
-                'Jan',
-                'Feb',
-                'Mar',
-                'Apr',
-                'May',
-                'Jun',
-                'Jul',
-                'Aug',
-                'Sep',
-                'Oct',
-                'Nov',
-                'Dec',
-              ];
-              final monthBasedTransactionList = List.generate(12, (index) {
-                final monthStart = DateTime(year, index + 1, 1);
-                final nextMonthStart = DateTime(year, index + 2, 1);
-                final monthAmount = transactionsYearly.fold<double>(0, (
-                  total,
-                  transaction,
-                ) {
-                  final transactionDate = DateFormat('dd/MM/yyyy')
-                      .parse(transaction.date!);
-                  if (!transactionDate.isBefore(monthStart) &&
-                      transactionDate.isBefore(nextMonthStart)) {
-                    return total + (transaction.amount ?? 0);
-                  }
-                  return total;
-                });
-                return MonthAmount(monthNames[index], monthAmount);
-              });
-
-              double maximumMonthAmount = monthBasedTransactionList[0].amount;
-              for (int i = 0; i < monthBasedTransactionList.length; i++) {
-                if (monthBasedTransactionList[i].amount > maximumMonthAmount) {
-                  maximumMonthAmount = monthBasedTransactionList[i].amount;
-                }
-              }
-
-              return Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(right: 8.0.w),
-                    child: SizedBox(
-                      height: 280.h,
-                      child: SfCartesianChart(
-                        primaryXAxis: CategoryAxis(
-                          // placeLabelsNearAxisLine: true,
-                          // edgeLabelPlacement: EdgeLabelPlacement.none,
-                          // majorTickLines: MajorTickLines(size: 5, width: 1),
-                          axisLine: AxisLine(width: 3.h),
-                          labelPlacement: LabelPlacement.onTicks,
-                          isVisible: true,
-                          labelRotation: -45,
-                          rangePadding: ChartRangePadding.none,
-                          majorGridLines: MajorGridLines(width: 0),
-                        ),
-                        // tooltipBehavior: _tooltipBehavior,
-                        primaryYAxis: NumericAxis(
-                          majorGridLines: MajorGridLines(width: 0),
-                          minimum: 0,
-                          maximum: maximumMonthAmount,
-                          labelFormat: '{value}',
-                          axisLine: AxisLine(width: 4.h),
-                          majorTickLines: MajorTickLines(size: 5.sp),
-                        ),
-                        series: _getGradientAreaSeries(
-                          widget.type,
-                          monthBasedTransactionList,
-                        ),
-                        onMarkerRender: (MarkerRenderArgs args) {
-                          if (widget.type == 'Income') {
-                            if (args.pointIndex == 0) {
-                              args.color = const Color.fromRGBO(9, 110, 16, 1);
-                            } else if (args.pointIndex == 1) {
-                              args.color = const Color.fromRGBO(19, 134, 13, 1);
-                            } else if (args.pointIndex == 2) {
-                              args.color = const Color.fromRGBO(55, 171, 49, 1);
-                            } else if (args.pointIndex == 3) {
-                              args.color = const Color.fromRGBO(77, 213, 70, 1);
-                            } else if (args.pointIndex == 4) {
-                              args.color = const Color.fromRGBO(
-                                134,
-                                213,
-                                70,
-                                1,
-                              );
-                            } else if (args.pointIndex == 5) {
-                              args.color = const Color.fromRGBO(
-                                156,
-                                222,
-                                103,
-                                1,
-                              );
-                            } else if (args.pointIndex == 6) {
-                              args.color = const Color.fromRGBO(
-                                153,
-                                249,
-                                172,
-                                1,
-                              );
-                            } else if (args.pointIndex == 7) {
-                              args.color = const Color.fromRGBO(
-                                189,
-                                235,
-                                120,
-                                1,
-                              );
-                            } else if (args.pointIndex == 8) {
-                              args.color = const Color.fromRGBO(
-                                177,
-                                249,
-                                191,
-                                1,
-                              );
-                            } else if (args.pointIndex == 9) {
-                              args.color = const Color.fromRGBO(
-                                217,
-                                241,
-                                179,
-                                1,
-                              );
-                            } else if (args.pointIndex == 10) {
-                              args.color = const Color.fromRGBO(
-                                235,
-                                246,
-                                199,
-                                1,
-                              );
-                            } else if (args.pointIndex == 11) {
-                              args.color = Colors.white;
-                            }
-                          } else {
-                            if (args.pointIndex == 0) {
-                              args.color = const Color.fromRGBO(159, 16, 32, 1);
-                            } else if (args.pointIndex == 1) {
-                              args.color = const Color.fromRGBO(197, 71, 84, 1);
-                            } else if (args.pointIndex == 2) {
-                              args.color = const Color.fromRGBO(
-                                207,
-                                124,
-                                168,
-                                1,
-                              );
-                            } else if (args.pointIndex == 3) {
-                              args.color = const Color.fromRGBO(
-                                219,
-                                128,
-                                161,
-                                1,
-                              );
-                            } else if (args.pointIndex == 4) {
-                              args.color = const Color.fromRGBO(
-                                213,
-                                143,
-                                151,
-                                1,
-                              );
-                            } else if (args.pointIndex == 5) {
-                              args.color = const Color.fromRGBO(
-                                226,
-                                157,
-                                126,
-                                1,
-                              );
-                            } else if (args.pointIndex == 6) {
-                              args.color = const Color.fromRGBO(
-                                230,
-                                168,
-                                138,
-                                1,
-                              );
-                            } else if (args.pointIndex == 7) {
-                              args.color = const Color.fromRGBO(
-                                221,
-                                176,
-                                108,
-                                1,
-                              );
-                            } else if (args.pointIndex == 8) {
-                              args.color = const Color.fromRGBO(
-                                222,
-                                187,
-                                97,
-                                1,
-                              );
-                            } else if (args.pointIndex == 9) {
-                              args.color = const Color.fromRGBO(
-                                250,
-                                204,
-                                160,
-                                1,
-                              );
-                            } else if (args.pointIndex == 10) {
-                              args.color = const Color.fromRGBO(
-                                248,
-                                219,
-                                191,
-                                1,
-                              );
-                            } else if (args.pointIndex == 11) {
-                              args.color = Colors.white;
-                            }
+                          if (!dateSelectedDT.isBefore(yearStart) &&
+                              dateSelectedDT.isBefore(nextYearStart)) {
+                            return inputModel(data);
                           }
-                        },
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${getTranslated(context, 'This year')}: ${formatCurrency(yearAmount)}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: AppTextSize.bodyLarge,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  ChangeNotifierProvider<ChangeSelectedDate>(
-                    create: (context) => ChangeSelectedDate(),
-                    child: Selector<ChangeSelectedDate, String?>(
-                      selector: (_, changeSelectedDate) =>
-                          changeSelectedDate.selectedReportDate,
-                      builder: (context, selectedAnalysisDate, child) {
-                        selectedAnalysisDate ??= widget.selectedDate;
+                        })
+                        .where((element) => element != null)
+                        .toList())
+                    .cast<InputModel>();
 
-                        //selectedTransactions is data sorted by category and selectedDate
-                        List<InputModel> selectedTransactions = filterData(
-                          context,
-                          transactions,
-                          selectedAnalysisDate,
-                        );
-                        double totalAmount = 0;
-                        if (selectedTransactions.isNotEmpty) {
-                          for (InputModel? transaction
-                              in selectedTransactions) {
-                            totalAmount =
-                                totalAmount + (transaction!.amount ?? 0);
+            if (transactionsYearly.isNotEmpty) {
+              for (InputModel? transaction in transactionsYearly) {
+                yearAmount = yearAmount + (transaction!.amount ?? 0);
+              }
+            }
+
+            const monthNames = [
+              'Jan',
+              'Feb',
+              'Mar',
+              'Apr',
+              'May',
+              'Jun',
+              'Jul',
+              'Aug',
+              'Sep',
+              'Oct',
+              'Nov',
+              'Dec',
+            ];
+            final monthBasedTransactionList = List.generate(12, (index) {
+              final monthStart = DateTime(year, index + 1, 1);
+              final nextMonthStart = DateTime(year, index + 2, 1);
+              final monthAmount = transactionsYearly.fold<double>(0, (
+                total,
+                transaction,
+              ) {
+                final transactionDate = DateFormat('dd/MM/yyyy')
+                    .parse(transaction.date!);
+                if (!transactionDate.isBefore(monthStart) &&
+                    transactionDate.isBefore(nextMonthStart)) {
+                  return total + (transaction.amount ?? 0);
+                }
+                return total;
+              });
+              return MonthAmount(monthNames[index], monthAmount);
+            });
+
+            double maximumMonthAmount = monthBasedTransactionList[0].amount;
+            for (int i = 0; i < monthBasedTransactionList.length; i++) {
+              if (monthBasedTransactionList[i].amount > maximumMonthAmount) {
+                maximumMonthAmount = monthBasedTransactionList[i].amount;
+              }
+            }
+
+            return Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(right: 8.0.w),
+                  child: SizedBox(
+                    height: 280.h,
+                    child: SfCartesianChart(
+                      primaryXAxis: CategoryAxis(
+                        // placeLabelsNearAxisLine: true,
+                        // edgeLabelPlacement: EdgeLabelPlacement.none,
+                        // majorTickLines: MajorTickLines(size: 5, width: 1),
+                        axisLine: AxisLine(width: 3.h),
+                        labelPlacement: LabelPlacement.onTicks,
+                        isVisible: true,
+                        labelRotation: -45,
+                        rangePadding: ChartRangePadding.none,
+                        majorGridLines: MajorGridLines(width: 0),
+                      ),
+                      // tooltipBehavior: _tooltipBehavior,
+                      primaryYAxis: NumericAxis(
+                        majorGridLines: MajorGridLines(width: 0),
+                        minimum: 0,
+                        maximum: maximumMonthAmount,
+                        labelFormat: '{value}',
+                        axisLine: AxisLine(width: 4.h),
+                        majorTickLines: MajorTickLines(size: 5.sp),
+                      ),
+                      series: _getGradientAreaSeries(
+                        widget.type,
+                        monthBasedTransactionList,
+                      ),
+                      onMarkerRender: (MarkerRenderArgs args) {
+                        if (widget.type == 'Income') {
+                          if (args.pointIndex == 0) {
+                            args.color = const Color.fromRGBO(9, 110, 16, 1);
+                          } else if (args.pointIndex == 1) {
+                            args.color = const Color.fromRGBO(19, 134, 13, 1);
+                          } else if (args.pointIndex == 2) {
+                            args.color = const Color.fromRGBO(55, 171, 49, 1);
+                          } else if (args.pointIndex == 3) {
+                            args.color = const Color.fromRGBO(77, 213, 70, 1);
+                          } else if (args.pointIndex == 4) {
+                            args.color = const Color.fromRGBO(134, 213, 70, 1);
+                          } else if (args.pointIndex == 5) {
+                            args.color = const Color.fromRGBO(156, 222, 103, 1);
+                          } else if (args.pointIndex == 6) {
+                            args.color = const Color.fromRGBO(153, 249, 172, 1);
+                          } else if (args.pointIndex == 7) {
+                            args.color = const Color.fromRGBO(189, 235, 120, 1);
+                          } else if (args.pointIndex == 8) {
+                            args.color = const Color.fromRGBO(177, 249, 191, 1);
+                          } else if (args.pointIndex == 9) {
+                            args.color = const Color.fromRGBO(217, 241, 179, 1);
+                          } else if (args.pointIndex == 10) {
+                            args.color = const Color.fromRGBO(235, 246, 199, 1);
+                          } else if (args.pointIndex == 11) {
+                            args.color = Colors.white;
+                          }
+                        } else {
+                          if (args.pointIndex == 0) {
+                            args.color = const Color.fromRGBO(159, 16, 32, 1);
+                          } else if (args.pointIndex == 1) {
+                            args.color = const Color.fromRGBO(197, 71, 84, 1);
+                          } else if (args.pointIndex == 2) {
+                            args.color = const Color.fromRGBO(207, 124, 168, 1);
+                          } else if (args.pointIndex == 3) {
+                            args.color = const Color.fromRGBO(219, 128, 161, 1);
+                          } else if (args.pointIndex == 4) {
+                            args.color = const Color.fromRGBO(213, 143, 151, 1);
+                          } else if (args.pointIndex == 5) {
+                            args.color = const Color.fromRGBO(226, 157, 126, 1);
+                          } else if (args.pointIndex == 6) {
+                            args.color = const Color.fromRGBO(230, 168, 138, 1);
+                          } else if (args.pointIndex == 7) {
+                            args.color = const Color.fromRGBO(221, 176, 108, 1);
+                          } else if (args.pointIndex == 8) {
+                            args.color = const Color.fromRGBO(222, 187, 97, 1);
+                          } else if (args.pointIndex == 9) {
+                            args.color = const Color.fromRGBO(250, 204, 160, 1);
+                          } else if (args.pointIndex == 10) {
+                            args.color = const Color.fromRGBO(248, 219, 191, 1);
+                          } else if (args.pointIndex == 11) {
+                            args.color = Colors.white;
                           }
                         }
-                        final totalText = formatCurrency(totalAmount);
-                        return Expanded(
-                          child: Column(
-                            children: [
-                              // selectedTransactions = selectedTransactions.reversed.toList();
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  left: totalText.length < 16 ? 10.w : 6.w,
-                                  right: totalText.length < 15 ? 20.h : 10.h,
-                                  top: 25.h,
-                                ),
-                                child: Row(
-                                  children: [
-                                    DropDownBox(false, selectedAnalysisDate),
-                                    Spacer(),
-                                    Text(
-                                      totalText,
-                                      style: GoogleFonts.aBeeZee(
-                                        fontSize:
-                                            format(totalAmount.toDouble())
-                                                    .toString()
-                                                    .length >
-                                                18
-                                            ? AppTextSize.small
-                                            : format(totalAmount.toDouble())
-                                                      .toString()
-                                                      .length >
-                                                  14
-                                            ? AppTextSize.bodyLarge
-                                            : AppTextSize.subtitle,
-                                        fontStyle: FontStyle.italic,
-                                        fontWeight: FontWeight.bold,
-                                        color: widget.color,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              Divider(
-                                thickness: 0.5.h,
-                                height: 25.h,
-                                color: grey,
-                              ),
-                              Expanded(
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  itemCount: selectedTransactions.length,
-                                  itemBuilder: (context, index) {
-                                    return GestureDetector(
-                                      behavior: HitTestBehavior.translucent,
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => Edit(
-                                              inputModel:
-                                                  selectedTransactions[index],
-                                              categoryIcon: widget.icon,
-                                            ),
-                                          ),
-                                        ).then(
-                                          (value) =>
-                                              Provider.of<InputModelList>(
-                                                context,
-                                                listen: false,
-                                              ).changeInputModelList(),
-                                        );
-                                      },
-                                      child: SwipeActionCell(
-                                        backgroundColor: Colors.transparent,
-                                        key: ObjectKey(
-                                          selectedTransactions[index],
-                                        ),
-                                        trailingActions: <SwipeAction>[
-                                          SwipeAction(
-                                            performsFirstActionWithFullSwipe:
-                                                true,
-                                            title:
-                                                getTranslated(
-                                                  context,
-                                                  'Delete',
-                                                ) ??
-                                                'Delete',
-                                            onTap: (CompletionHandler handler) async {
-                                              Platform.isIOS
-                                                  ? iosDialog(context, 'Are you sure you want to delete this transaction?', 'Delete', () async {
-                                                      DB.delete(
-                                                        selectedTransactions[index]
-                                                            .id!,
-                                                      );
-                                                      await handler(true);
-                                                      Provider.of<InputModelList>(
-                                                        context,
-                                                        listen: false,
-                                                      ).changeInputModelList();
-                                                      customToast(
-                                                        context,
-                                                        'Transaction has been deleted',
-                                                      );
-                                                    })
-                                                  : androidDialog(context, 'Are you sure you want to delete this transaction?', 'Delete', () async {
-                                                      DB.delete(
-                                                        selectedTransactions[index]
-                                                            .id!,
-                                                      );
-                                                      await handler(true);
-                                                      Provider.of<InputModelList>(
-                                                        context,
-                                                        listen: false,
-                                                      ).changeInputModelList();
-                                                      customToast(
-                                                        context,
-                                                        'Transaction has been deleted',
-                                                      );
-                                                    });
-                                            },
-                                            color: red,
-                                          ),
-                                          SwipeAction(
-                                            title:
-                                                getTranslated(context, 'Add') ??
-                                                'Add',
-                                            onTap: (CompletionHandler handler) {
-                                              var model =
-                                                  selectedTransactions[index];
-                                              model.id = null;
-                                              DB.insert(model);
-                                              Provider.of<InputModelList>(
-                                                context,
-                                                listen: false,
-                                              ).changeInputModelList();
-                                              customToast(
-                                                context,
-                                                'Transaction has been updated',
-                                              );
-                                            },
-                                            color: Color.fromRGBO(
-                                              255,
-                                              183,
-                                              121,
-                                              1,
-                                            ),
-                                          ),
-                                        ],
-                                        child: Padding(
-                                          padding: EdgeInsets.only(
-                                            left: 15.w,
-                                            right: 15.w,
-                                            top: 7.h,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Text(
-                                                DateFormat(
-                                                  sharedPrefs.dateFormat,
-                                                ).format(
-                                                  DateFormat(
-                                                    'dd/MM/yyyy',
-                                                  ).parse(
-                                                    selectedTransactions[index]
-                                                        .date!,
-                                                  ),
-                                                ),
-                                                style: GoogleFonts.aBeeZee(
-                                                  fontSize:
-                                                      AppTextSize.bodyLarge,
-                                                ),
-                                              ),
-                                              Spacer(),
-                                              Text(
-                                                formatCurrency(
-                                                  selectedTransactions[index]
-                                                      .amount!,
-                                                ),
-                                                style: GoogleFonts.aBeeZee(
-                                                  fontSize:
-                                                      AppTextSize.bodyLarge,
-                                                ),
-                                              ),
-                                              SizedBox(width: 15.w),
-                                              Icon(
-                                                Icons.arrow_forward_ios,
-                                                size: 17.sp,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
                       },
                     ),
                   ),
-                ],
-              );
-            }
-          },
-        ),
+                ),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${getTranslated(context, 'This year')}: ',
+                      ),
+                      currencyAmountSpan(
+                        amount: yearAmount,
+                        fontSize: AppTextSize.bodyLarge,
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppTextSize.bodyLarge,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                ChangeNotifierProvider<ChangeSelectedDate>(
+                  create: (context) => ChangeSelectedDate(),
+                  child: Selector<ChangeSelectedDate, String?>(
+                    selector: (_, changeSelectedDate) =>
+                        changeSelectedDate.selectedReportDate,
+                    builder: (context, selectedAnalysisDate, child) {
+                      selectedAnalysisDate ??= widget.selectedDate;
+
+                      //selectedTransactions is data sorted by category and selectedDate
+                      List<InputModel> selectedTransactions = filterData(
+                        context,
+                        transactions,
+                        selectedAnalysisDate,
+                      );
+                      double totalAmount = 0;
+                      if (selectedTransactions.isNotEmpty) {
+                        for (InputModel? transaction in selectedTransactions) {
+                          totalAmount =
+                              totalAmount + (transaction!.amount ?? 0);
+                        }
+                      }
+                      final totalText = formatAmount(totalAmount);
+                      return Expanded(
+                        child: Column(
+                          children: [
+                            // selectedTransactions = selectedTransactions.reversed.toList();
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: totalText.length < 16 ? 10.w : 6.w,
+                                right: totalText.length < 15 ? 20.h : 10.h,
+                                top: 25.h,
+                              ),
+                              child: Row(
+                                children: [
+                                  DropDownBox(false, selectedAnalysisDate),
+                                  Spacer(),
+                                  CurrencyAmount(
+                                    amount: totalAmount,
+                                    style: GoogleFonts.aBeeZee(
+                                      fontSize:
+                                          format(totalAmount.toDouble())
+                                                  .toString()
+                                                  .length >
+                                              18
+                                          ? AppTextSize.small
+                                          : format(totalAmount.toDouble())
+                                                    .toString()
+                                                    .length >
+                                                14
+                                          ? AppTextSize.bodyLarge
+                                          : AppTextSize.subtitle,
+                                      fontStyle: FontStyle.italic,
+                                      fontWeight: FontWeight.bold,
+                                      color: widget.color,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            Divider(
+                              thickness: 0.5.h,
+                              height: 25.h,
+                              color: grey,
+                            ),
+                            Expanded(
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: selectedTransactions.length,
+                                itemBuilder: (context, index) {
+                                  return GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => Edit(
+                                            inputModel:
+                                                selectedTransactions[index],
+                                            categoryIcon: widget.icon,
+                                          ),
+                                        ),
+                                      ).then(
+                                        (value) => Provider.of<InputModelList>(
+                                          context,
+                                          listen: false,
+                                        ).changeInputModelList(),
+                                      );
+                                    },
+                                    child: SwipeActionCell(
+                                      backgroundColor: Colors.transparent,
+                                      key: ObjectKey(
+                                        selectedTransactions[index],
+                                      ),
+                                      trailingActions: <SwipeAction>[
+                                        SwipeAction(
+                                          performsFirstActionWithFullSwipe:
+                                              true,
+                                          title:
+                                              getTranslated(
+                                                context,
+                                                'Delete',
+                                              ) ??
+                                              'Delete',
+                                          onTap: (CompletionHandler handler) async {
+                                            Platform.isIOS
+                                                ? iosDialog(context, 'Are you sure you want to delete this transaction?', 'Delete', () async {
+                                                    DB.delete(
+                                                      selectedTransactions[index]
+                                                          .id!,
+                                                    );
+                                                    await handler(true);
+                                                    Provider.of<InputModelList>(
+                                                      context,
+                                                      listen: false,
+                                                    ).changeInputModelList();
+                                                    customToast(
+                                                      context,
+                                                      'Transaction has been deleted',
+                                                    );
+                                                  })
+                                                : androidDialog(context, 'Are you sure you want to delete this transaction?', 'Delete', () async {
+                                                    DB.delete(
+                                                      selectedTransactions[index]
+                                                          .id!,
+                                                    );
+                                                    await handler(true);
+                                                    Provider.of<InputModelList>(
+                                                      context,
+                                                      listen: false,
+                                                    ).changeInputModelList();
+                                                    customToast(
+                                                      context,
+                                                      'Transaction has been deleted',
+                                                    );
+                                                  });
+                                          },
+                                          color: red,
+                                        ),
+                                        SwipeAction(
+                                          title:
+                                              getTranslated(context, 'Add') ??
+                                              'Add',
+                                          onTap: (CompletionHandler handler) {
+                                            var model =
+                                                selectedTransactions[index];
+                                            model.id = null;
+                                            DB.insert(model);
+                                            Provider.of<InputModelList>(
+                                              context,
+                                              listen: false,
+                                            ).changeInputModelList();
+                                            customToast(
+                                              context,
+                                              'Transaction has been updated',
+                                            );
+                                          },
+                                          color: Color.fromRGBO(
+                                            255,
+                                            183,
+                                            121,
+                                            1,
+                                          ),
+                                        ),
+                                      ],
+                                      child: Padding(
+                                        padding: EdgeInsets.only(
+                                          left: 15.w,
+                                          right: 15.w,
+                                          top: 7.h,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              DateFormat(
+                                                sharedPrefs.dateFormat,
+                                              ).format(
+                                                DateFormat('dd/MM/yyyy').parse(
+                                                  selectedTransactions[index]
+                                                      .date!,
+                                                ),
+                                              ),
+                                              style: GoogleFonts.aBeeZee(
+                                                fontSize: AppTextSize.bodyLarge,
+                                              ),
+                                            ),
+                                            Spacer(),
+                                            CurrencyAmount(
+                                              amount:
+                                                  selectedTransactions[index]
+                                                      .amount!,
+                                              style: GoogleFonts.aBeeZee(
+                                                fontSize: AppTextSize.bodyLarge,
+                                              ),
+                                            ),
+                                            SizedBox(width: 15.w),
+                                            Icon(
+                                              Icons.arrow_forward_ios,
+                                              size: 17.sp,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+        },
+      ),
     );
   }
 }

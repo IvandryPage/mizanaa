@@ -74,6 +74,40 @@ class _UserAccountState extends State<UserAccount> {
     }
   }
 
+  Future<void> _editDisplayName() async {
+    final user = _user;
+    if (user == null || _busy) {
+      return;
+    }
+    try {
+      final newName = await showDialog<String>(
+        context: context,
+        builder: (_) => _EditNameDialog(initialName: user.displayName ?? ''),
+      );
+      final trimmed = newName?.trim();
+      if (trimmed == null || trimmed.isEmpty || trimmed == user.displayName) {
+        return;
+      }
+      setState(() => _busy = true);
+      await AuthService.instance.updateDisplayName(trimmed);
+    } on AuthFailure catch (failure) {
+      _showMessage(getTranslated(context, failure.message) ?? failure.message);
+    } catch (error) {
+      debugPrint('Update display name failed: $error');
+      _showMessage(
+        getTranslated(
+              context,
+              'Could not update your name. Please try again.',
+            ) ??
+            'Could not update your name. Please try again.',
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
   Future<void> _signOut() async {
     if (_busy) {
       return;
@@ -332,8 +366,17 @@ class _UserAccountState extends State<UserAccount> {
   @override
   Widget build(BuildContext context) {
     final user = _user;
-    final email = user?.email ?? 'No email address';
+    final email = user?.email;
+    final emailLabel = email ?? 'No email address';
     final displayName = user?.displayName?.trim();
+    final emailName = email != null && email.contains('@')
+        ? email.split('@').first
+        : null;
+    final profileName = displayName?.isNotEmpty == true
+        ? displayName!
+        : emailName?.isNotEmpty == true
+        ? emailName!
+        : 'Mizanaa User';
     final photoUrl = user?.photoURL;
     final providerLabel = AuthService.instance.currentUserUsesPassword
         ? 'Email and password'
@@ -342,7 +385,7 @@ class _UserAccountState extends State<UserAccount> {
         : 'Signed in';
     final initialSource = displayName?.isNotEmpty == true
         ? displayName!
-        : email;
+        : emailLabel;
     final initial = initialSource.isEmpty
         ? '?'
         : initialSource.substring(0, 1).toUpperCase();
@@ -385,16 +428,30 @@ class _UserAccountState extends State<UserAccount> {
                           : null,
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      getTranslated(context, "Mizanaa User") ?? "Mizanaa User",
-                      style: TextStyle(
-                        fontSize: AppTextSize.title,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            profileName,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: AppTextSize.title,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _busy ? null : _editDisplayName,
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          tooltip: 'Edit name',
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      email,
+                      emailLabel,
                       style: TextStyle(
                         fontSize: AppTextSize.small,
                         color: Colors.black54,
@@ -554,6 +611,56 @@ class _SyncCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    Navigator.pop(context, _controller.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit name'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(labelText: 'Your name'),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Save')),
+      ],
     );
   }
 }

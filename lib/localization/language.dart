@@ -8,19 +8,37 @@ class Language {
   final String currencyCode;
   final String currencyName;
   const Language(
-      this.id,
-      this.flag,
-      this.name,
-      this.languageCode,
-      this.countryCode,
-      this.currencySymbol,
-      this.currencyCode,
-      this.currencyName);
+    this.id,
+    this.flag,
+    this.name,
+    this.languageCode,
+    this.countryCode,
+    this.currencySymbol,
+    this.currencyCode,
+    this.currencyName,
+  );
   static List<Language> languageList = [
     Language(
-        1, "🇺🇸", "English", "en", 'US', '\$', 'USD', 'United States Dollar'),
-    Language(2, "🇮🇩", "Bahasa Indonesia", "id", 'ID', 'Rp', 'IDR', 'Indonesian Rupiah'),
-    Language(3, "🇸🇦", "العربية", "ar", 'SA', 'ر.س', 'SAR', 'Saudi Riyal'),
+      1,
+      "🇺🇸",
+      "English",
+      "en",
+      'US',
+      '\$',
+      'USD',
+      'United States Dollar',
+    ),
+    Language(
+      2,
+      "🇮🇩",
+      "Bahasa Indonesia",
+      "id",
+      'ID',
+      'Rp',
+      'IDR',
+      'Indonesian Rupiah',
+    ),
+    Language(3, "🇸🇦", "العربية", "ar", 'SA', '\u20C1', 'SAR', 'Saudi Riyal'),
     // Language(4, "🇩🇪", "Deutsch", "de", 'DE', '€', 'EUR', 'Euro'),
     // Language(5, "🇪🇸", "Español", "es", 'ES', '€', 'EUR', 'Euro'),
     // Language(6, "🇫🇷", "Français", "fr", 'FR', '€', 'EUR', 'Euro'),
@@ -36,4 +54,13 @@ class Language {
     // Language(14, "🇨🇳", "中文", "zh", 'CN', '¥', 'CNY', 'Chinese Yuan'),
     // Language(15, "🇳🇵", "नेपाली", "ne", 'NP', 'रु', 'NPR', 'Nepali Rupee'),
   ];
+
+  static Language? byLocale(String locale) {
+    for (final language in languageList) {
+      if ('${language.languageCode}_${language.countryCode}' == locale) {
+        return language;
+      }
+    }
+    return null;
+  }
 }

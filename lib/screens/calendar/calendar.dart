@@ -4,6 +4,7 @@ import 'package:mizanaa/widgets/alert_dialog.dart';
 import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/utils/constants.dart';
 import 'package:mizanaa/utils/money.dart';
+import 'package:mizanaa/widgets/currency_amount.dart';
 import 'package:mizanaa/widgets/custom_toast.dart';
 import 'package:mizanaa/data/local/sqflite_services.dart';
 import 'package:mizanaa/localization/methods.dart';
@@ -117,7 +118,6 @@ class _CalendarBodyState extends State<CalendarBody> {
         colorCategory = transactions[index].type == 'Income'
             ? Colors.lightGreen
             : red;
-        final displayedAmount = formatCurrency(transactions[index].amount ?? 0);
         final isRtl =
             Directionality.of(context) ==
             TextDirection.rtl; // ignore: undefined_getter
@@ -234,8 +234,8 @@ class _CalendarBodyState extends State<CalendarBody> {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerEnd,
-                              child: Text(
-                                displayedAmount,
+                              child: CurrencyAmount(
+                                amount: transactions[index].amount ?? 0,
                                 style: GoogleFonts.aBeeZee(
                                   fontSize:
                                       format(transactions[index].amount ?? 0)
@@ -545,8 +545,8 @@ class _BalanceState extends State<Balance> {
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              formatCurrency(amount.toDouble()),
+            child: CurrencyAmount(
+              amount: amount.toDouble(),
               style: GoogleFonts.aBeeZee(
                 color: color,
                 fontSize: AppTextSize.body,

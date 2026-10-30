@@ -124,17 +124,36 @@ String format(double number) {
   return NumberFormat(pattern, 'en_US').format(number);
 }
 
-String formatCurrency(double number, {String? locale}) =>
-    NumberFormat.simpleCurrency(
-      locale: locale ?? sharedPrefs.appCurrency,
-      decimalDigits: Money.minorUnits(Money.currentCurrencyCode()),
+String formatCurrency(double number, {String? locale}) {
+  final targetLocale = locale ?? sharedPrefs.appCurrency;
+  final language = Language.byLocale(targetLocale);
+  final digits = Money.minorUnits(currencyCodeFromLocale(targetLocale));
+  if (language == null) {
+    return NumberFormat.simpleCurrency(
+      locale: targetLocale,
+      decimalDigits: digits,
     ).format(number);
+  }
+  return NumberFormat.currency(
+    locale: targetLocale,
+    symbol: language.currencySymbol,
+    decimalDigits: digits,
+  ).format(number);
+}
+
+String formatAmount(double number, {String? locale}) {
+  final targetLocale = locale ?? sharedPrefs.appCurrency;
+  final digits = Money.minorUnits(currencyCodeFromLocale(targetLocale));
+  return NumberFormat.decimalPatternDigits(
+    locale: targetLocale,
+    decimalDigits: digits,
+  ).format(number);
+}
 
 String currencyCodeFromLocale(String appCurrency) {
-  for (final language in Language.languageList) {
-    if ('${language.languageCode}_${language.countryCode}' == appCurrency) {
-      return language.currencyCode;
-    }
+  final language = Language.byLocale(appCurrency);
+  if (language != null) {
+    return language.currencyCode;
   }
   return NumberFormat.simpleCurrency(locale: appCurrency).currencyName ??
       appCurrency;

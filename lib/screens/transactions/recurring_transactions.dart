@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import 'package:mizanaa/models/category_item.dart';
 import 'package:mizanaa/utils/constants.dart';
-import 'package:mizanaa/utils/money.dart';
+import 'package:mizanaa/widgets/currency_amount.dart';
 import 'package:mizanaa/models/recurring_transaction.dart';
 import 'package:mizanaa/data/local/category_repository.dart';
 import 'package:mizanaa/data/local/shared_preferences_services.dart';
@@ -353,8 +353,19 @@ class _RecurringTransactionsPageState extends State<RecurringTransactionsPage> {
                         if (schedule == null) return const SizedBox.shrink();
                         return ListTile(
                           title: Text(schedule.category),
-                          subtitle: Text(
-                            '${_dueLabel(occurrence)} · ${Money.display(schedule.amount, null).text}',
+                          subtitle: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: '${_dueLabel(occurrence)} · '),
+                                currencyAmountSpan(
+                                  amount: schedule.amount,
+                                  fontSize: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.fontSize,
+                                ),
+                              ],
+                            ),
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -403,8 +414,22 @@ class _RecurringTransactionsPageState extends State<RecurringTransactionsPage> {
                       color: schedule.type == 'Income' ? green : red,
                     ),
                     title: Text(schedule.category),
-                    subtitle: Text(
-                      '${Money.display(schedule.amount, null).text} · ${getTranslated(context, 'Day of month') ?? 'Day of month'} ${schedule.dayOfMonth} · ${TimeOfDay(hour: schedule.reminderHour, minute: schedule.reminderMinute).format(context)}',
+                    subtitle: Text.rich(
+                      TextSpan(
+                        children: [
+                          currencyAmountSpan(
+                            amount: schedule.amount,
+                            fontSize: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.fontSize,
+                          ),
+                          TextSpan(
+                            text:
+                                ' · ${getTranslated(context, 'Day of month') ?? 'Day of month'} ${schedule.dayOfMonth} · ${TimeOfDay(hour: schedule.reminderHour, minute: schedule.reminderMinute).format(context)}',
+                          ),
+                        ],
+                      ),
                     ),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) {

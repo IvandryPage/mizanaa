@@ -73,6 +73,19 @@ class AuthService {
     }
   }
 
+  Future<void> updateDisplayName(String name) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthFailure('No account is signed in.');
+    }
+    try {
+      await user.updateDisplayName(name.trim());
+      await user.reload();
+    } on FirebaseAuthException catch (error) {
+      throw AuthFailure(_messageForCode(error.code));
+    }
+  }
+
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
